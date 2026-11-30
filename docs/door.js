@@ -45,7 +45,6 @@
 
   const TEXT = {
     en: {
-      voiceCredit: 'Voices:',
       rights: 'All rights reserved.',
       footPricing: 'Pricing',
       getSoon: 'Board Helper is not ready to download yet.',
@@ -186,7 +185,6 @@
       badAddr: 'That code is not right. Check every letter and number.',
     },
     he: {
-      voiceCredit: 'קולות:',
       rights: 'כל הזכויות שמורות.',
       footPricing: 'מחירים',
       getSoon: 'עוזר הלוח עדיין לא מוכן להורדה.',
