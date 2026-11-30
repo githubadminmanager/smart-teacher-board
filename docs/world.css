@@ -220,3 +220,21 @@ button { cursor: pointer; }
 @media (max-width: 1120px) { .menu-btn { display: inline-flex; } .nav-links { display: none; position: absolute; inset-inline: 12px; top: 74px; flex-direction: column; border-radius: 20px; pointer-events: auto; } .nav-links.is-open { display: flex; } }
 
 #address { text-transform: uppercase; letter-spacing: .06em; font-weight: 800; text-align: center; }
+
+/* the short is a tall phone video */
+.video.tall .video-frame { max-width: min(380px, calc(78vh * 9 / 16 + 30px)); }
+.video.tall video { aspect-ratio: 9 / 16; }
+
+/* the words on one side, the tall video on the other */
+.plain.video.tall { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(28px, 6vw, 80px); text-align: start; }
+.video.tall .video-words > h2 { font-size: clamp(2.2rem, 5vw, 3.8rem); line-height: 1.08; text-wrap: balance; }
+.video.tall .video-words > p { max-width: 36ch; margin: 18px 0 0; color: var(--soft); font-size: 1.2rem; }
+.video.tall .video-words > .voice-credit { font-size: .9rem; }
+.video.tall .video-frame { width: min(340px, calc(76vh * 9 / 16 + 30px), calc(100vw - 40px)); max-width: none; margin: 0; padding: 10px; border-radius: 34px; rotate: 2deg; }
+.video.tall video { width: 100%; height: auto; aspect-ratio: 9 / 16; border-radius: 24px; }
+[dir="rtl"] .video.tall .video-frame { rotate: -2deg; }
+@media (max-width: 760px) {
+  .plain.video.tall { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+  .video.tall .video-words > p { margin-inline: auto; }
+  .video.tall .video-frame, [dir="rtl"] .video.tall .video-frame { rotate: 0deg; }
+}

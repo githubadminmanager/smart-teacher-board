@@ -45,6 +45,7 @@
 
   const TEXT = {
     en: {
+      voiceCredit: 'Voices:',
       rights: 'All rights reserved.',
       footPricing: 'Pricing',
       getSoon: 'Board Helper is not ready to download yet.',
@@ -96,7 +97,7 @@
       otherLang: 'עברית',
       navFeatures: 'Features',
       navHow: 'How it works',
-      navVideo: '3D Demo',
+      navVideo: 'Video',
       navSetup: 'Set up for your class',
       navJoin: 'Join a class',
       heroTitle: 'The classroom board, on your own laptop',
@@ -131,8 +132,8 @@
       s3Body: 'The words and any homework come back as text.',
       s4Title: 'Students read it',
       s4Body: 'It goes over the class Wi-Fi to everyone with the 6-digit code.',
-      vidTitle: 'Watch the 3D demo in Hebrew',
-      vidSub: 'A short animated walkthrough of the camera, the typed notes and the homework.',
+      vidTitle: 'Ever been this student?',
+      vidSub: 'A short story. Turn your sound on.',
       vidBtn: 'Set up for your class',
       vidSoon: 'Interactive 3D Hebrew explainer video',
       joinTitle: 'Students',
@@ -185,6 +186,7 @@
       badAddr: 'That code is not right. Check every letter and number.',
     },
     he: {
+      voiceCredit: 'קולות:',
       rights: 'כל הזכויות שמורות.',
       footPricing: 'מחירים',
       getSoon: 'עוזר הלוח עדיין לא מוכן להורדה.',
@@ -236,7 +238,7 @@
       otherLang: 'English',
       navFeatures: 'יכולות',
       navHow: 'איך זה עובד',
-      navVideo: 'הדמיה תלת-ממדית',
+      navVideo: 'סרטון',
       navSetup: 'התקנה לכיתה',
       navJoin: 'הצטרפות לכיתה',
       heroTitle: 'הלוח מהכיתה, על המחשב שלך',
@@ -270,8 +272,8 @@
       s3Body: 'המילים ושיעורי הבית חוזרים כטקסט.',
       s4Title: 'התלמידים קוראים',
       s4Body: 'זה נשלח ברשת הכיתה לכל מי שיש לו את הקוד בן 6 הספרות.',
-      vidTitle: 'הדמיה תלת־ממדית בעברית',
-      vidSub: 'סרטון הסבר קצר על המצלמה, הסיכום המוקלד ושיעורי הבית.',
+      vidTitle: 'קרה לכם פעם?',
+      vidSub: 'סיפור קצר. להפעיל קול.',
       vidBtn: 'התקנה לכיתה',
       vidSoon: 'סרטון הסבר תלת-ממדי בעברית',
       joinTitle: 'תלמידים',
@@ -340,10 +342,23 @@
       const val = dict[el.dataset.t];
       if (val !== undefined) el.textContent = val;
     }
+    showFilm();
     for (const el of document.querySelectorAll('[data-t-label]')) {
       const val = dict[el.dataset.tLabel];
       if (val !== undefined) el.setAttribute('aria-label', val);
     }
+  }
+
+  // The video follows the language button: the Hebrew one or the English one.
+  function showFilm() {
+    const film = document.querySelector('video[data-src-en]');
+    if (!film) return;
+    const he = lang === 'he';
+    const src = he ? film.dataset.srcHe : film.dataset.srcEn;
+    if (film.getAttribute('src') === src) return;
+    film.pause();
+    film.setAttribute('poster', he ? film.dataset.posterHe : film.dataset.posterEn);
+    film.setAttribute('src', src);
   }
 
   const menuBtn = document.getElementById('menu-toggle');
