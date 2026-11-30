@@ -1,0 +1,378 @@
+(function (root) {
+  'use strict';
+
+  // Turns what was typed into the watcher address, or null. Only addresses on a
+  // home or school network are accepted, so a link cannot send students to a website.
+  function watchUrl(typed) {
+    // Copying next to Hebrew can bring invisible direction marks along. A whole
+    // pasted student link also works: only the part after # is used.
+    const clean = String(typed).replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, '').replace(/^\s*https:\/\/githubadminmanager\.github\.io\/smart-teacher-board\/?#/, '');
+    const m = /^\s*(?:http:\/\/)?(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?::8771)?\/?\s*$/.exec(clean);
+    if (!m) return null;
+    const [a, b, c, d] = m.slice(1).map(Number);
+    if ([a, b, c, d].some((n) => n > 255)) return null;
+    const local = a === 10 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b <= 31);
+    return local ? 'http://' + [a, b, c, d].join('.') + ':8771/' : null;
+  }
+  root.watchUrl = watchUrl;
+  if (!root.document) return;
+
+  const TEXT = {
+    en: {
+      rights: 'All rights reserved.',
+      footPricing: 'Pricing',
+      getSoon: 'Board Helper is not ready to download yet.',
+      priceNote: 'Board Helper is not on sale yet. Nothing on this page takes a payment.',
+      soon: 'Coming soon',
+      class3: 'Uses your own ChatGPT account, which is separate',
+      class2: 'Students join for free',
+      class1: 'Unlocked with a subscription key',
+      classPlanLine: 'A subscription for a class that wants to keep going.',
+      classPlanBig: 'Price coming soon',
+      classPlanName: 'Classroom plan',
+      trial3: 'Your saved lessons stay yours',
+      trial2: 'No payment details asked',
+      trial1: 'Every feature included',
+      trialLine: 'It starts the first time you open Board Helper.',
+      trialBig: '14 days',
+      trialName: 'Free trial',
+      priceSub: 'Try everything first. Students never need a key.',
+      priceTitle: 'Simple pricing',
+      navPricing: 'Pricing',
+      stepsHead: 'Five steps before class',
+      setupWord2: 'Setup',
+      setupWord1: 'Class',
+      c4Body: 'Students on the same Wi-Fi join with a 6-digit code. They can make the words bigger, pause their screen, copy and save notes.',
+      c4Title: 'Everyone can read along',
+      c3Body: 'The picture goes to ChatGPT, and the words and any homework come back as text. It can make mistakes, so check important things.',
+      c3Title: 'ChatGPT types it up',
+      c2Body: 'You draw a box around the writing. When the writing changes, the laptop takes a picture of what is inside the box.',
+      c2Title: 'It sees only the board',
+      c1Body: 'A camera on one laptop looks at the board. It needs the teacher’s and school’s permission, and it points at the board, never at people.',
+      c1Title: 'The teacher writes',
+      soundLabel: 'Music and sounds',
+      soundNote: 'Music starts with your first click, tap or key.',
+      beginQuiet: 'Explore without sound',
+      begin: 'Begin',
+      word2: 'Helper',
+      word1: 'Board',
+      joinHead: 'Join a class or set one up',
+      motionPlay: 'Play animations',
+      motionPause: 'Pause animations',
+      tabAsk: 'Ask AI',
+      tabLessons: 'Lessons',
+      tabHw: 'Homework',
+      appFull: 'Full screen',
+      appSave: 'Save notes',
+      appTitle: 'Maths: Algebra',
+      appLive: 'Live',
+      skip: 'Skip to the content',
+      otherLang: 'עברית',
+      navFeatures: 'Features',
+      navHow: 'How it works',
+      navVideo: '3D Demo',
+      navSetup: 'Set up for your class',
+      navJoin: 'Join a class',
+      heroTitle: 'The classroom board, on your own laptop',
+      heroSub: 'A tiny helper that carries the classroom board to every student’s laptop.',
+      ctaSetup: 'Set up for your class',
+      ctaJoin: 'Join a class',
+      trustLine: 'Students join with a 6-digit code on the class Wi-Fi.',
+      winTitle: 'Live Board',
+      winSub: 'Hebrew + Maths',
+      hwSample: 'Maths: page 42, questions 1-5',
+      featTitle: 'What students get from the board',
+      featSub: 'Text they can make bigger, save and study from.',
+      f1Title: 'Typed board notes',
+      f1Body: 'ChatGPT types out Hebrew, English and maths. It can make mistakes, so check important things.',
+      f2Title: 'Homework and lessons',
+      f2Body: 'Finds homework on the board and keeps boards by lesson. Due dates can be guesses.',
+      f2Pill: 'Due Thu · Maths',
+      tag0: 'Subject',
+      tag1: 'Algebra',
+      tag2: 'Page 42',
+      tag3: 'Add to calendar',
+      f3Title: 'Study help with your own AI',
+      f3Body: 'Ask about the lesson in your own ChatGPT. Students never use the teacher’s account.',
+      f3Input: 'Ask about today’s lesson...',
+      howTitle: 'How the board reaches students',
+      howSub: 'One laptop does the work. Board pictures go to ChatGPT to be read.',
+      s1Title: 'Camera on the board',
+      s1Body: 'Point it only at the board and draw a box around the writing.',
+      s2Title: 'Laptop picks the moment',
+      s2Body: 'It takes a picture when the writing changes and holds still.',
+      s3Title: 'ChatGPT types it',
+      s3Body: 'The words and any homework come back as text.',
+      s4Title: 'Students read it',
+      s4Body: 'It goes over the class Wi-Fi to everyone with the 6-digit code.',
+      vidTitle: 'Watch the 3D demo in Hebrew',
+      vidSub: 'A short animated walkthrough of the camera, the typed notes and the homework.',
+      vidBtn: 'Set up for your class',
+      vidSoon: 'Interactive 3D Hebrew explainer video',
+      joinTitle: 'Students',
+      joinDesc: 'Join the same Wi-Fi as the sharing laptop. Type the address it shows.',
+      addrLabel: 'Classroom laptop address',
+      watchBtn: 'Watch the board',
+      joinNote: 'Then type the 6-digit code shown on the sharing laptop.',
+      setupCardTitle: 'Teachers and admins',
+      setupCardDesc: 'Run Board Helper on one laptop, point a camera at the board and share it.',
+      chk1: 'Runs on one Mac, with nothing else to install',
+      chk2: 'Uses your own ChatGPT sign-in',
+      chk3: 'Recordings stay on the laptop, with sound off',
+      openGuide: 'Open the setup guide',
+      openAdmin: 'Already running on this PC? Open Admin (localhost:8770) →',
+      meta1: 'Only the board, and sound is off',
+      copyBtn: 'Copy',
+      copiedBtn: 'Copied!',
+      meta4: 'Draw the box before reading starts',
+      meta6: 'Students need only an address and a code',
+      privTitle: 'Permission and privacy',
+      privBody: 'Use the camera only with the teacher’s and school’s permission, pointed at the board and never at people. Board pictures are sent to ChatGPT for reading. This website only sends you to the sharing laptop, and nothing from the board is uploaded to it.',
+      footSetup: 'Class Setup',
+      footFeat: 'Features',
+      footJoin: 'Join a class',
+      footHome: 'Home',
+      backHome: '← Back to home',
+      setupTitle: 'Set up Board Helper for your class',
+      setupSub: 'Board Helper runs on one Mac in the classroom. Five short steps, and your class can read along.',
+      dlZip: 'Download coming soon',
+      openAdminShort: 'Open Board Helper on this Mac',
+      st1Title: 'Get permission and place the camera',
+      st1Body: 'Ask the teacher and the school first. Point a USB webcam or a phone webcam only at the board, never at students or the teacher.',
+      st2Title: 'Open Board Helper',
+      st2Body: 'The download is coming soon. Once you have Board Helper, double-click the file called start.command. It opens in your web browser by itself. Keep the small window that appears open while you use it.',
+      st3Title: 'Connect ChatGPT',
+      st3Body: 'Type the password, which is 123 unless someone changed it. A short tour shows you around. Then press Sign in and use your own ChatGPT account.',
+      st4Title: 'Show it the board',
+      st4Body: 'Press Turn on camera, answer the permission window and drag a box tightly around the board. Only what is inside the box is shown, saved or sent to ChatGPT.',
+      st5Title: 'Add your timetable',
+      st5Body: 'Put your lesson times and subjects in this file. Board Helper uses them to keep lessons apart and to guess when homework is due.',
+      st6Title: 'Share with your class',
+      st6Body: 'Press Share, tick the permission box and start sharing. Then press Show to the class. It shows your students exactly what to type.',
+      tryLocalTitle: 'Already set up on this Mac?',
+      tryLocalBody: 'Double-click start.command to open Board Helper. No camera yet? Press Try it with a practice board.',
+      goJoin: 'Student? Join a class',
+      safeTitle: 'Classroom safety rules',
+      safe1: 'Point the camera only at the board, never at people',
+      safe2: 'Sound recording is off unless you turn it on, and recordings stay on your Mac',
+      safe3: 'Students get the board, homework and lessons, never your ChatGPT account or the camera video',
+      badAddr: 'That is not a laptop address. Copy the numbers from the sharing window on the laptop.'
+    },
+    he: {
+      rights: 'כל הזכויות שמורות.',
+      footPricing: 'מחירים',
+      getSoon: 'עוזר הלוח עדיין לא מוכן להורדה.',
+      priceNote: 'עוזר הלוח עדיין לא נמכר. שום דבר בדף הזה לא גובה תשלום.',
+      soon: 'בקרוב',
+      class3: 'משתמש בחשבון ChatGPT שלכם, שהוא נפרד',
+      class2: 'תלמידים מצטרפים בחינם',
+      class1: 'נפתח עם מפתח מנוי',
+      classPlanLine: 'מנוי לכיתה שרוצה להמשיך.',
+      classPlanBig: 'המחיר בקרוב',
+      classPlanName: 'תוכנית כיתתית',
+      trial3: 'השיעורים ששמרתם נשארים שלכם',
+      trial2: 'לא מבקשים פרטי תשלום',
+      trial1: 'כל היכולות כלולות',
+      trialLine: 'מתחיל בפעם הראשונה שפותחים את עוזר הלוח.',
+      trialBig: '14 ימים',
+      trialName: 'ניסיון חינם',
+      priceSub: 'קודם מנסים את הכול. תלמידים לא צריכים מפתח אף פעם.',
+      priceTitle: 'מחירים פשוטים',
+      navPricing: 'מחירים',
+      stepsHead: 'חמישה צעדים לפני השיעור',
+      setupWord2: 'לכיתה',
+      setupWord1: 'התקנה',
+      c4Body: 'תלמידים באותה רשת Wi-Fi מצטרפים עם קוד בן 6 ספרות. אפשר להגדיל את הכתב, לעצור את המסך, להעתיק ולשמור סיכום.',
+      c4Title: 'כולם קוראים יחד',
+      c3Body: 'התמונה נשלחת ל־ChatGPT, והמילים ושיעורי הבית חוזרים כטקסט. יכולות להיות טעויות, ולכן כדאי לבדוק דברים חשובים.',
+      c3Title: 'ChatGPT מקליד',
+      c2Body: 'מסמנים תיבה סביב הכתוב. כשהכתוב משתנה, המחשב מצלם את מה שבתוך התיבה.',
+      c2Title: 'המצלמה רואה רק את הלוח',
+      c1Body: 'מצלמה במחשב אחד מסתכלת על הלוח. צריך אישור מהמורה ומבית הספר, והמצלמה פונה ללוח ולעולם לא לאנשים.',
+      c1Title: 'המורה כותבים',
+      soundLabel: 'מוזיקה וצלילים',
+      soundNote: 'המוזיקה מתחילה בלחיצה או בהקשה הראשונה.',
+      beginQuiet: 'להמשיך בלי קול',
+      begin: 'מתחילים',
+      word2: 'הלוח',
+      word1: 'עוזר',
+      joinHead: 'מצטרפים לכיתה או מתקינים כיתה',
+      motionPlay: 'הפעלת האנימציות',
+      motionPause: 'עצירת האנימציות',
+      tabAsk: 'לשאול AI',
+      tabLessons: 'שיעורים',
+      tabHw: 'שיעורי בית',
+      appFull: 'מסך מלא',
+      appSave: 'שמירת סיכום',
+      appTitle: 'מתמטיקה: אלגברה',
+      appLive: 'שידור חי',
+      skip: 'דילוג לתוכן',
+      otherLang: 'English',
+      navFeatures: 'יכולות',
+      navHow: 'איך זה עובד',
+      navVideo: 'הדמיה תלת-ממדית',
+      navSetup: 'התקנה לכיתה',
+      navJoin: 'הצטרפות לכיתה',
+      heroTitle: 'הלוח מהכיתה, על המחשב שלך',
+      heroSub: 'עוזר קטן שמביא את הלוח מהכיתה למחשב של כל תלמיד.',
+      ctaSetup: 'התקנה לכיתה',
+      ctaJoin: 'הצטרפות לכיתה',
+      trustLine: 'התלמידים מצטרפים עם קוד בן 6 ספרות ברשת ה־Wi-Fi של הכיתה.',
+      winTitle: 'לוח חי',
+      hwSample: 'מתמטיקה: עמוד 42, שאלות 1-5',
+      featTitle: 'מה התלמידים מקבלים מהלוח',
+      featSub: 'טקסט שאפשר להגדיל, לשמור וללמוד ממנו.',
+      f1Title: 'סיכום מוקלד מהלוח',
+      f1Body: 'ChatGPT מקליד עברית, אנגלית ומתמטיקה. הוא יכול לטעות, ולכן כדאי לבדוק דברים חשובים.',
+      f2Title: 'שיעורי בית ושיעורים',
+      f2Body: 'מוצא שיעורי בית על הלוח ושומר את הלוחות לפי שיעור. תאריך ההגשה יכול להיות ניחוש.',
+      f2Pill: 'ליום ה׳ · מתמטיקה',
+      tag0: 'מקצוע',
+      tag1: 'אלגברה',
+      tag2: 'עמוד 42',
+      tag3: 'הוספה ליומן',
+      f3Title: 'עזרה בלימוד עם ה־AI שלך',
+      f3Body: 'שואלים על השיעור ב־ChatGPT שלך. התלמידים לא משתמשים בחשבון של המורה.',
+      f3Input: 'שאלה על השיעור של היום...',
+      howTitle: 'איך הלוח מגיע לתלמידים',
+      howSub: 'מחשב אחד עושה את העבודה. תמונות הלוח נשלחות ל־ChatGPT לקריאה.',
+      s1Title: 'מצלמה אל הלוח',
+      s1Body: 'מכוונים רק אל הלוח ומסמנים מלבן סביב הכתוב.',
+      s2Title: 'המחשב בוחר את הרגע',
+      s2Body: 'הוא מצלם כשהכתוב משתנה ועוצר.',
+      s3Title: 'ChatGPT מקליד',
+      s3Body: 'המילים ושיעורי הבית חוזרים כטקסט.',
+      s4Title: 'התלמידים קוראים',
+      s4Body: 'זה נשלח ברשת הכיתה לכל מי שיש לו את הקוד בן 6 הספרות.',
+      vidTitle: 'הדמיה תלת־ממדית בעברית',
+      vidSub: 'סרטון הסבר קצר על המצלמה, הסיכום המוקלד ושיעורי הבית.',
+      vidBtn: 'התקנה לכיתה',
+      vidSoon: 'סרטון הסבר תלת-ממדי בעברית',
+      joinTitle: 'תלמידים',
+      joinDesc: 'מתחברים לאותה רשת Wi-Fi של המחשב המשתף ומקלידים את הכתובת שמוצגת בו.',
+      addrLabel: 'כתובת המחשב בכיתה',
+      watchBtn: 'צפייה בלוח',
+      joinNote: 'אחר כך מקלידים את הקוד בן 6 הספרות שמוצג במחשב המשתף.',
+      setupCardTitle: 'מורים ומנהלים',
+      setupCardDesc: 'מריצים את עוזר הלוח על מחשב אחד, מכוונים מצלמה ללוח ומשתפים.',
+      chk1: 'רץ על מחשב Mac אחד, בלי להתקין שום דבר נוסף',
+      chk2: 'משתמש בהתחברות ה־ChatGPT שלך',
+      chk3: 'ההקלטות נשארות במחשב, בלי קול',
+      openGuide: 'פתיחת מדריך ההתקנה',
+      openAdmin: 'כבר רץ על המחשב הזה? פתחו ניהול (localhost:8770) →',
+      meta1: 'רק הלוח, והקול כבוי',
+      copyBtn: 'העתקה',
+      copiedBtn: 'הועתק!',
+      meta4: 'מסמנים תיבה לפני שהקריאה מתחילה',
+      meta6: 'התלמידים צריכים רק כתובת וקוד',
+      privTitle: 'אישור ופרטיות',
+      privBody: 'משתמשים במצלמה רק באישור המורה ובית הספר, מכוונים אותה אל הלוח ולעולם לא אל אנשים. תמונות הלוח נשלחות ל-ChatGPT לקריאה. האתר הזה רק מעביר אתכם למחשב שמשתף, ושום דבר מהלוח לא עולה אליו.',
+      footSetup: 'התקנה לכיתה',
+      footFeat: 'יכולות',
+      footJoin: 'הצטרפות לכיתה',
+      footHome: 'דף הבית',
+      backHome: '← חזרה לדף הבית',
+      setupTitle: 'התקנת עוזר הלוח לכיתה',
+      setupSub: 'עוזר הלוח רץ על מחשב Mac אחד בכיתה. חמישה צעדים קצרים, והכיתה יכולה לקרוא יחד.',
+      dlZip: 'ההורדה בקרוב',
+      openAdminShort: 'פתיחת עוזר הלוח ב-Mac',
+      st1Title: 'אישור ומיקום המצלמה',
+      st1Body: 'קודם מבקשים אישור מהמורה ומבית הספר. מכוונים מצלמת USB או טלפון רק אל הלוח, ולעולם לא אל תלמידים או מורים.',
+      st2Title: 'פותחים את עוזר הלוח',
+      st2Body: 'ההורדה תגיע בקרוב. כשעוזר הלוח אצלכם, לוחצים פעמיים על הקובץ start.command. הוא נפתח לבד בדפדפן. משאירים פתוח את החלון הקטן שמופיע כל זמן השימוש.',
+      st3Title: 'מחברים את ChatGPT',
+      st3Body: 'מקלידים את הסיסמה, שהיא 123 אם אף אחד לא שינה אותה. סיור קצר מראה מה יש בדף. אחר כך לוחצים על התחברות ומשתמשים בחשבון ChatGPT שלכם.',
+      st4Title: 'מראים לו את הלוח',
+      st4Body: 'לוחצים על הפעלת מצלמה, עונים על חלון ההרשאה וגוררים תיבה צמודה סביב הלוח. רק מה שבתוך התיבה מוצג, נשמר או נשלח ל-ChatGPT.',
+      st5Title: 'מוסיפים מערכת שעות',
+      st5Body: 'רושמים בקובץ הזה את שעות השיעורים והמקצועות. כך עוזר הלוח מפריד בין שיעורים ומנחש מתי מגישים שיעורי בית.',
+      st6Title: 'משתפים עם הכיתה',
+      st6Body: 'לוחצים על שיתוף, מסמנים את תיבת ההרשאה ומתחילים לשתף. אחר כך לוחצים על להציג לכיתה, והתלמידים רואים בדיוק מה להקליד.',
+      tryLocalTitle: 'כבר מותקן על ה-Mac הזה?',
+      tryLocalBody: 'לוחצים פעמיים על start.command כדי לפתוח את עוזר הלוח. עוד אין מצלמה? מנסים עם לוח לתרגול.',
+      goJoin: 'תלמידים? הצטרפות לכיתה',
+      safeTitle: 'כללי בטיחות בכיתה',
+      safe1: 'מכוונים את המצלמה אל הלוח בלבד, לעולם לא אל אנשים',
+      safe2: 'הקלטת קול כבויה אלא אם מפעילים אותה, וההקלטות נשארות ב-Mac',
+      safe3: 'התלמידים מקבלים את הלוח, שיעורי הבית והשיעורים, ואף פעם לא את חשבון ה-ChatGPT או את הווידאו מהמצלמה',
+      badAddr: 'זו לא כתובת מחשב תקינה. העתיקו את המספרים מחלון השיתוף במחשב.'
+    }
+  };
+
+  let lang = 'en';
+  try {
+    const qLang = new URLSearchParams(window.location.search).get('lang');
+    lang = qLang || localStorage.getItem('bh-door-lang') || ((navigator.language || '').startsWith('he') ? 'he' : 'en');
+  } catch (e) { /* storage blocked */ }
+  if (!TEXT[lang]) lang = 'en';
+
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
+    const dict = TEXT[lang];
+    for (const el of document.querySelectorAll('[data-t]')) {
+      const val = dict[el.dataset.t];
+      if (val !== undefined) el.textContent = val;
+    }
+    for (const el of document.querySelectorAll('[data-t-label]')) {
+      const val = dict[el.dataset.tLabel];
+      if (val !== undefined) el.setAttribute('aria-label', val);
+    }
+  }
+
+  const menuBtn = document.getElementById('menu-toggle');
+  const navLinks = document.getElementById('nav-links');
+  if (menuBtn && navLinks) {
+    menuBtn.addEventListener('click', () => {
+      const open = navLinks.classList.toggle('is-open');
+      menuBtn.setAttribute('aria-expanded', String(open));
+    });
+  }
+
+  for (const btn of document.querySelectorAll('.copy-btn')) {
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy || '');
+        btn.textContent = TEXT[lang].copiedBtn;
+        setTimeout(() => { btn.textContent = TEXT[lang].copyBtn; }, 1600);
+      } catch (e) { /* clipboard blocked */ }
+    });
+  }
+
+  const shotTarget = new URLSearchParams(window.location.search).get('shot');
+  if (shotTarget) {
+    const scrollShot = () => {
+      const el = document.getElementById(shotTarget);
+      if (!el) return;
+      document.documentElement.style.scrollBehavior = 'auto';
+      const top = el.getBoundingClientRect().top + window.scrollY - 72;
+      window.scrollTo(0, Math.max(0, top));
+    };
+    requestAnimationFrame(scrollShot);
+    window.addEventListener('load', scrollShot);
+  }
+
+  const langBtn = document.getElementById('lang-toggle');
+  if (langBtn) {
+    langBtn.addEventListener('click', () => {
+      lang = lang === 'he' ? 'en' : 'he';
+      try { localStorage.setItem('bh-door-lang', lang); } catch (e) { /* storage blocked */ }
+      applyLang();
+    });
+  }
+  if (lang === 'he') applyLang();
+
+  const input = document.getElementById('address');
+  if (input) {
+    const fill = () => { input.value = watchUrl(window.location.hash.slice(1)) ? window.location.hash.slice(1) : input.value; };
+    input.addEventListener('input', () => { document.getElementById('error').textContent = ''; });
+    window.addEventListener('hashchange', fill);
+    fill();
+    document.getElementById('watch').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const url = watchUrl(input.value);
+      if (url) window.location.assign(url);
+      else document.getElementById('error').textContent = TEXT[lang].badAddr;
+    });
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

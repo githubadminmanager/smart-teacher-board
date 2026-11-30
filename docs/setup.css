@@ -1,0 +1,68 @@
+/* The setup guide, in the homepage's world: the planet on top, then six stops
+   along a winding path. */
+body.setup #story .intro { min-height: 94vh; min-height: 94svh; }
+body.setup #tiles { font-size: clamp(2.6rem, min(10vw, 11.5vh), 6.6rem); }
+body.setup .tagline { max-width: 44ch; }
+.hero-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; padding: 0 4px 8px; }
+
+.road { position: relative; padding: 70px 20px 10px; background: var(--mist); }
+.road > h2 { font-size: clamp(2rem, 4.8vw, 3.2rem); line-height: 1.12; text-align: center; text-wrap: balance; }
+.stops { position: relative; max-width: 1060px; margin: 54px auto 0; list-style: none; }
+/* the sandy path, like the one on the planet */
+.stops::before { content: ""; position: absolute; top: 0; bottom: 0; inset-inline-start: 50%; width: 40px; margin-inline-start: -20px; background: #f2dca6; border: var(--line); border-radius: 999px; }
+.stops::after { content: ""; position: absolute; top: 18px; bottom: 18px; left: 50%; margin-left: -2px; border-left: 4px dashed var(--paper); }
+.stop { position: relative; z-index: 1; display: flex; align-items: center; min-height: 220px; margin-bottom: 20px; }
+.stop:nth-child(even) { justify-content: flex-end; }
+.stop .card { position: relative; width: calc(50% - 70px); padding: 26px 28px 28px; }
+.stop-number { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 76px; height: 76px; margin: -38px 0 0 -38px; background: var(--paper); border: var(--line); border-radius: 24px; box-shadow: 0 7px 0 var(--ink); font-size: 2.1rem; font-weight: 900; rotate: -7deg; transition: rotate .7s var(--spring), scale .7s var(--spring); }
+.stop:nth-child(even) .stop-number { rotate: 7deg; }
+.reveals .stop-number { scale: .4; }
+.reveals .stop.is-here .stop-number { scale: 1; rotate: 0deg; }
+.stop.blue .stop-number, .stop.blue .stop-icon { background: var(--blue); color: #fff; }
+.stop.yellow .stop-number, .stop.yellow .stop-icon { background: var(--yellow); }
+.stop.coral .stop-number, .stop.coral .stop-icon { background: var(--coral); }
+.stop-icon { display: grid; place-items: center; width: 54px; height: 54px; margin-bottom: 14px; border: var(--line); border-radius: 17px; rotate: -6deg; transition: rotate .5s var(--spring); }
+.stop-icon svg { width: 28px; height: 28px; }
+.stop h3 { font-size: 1.4rem; line-height: 1.2; text-wrap: balance; }
+.stop .card > p { margin-top: 10px; color: var(--soft); }
+.stop .card > .chip-code, .stop .card > .chip-note { margin-top: 14px; }
+.stop .card > .chip-code + .chip-code { margin-top: 8px; }
+.chip-code { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 14px; background: var(--mist); border: 2.5px solid var(--ink); border-radius: 14px; text-align: left; }
+.chip-code code { font: 700 .86rem/1.45 ui-monospace, "SF Mono", Menlo, monospace; overflow-wrap: anywhere; color: var(--ink); }
+.chip-code.with-copy { margin-top: 14px; padding-block: 6px; }
+.copy-btn { flex: none; padding: 5px 14px; background: var(--yellow); border: 2.5px solid var(--ink); border-radius: 10px; box-shadow: 0 3px 0 var(--ink); font-size: .85rem; font-weight: 800; }
+.copy-btn:active { translate: 0 2px; box-shadow: 0 1px 0 var(--ink); }
+.stop .card > .chip-note { display: table; padding: 5px 14px; background: var(--paper); border: 2.5px dashed var(--ink); border-radius: 999px; color: var(--ink); font-size: .88rem; font-weight: 800; }
+.reveals .stop.pop-in { translate: 0 0; }
+.reveals .stop .card { translate: -70px 30px; rotate: -3deg; transition: translate .8s var(--spring), rotate .8s var(--spring); }
+.reveals .stop:nth-child(even) .card { translate: 70px 30px; rotate: 3deg; }
+.reveals .stop.is-here .card, .reveals .stop:focus-within .card { translate: 0 0; rotate: 0deg; }
+@media (hover: hover) and (pointer: fine) { .stop .card:hover .stop-icon { rotate: 12deg; } }
+
+.endings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; align-items: stretch; text-align: start; }
+.endings .card { padding: 28px; }
+.endings h2 { font-size: 1.6rem; line-height: 1.2; }
+.endings .card > p { margin-top: 10px; color: var(--soft); }
+.running .btn { margin-top: 18px; }
+.running .btn + .btn { margin-top: 16px; }
+
+@media (max-width: 859px) {
+  .endings { grid-template-columns: minmax(0, 1fr); }
+  .stops::before { inset-inline-start: 22px; width: 24px; margin-inline-start: -12px; }
+  .stops::after { left: 22px; }
+  [dir="rtl"] .stops::after { left: auto; right: 20px; }
+  .stop, .stop:nth-child(even) { justify-content: flex-end; min-height: 0; margin-bottom: 30px; }
+  .stop .card { width: calc(100% - 60px); padding: 22px 20px 24px; }
+  .stop-number { top: 22px; left: auto; inset-inline-start: 0; width: 46px; height: 46px; margin: 0; border-radius: 15px; font-size: 1.35rem; }
+  .reveals .stop .card, .reveals .stop:nth-child(even) .card { translate: 0 40px; rotate: 0deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveals .stop .card, .reveals .stop:nth-child(even) .card { translate: 0 0; rotate: 0deg; }
+  .reveals .stop-number { scale: 1; }
+}
+
+/* the planet sinks behind a round hill, where the path begins */
+.road { z-index: 4; margin-top: -34px; padding-top: 84px; background: none; }
+.road::before { content: ""; position: absolute; z-index: -1; inset: 0 0 0; background: var(--mist); }
+.road::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: -34px; height: 70px; background: var(--mist); border-top: var(--line); border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+body.setup { overflow-x: clip; }
