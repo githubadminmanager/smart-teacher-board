@@ -237,3 +237,5 @@ button { cursor: pointer; }
   .video.tall .video-words > p { margin-inline: auto; }
   .video.tall .video-frame, [dir="rtl"] .video.tall .video-frame { rotate: 0deg; }
 }
+.one-head { margin-top: 90px; }
+.one-sub { margin-top: 12px; color: var(--soft); font-size: 1.15rem; }
