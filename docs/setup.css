@@ -74,3 +74,9 @@ body.setup #story .intro { gap: 18px; padding-bottom: 104px; }
   body.setup #tiles { font-size: clamp(2.2rem, min(9vw, 9.5vh), 4.6rem); }
   body.setup .tagline { display: block; }
 }
+
+/* connecting a phone or a webcam */
+.cameras > p { margin: 14px auto 0; max-width: 62ch; color: var(--soft); }
+.cameras ol { margin-top: 12px; padding-inline-start: 22px; text-align: start; }
+.cameras li { margin-top: 8px; color: var(--soft); }
+.cameras > p.cam-note { margin-top: 30px; font-weight: 700; }
