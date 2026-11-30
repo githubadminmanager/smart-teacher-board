@@ -15,6 +15,32 @@
     return local ? 'http://' + [a, b, c, d].join('.') + ':8771/' : null;
   }
   root.watchUrl = watchUrl;
+
+  // The class code from the teacher's screen (made by classCode in the app).
+  // Returns { url, pin }, or null. It can only ever lead to an address on a home
+  // or school network.
+  function readClassCode(typed) {
+    const LETTERS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+    const clean = String(typed).replace(/[​-‏‪-‮⁦-⁩﻿]/g, '')
+      .replace(/^\s*https:\/\/githubadminmanager\.github\.io\/smart-teacher-board\/?#/, '')
+      .toUpperCase().replace(/[\s-]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
+    if (!/^[0-9A-HJKMNP-TV-Z]{6,11}$/.test(clean)) return null;
+    let number = 0;
+    for (const letter of clean.slice(0, -1)) number = number * 32 + LETTERS.indexOf(letter);
+    if (LETTERS[number % 31] !== clean.slice(-1)) return null;
+    const kind = number % 3, rest = (number - kind) / 3;
+    const pin = rest % 1000000, host = Math.floor(rest / 1000000);
+    if (host >= [65536, 16777216, 1048576][kind]) return null;
+    const low = [Math.floor(host / 256) % 256, host % 256];
+    const parts = kind === 0 ? [192, 168, ...low] : kind === 1 ? [10, Math.floor(host / 65536), ...low] : [172, 16 + Math.floor(host / 65536), ...low];
+    return { url: 'http://' + parts.join('.') + ':8771/', pin: String(pin).padStart(6, '0') };
+  }
+  root.readClassCode = readClassCode;
+  // Where a student goes: with a class code the sharing number goes along.
+  function joinTarget(typed) {
+    const code = readClassCode(typed);
+    return code ? code.url + '#' + code.pin : watchUrl(typed);
+  }
   if (!root.document) return;
 
   const TEXT = {
@@ -42,7 +68,7 @@
       stepsHead: 'Five steps before class',
       setupWord2: 'Setup',
       setupWord1: 'Class',
-      c4Body: 'Students on the same Wi-Fi join with a 6-digit code. They can make the words bigger, pause their screen, copy and save notes.',
+      c4Body: 'Students on the same Wi-Fi join with one class code. They can make the words bigger, pause their screen, copy and save notes.',
       c4Title: 'Everyone can read along',
       c3Body: 'The picture goes to ChatGPT, and the words and any homework come back as text. It can make mistakes, so check important things.',
       c3Title: 'ChatGPT types it up',
@@ -77,7 +103,7 @@
       heroSub: 'A tiny helper that carries the classroom board to every student’s laptop.',
       ctaSetup: 'Set up for your class',
       ctaJoin: 'Join a class',
-      trustLine: 'Students join with a 6-digit code on the class Wi-Fi.',
+      trustLine: 'Students join with one class code on the class Wi-Fi.',
       winTitle: 'Live Board',
       winSub: 'Hebrew + Maths',
       hwSample: 'Maths: page 42, questions 1-5',
@@ -110,10 +136,10 @@
       vidBtn: 'Set up for your class',
       vidSoon: 'Interactive 3D Hebrew explainer video',
       joinTitle: 'Students',
-      joinDesc: 'Join the same Wi-Fi as the sharing laptop. Type the address it shows.',
-      addrLabel: 'Classroom laptop address',
+      joinDesc: 'Join the same Wi-Fi as the teacher’s computer. Then type the class code.',
+      addrLabel: 'Class code',
       watchBtn: 'Watch the board',
-      joinNote: 'Then type the 6-digit code shown on the sharing laptop.',
+      joinNote: 'Your teacher shows the code on their screen.',
       setupCardTitle: 'Teachers and admins',
       setupCardDesc: 'Run Board Helper on one laptop, point a camera at the board and share it.',
       chk1: 'Runs on one Mac, with nothing else to install',
@@ -125,7 +151,7 @@
       copyBtn: 'Copy',
       copiedBtn: 'Copied!',
       meta4: 'Draw the box before reading starts',
-      meta6: 'Students need only an address and a code',
+      meta6: 'Students need only the class code',
       privTitle: 'Permission and privacy',
       privBody: 'Use the camera only with the teacher’s and school’s permission, pointed at the board and never at people. Board pictures are sent to ChatGPT for reading. This website only sends you to the sharing laptop, and nothing from the board is uploaded to it.',
       footSetup: 'Class Setup',
@@ -156,7 +182,7 @@
       safe1: 'Point the camera only at the board, never at people',
       safe2: 'Sound recording is off unless you turn it on, and recordings stay on your Mac',
       safe3: 'Students get the board, homework and lessons, never your ChatGPT account or the camera video',
-      badAddr: 'That is not a laptop address. Copy the numbers from the sharing window on the laptop.'
+      badAddr: 'That code is not right. Check every letter and number.',
     },
     he: {
       rights: 'כל הזכויות שמורות.',
@@ -182,7 +208,7 @@
       stepsHead: 'חמישה צעדים לפני השיעור',
       setupWord2: 'לכיתה',
       setupWord1: 'התקנה',
-      c4Body: 'תלמידים באותה רשת Wi-Fi מצטרפים עם קוד בן 6 ספרות. אפשר להגדיל את הכתב, לעצור את המסך, להעתיק ולשמור סיכום.',
+      c4Body: 'תלמידים באותה רשת Wi-Fi מצטרפים עם קוד כיתה אחד. אפשר להגדיל את הכתב, לעצור את המסך, להעתיק ולשמור סיכום.',
       c4Title: 'כולם קוראים יחד',
       c3Body: 'התמונה נשלחת ל־ChatGPT, והמילים ושיעורי הבית חוזרים כטקסט. יכולות להיות טעויות, ולכן כדאי לבדוק דברים חשובים.',
       c3Title: 'ChatGPT מקליד',
@@ -217,7 +243,7 @@
       heroSub: 'עוזר קטן שמביא את הלוח מהכיתה למחשב של כל תלמיד.',
       ctaSetup: 'התקנה לכיתה',
       ctaJoin: 'הצטרפות לכיתה',
-      trustLine: 'התלמידים מצטרפים עם קוד בן 6 ספרות ברשת ה־Wi-Fi של הכיתה.',
+      trustLine: 'התלמידים מצטרפים עם קוד כיתה אחד ברשת ה-Wi-Fi של הכיתה.',
       winTitle: 'לוח חי',
       hwSample: 'מתמטיקה: עמוד 42, שאלות 1-5',
       featTitle: 'מה התלמידים מקבלים מהלוח',
@@ -249,10 +275,10 @@
       vidBtn: 'התקנה לכיתה',
       vidSoon: 'סרטון הסבר תלת-ממדי בעברית',
       joinTitle: 'תלמידים',
-      joinDesc: 'מתחברים לאותה רשת Wi-Fi של המחשב המשתף ומקלידים את הכתובת שמוצגת בו.',
-      addrLabel: 'כתובת המחשב בכיתה',
+      joinDesc: 'מתחברים לאותה רשת Wi-Fi של המחשב של המורה, ומקלידים את קוד הכיתה.',
+      addrLabel: 'קוד הכיתה',
       watchBtn: 'צפייה בלוח',
-      joinNote: 'אחר כך מקלידים את הקוד בן 6 הספרות שמוצג במחשב המשתף.',
+      joinNote: 'הקוד מוצג על המסך של המורה.',
       setupCardTitle: 'מורים ומנהלים',
       setupCardDesc: 'מריצים את עוזר הלוח על מחשב אחד, מכוונים מצלמה ללוח ומשתפים.',
       chk1: 'רץ על מחשב Mac אחד, בלי להתקין שום דבר נוסף',
@@ -264,7 +290,7 @@
       copyBtn: 'העתקה',
       copiedBtn: 'הועתק!',
       meta4: 'מסמנים תיבה לפני שהקריאה מתחילה',
-      meta6: 'התלמידים צריכים רק כתובת וקוד',
+      meta6: 'התלמידים צריכים רק את קוד הכיתה',
       privTitle: 'אישור ופרטיות',
       privBody: 'משתמשים במצלמה רק באישור המורה ובית הספר, מכוונים אותה אל הלוח ולעולם לא אל אנשים. תמונות הלוח נשלחות ל-ChatGPT לקריאה. האתר הזה רק מעביר אתכם למחשב שמשתף, ושום דבר מהלוח לא עולה אליו.',
       footSetup: 'התקנה לכיתה',
@@ -295,7 +321,7 @@
       safe1: 'מכוונים את המצלמה אל הלוח בלבד, לעולם לא אל אנשים',
       safe2: 'הקלטת קול כבויה אלא אם מפעילים אותה, וההקלטות נשארות ב-Mac',
       safe3: 'התלמידים מקבלים את הלוח, שיעורי הבית והשיעורים, ואף פעם לא את חשבון ה-ChatGPT או את הווידאו מהמצלמה',
-      badAddr: 'זו לא כתובת מחשב תקינה. העתיקו את המספרים מחלון השיתוף במחשב.'
+      badAddr: 'הקוד לא נכון. בודקים כל אות ומספר.',
     }
   };
 
@@ -364,13 +390,13 @@
 
   const input = document.getElementById('address');
   if (input) {
-    const fill = () => { input.value = watchUrl(window.location.hash.slice(1)) ? window.location.hash.slice(1) : input.value; };
+    const fill = () => { const shared = window.location.hash.slice(1); if (joinTarget(shared)) input.value = shared; };
     input.addEventListener('input', () => { document.getElementById('error').textContent = ''; });
     window.addEventListener('hashchange', fill);
     fill();
     document.getElementById('watch').addEventListener('submit', (e) => {
       e.preventDefault();
-      const url = watchUrl(input.value);
+      const url = joinTarget(input.value);
       if (url) window.location.assign(url);
       else document.getElementById('error').textContent = TEXT[lang].badAddr;
     });

@@ -8,7 +8,7 @@
   <meta name="description" content="Board Helper puts the classroom board on students’ laptops as typed notes and homework, over the class Wi-Fi.">
   <title>Board Helper: the classroom board on your laptop</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="world.css?v=60e8cccd">
+  <link rel="stylesheet" href="world.css?v=0af22429">
 </head>
 <body class="home">
   <a class="skip" href="#join-class" data-t="skip">Skip to the content</a>
@@ -79,7 +79,7 @@
       <section class="chapter side">
         <div class="card">
           <h2 data-t="c4Title">Everyone can read along</h2>
-          <p data-t="c4Body">Students on the same Wi-Fi join with a 6-digit code. They can make the words bigger, pause their screen, copy and save notes.</p>
+          <p data-t="c4Body">Students on the same Wi-Fi join with one class code. They can make the words bigger, pause their screen, copy and save notes.</p>
         </div>
       </section>
 
@@ -88,12 +88,12 @@
         <div class="join-grid">
           <div class="card join-card">
             <h3 data-t="joinTitle">Students</h3>
-            <p data-t="joinDesc">Join the same Wi-Fi as the sharing laptop. Type the address it shows.</p>
+            <p data-t="joinDesc">Join the same Wi-Fi as the teacher’s computer. Then type the class code.</p>
             <form id="watch">
-              <label for="address" data-t="addrLabel">Classroom laptop address</label>
-              <input id="address" dir="ltr" inputmode="url" autocomplete="off" placeholder="192.168.1.42">
+              <label for="address" data-t="addrLabel">Class code</label>
+              <input id="address" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="120" placeholder="XXXX-XXXX-XX">
               <button type="submit" class="btn btn-yellow wide" data-t="watchBtn">Watch the board</button>
-              <p class="hint" data-t="joinNote">Then type the 6-digit code shown on the sharing laptop.</p>
+              <p class="hint" data-t="joinNote">Your teacher shows the code on their screen.</p>
               <p id="error" role="alert"></p>
             </form>
           </div>
@@ -194,7 +194,7 @@
     </div>
   </footer>
 
-  <script src="door.js?v=2ef530c0"></script>
+  <script src="door.js?v=574d5bc6"></script>
   <script src="sound.js?v=39524d3e"></script>
   <script src="engine.js?v=9b69379d"></script>
   <script src="world.js?v=d06f087a"></script>

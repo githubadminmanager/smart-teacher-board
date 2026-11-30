@@ -218,3 +218,5 @@ button { cursor: pointer; }
 .rights { color: var(--soft); font-size: .9rem; }
 @media (max-width: 760px) { .prices { grid-template-columns: minmax(0, 420px); } }
 @media (max-width: 1120px) { .menu-btn { display: inline-flex; } .nav-links { display: none; position: absolute; inset-inline: 12px; top: 74px; flex-direction: column; border-radius: 20px; pointer-events: auto; } .nav-links.is-open { display: flex; } }
+
+#address { text-transform: uppercase; letter-spacing: .06em; font-weight: 800; text-align: center; }

@@ -66,3 +66,11 @@ body.setup .tagline { max-width: 44ch; }
 .road::before { content: ""; position: absolute; z-index: -1; inset: 0 0 0; background: var(--mist); }
 .road::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: -34px; height: 70px; background: var(--mist); border-top: var(--line); border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
 body.setup { overflow-x: clip; }
+
+/* The hill rises 68px into the first screen, so the words and buttons stop
+   well above it. On a short screen the screen grows instead of squeezing. */
+body.setup #story .intro { gap: 18px; padding-bottom: 104px; }
+@media (max-height: 760px) {
+  body.setup #tiles { font-size: clamp(2.2rem, min(9vw, 9.5vh), 4.6rem); }
+  body.setup .tagline { display: block; }
+}
