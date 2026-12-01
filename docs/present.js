@@ -21,24 +21,38 @@
   const one = (sel, i = 0) => () => all(sel)[i];
   const card = (key) => () => document.querySelector('[data-t="' + key + '"]')?.closest('article, .card');
   const BEATS = [
-    { t: 'שלום לכולם! זה עוזר הלוח.', top: true, to: one('#tiles') },
-    { t: 'מצלמה מסתכלת רק על הלוח, והתלמידים רואים אותו על המסך שלהם.', to: one('.tagline'), spot: true },
-    { t: 'בואו נראה למה הוא נוצר.', to: one('#why h2') },
-    { t: 'מהשורה האחורית לא רואים.', to: one('#why article', 0), spot: true },
-    { t: 'מוחקים את הלוח לפני שכולם הספיקו להעתיק.', to: one('#why article', 1), spot: true },
-    { t: 'ואם מעתיקים כל הזמן, קל לפספס את ההסבר.', to: one('#why article', 3), spot: true },
-    { t: 'והנה האפליקציה עצמה.', to: one('#screens h2') },
-    { t: 'הלוח על המסך, עם שיעור לדוגמה.', to: one('#screens .shot', 0), spot: true },
-    { t: 'ספרי הכיתה, בלחיצה אחת.', to: one('#screens .shot', 1), spot: true },
-    { t: 'מחברת, ותיקיות סיכומים לפי מקצוע.', to: one('#screens .shot', 2), spot: true },
-    { t: 'אפשר להעתיק את הלוח למחברת.', to: card('o3Title'), spot: true },
-    { t: 'אפשר להקריא אותו בקול.', to: card('m2Title'), spot: true },
-    { t: 'אפשר להתאמן למבחן.', to: card('x2Title'), spot: true },
-    { t: 'ותלמיד שלא הבין, פשוט לוחץ על כפתור.', to: card('x1Title'), spot: true },
-    { t: 'יש גם שאלות ותשובות. אפשר ללחוץ ולראות.', to: one('#faq details', 0), spot: true, click: true, open: true },
-    { t: 'והנה סרטון קצר על הרעיון.', to: one('#video video'), spot: true },
-    { t: 'כדי להתחיל, מגדירים כיתה ומשתפים קוד.', to: one('#address'), spot: true },
-    { t: 'תודה רבה! אפשר ללחוץ על ההדגמה ולנסות לבד.', top: true, to: one('.hero-actions .btn-blue'), spot: true }
+    { t: "אז... זה הפרויקט שלנו. עוזר הלוח.", to: one('#tiles'), top: true },
+    { t: "אבל רגע, רגע, רגע. מה זה בעצם?", to: one('.tagline'), spot: true },
+    { t: "בואו נתחיל מההתחלה. למה בכלל עשינו את זה?", to: one('#why h2') },
+    { t: "בטח קרה לכם שישבתם מאחורה, ולא ראיתם מה כתוב על הלוח.", to: card('p1Title'), spot: true },
+    { t: "או שעוד לא סיימתם להעתיק, והמורה כבר מחק את הכול.", to: card('p2Title'), spot: true },
+    { t: "או שהייתם כל כך עסוקים בלהעתיק, שבכלל לא שמעתם את ההסבר.", to: card('p4Title'), spot: true },
+    { t: "ואז מגיעים הביתה, ושואלים: רגע, מה היו שיעורי הבית?", to: card('p5Title'), spot: true },
+    { t: "והסיכומים, הספרים והקישורים? כל אחד במקום אחר.", to: card('p6Title'), spot: true },
+    { t: "אז חשבנו: למה שלא יהיה הכל במקום אחד? וככה נולד עוזר הלוח.", to: one('[data-t="probEnd"]'), spot: true },
+    { t: "אז איך זה עובד?", to: card('c1Title') },
+    { t: "המורה ממשיכים ללמד, וכותבים על הלוח כרגיל.", to: card('c1Title'), spot: true },
+    { t: "מצלמה שמחוברת למחשב מסתכלת על הלוח. מסמנים מלבן סביב הכתוב, ורק מה שבתוכו מצולם.", to: card('c2Title'), spot: true },
+    { t: "כשהכתוב משתנה, הבינה המלאכותית קוראת אותו ומקלידה אותו, בעברית, באנגלית וגם במתמטיקה.", to: card('c3Title'), spot: true },
+    { t: "וכל תלמיד רואה את זה אצלו על המסך, בזמן השיעור. נכנסים עם קוד של הכיתה, וזהו.", to: card('c4Title'), spot: true },
+    { t: "ועכשיו, ככה זה נראה באמת.", to: one('#screens h2') },
+    { t: "זה המסך של התלמידים. מה שכתוב על הלוח מופיע כאן, מסודר וקריא, וספרי הכיתה ממש ליד.", to: one('#screens .shot', 0), spot: true },
+    { t: "כאן הלוח מסודר כמו דף במחברת, אז קל להעתיק אותו.", to: one('#screens .shot', 1), spot: true },
+    { t: "וכאן נמצאים סיכומי השיעורים, בתיקייה לכל מקצוע.", to: one('#screens .shot', 2), spot: true },
+    { t: "אבל זה לא רק לראות את הלוח.", to: one('[data-t="featTitle"]') },
+    { t: "עוזר הלוח מוצא את שיעורי הבית שכתובים על הלוח, ושומר אותם, כדי שלא תשכחו.", to: card('f2Title'), spot: true },
+    { t: "אפשר להוסיף את הספרים והכלים של הכיתה, והכל נמצא ליד הלוח.", to: card('o1Title'), spot: true },
+    { t: "כתוב על הלוח לפתוח עמוד ארבעים ושמונה? מקבלים כפתור לספר, ואם הקישור מאפשר, הוא נפתח ישר בעמוד הזה.", to: card('o2Title'), spot: true },
+    { t: "הלוח התמלא? בלחיצה אחת רואים את כולו.", to: card('x3Title'), spot: true },
+    { t: "קשה לכם לקרוא? אפשר לשמוע את הלוח בקול.", to: card('m2Title'), spot: true },
+    { t: "יש מבחן? מחפשים בסיכומים, מדפיסים אותם, או מתרגלים עם שאלות ב-ChatGPT שלכם.", to: card('x2Title'), spot: true },
+    { t: "ומה אם לא הבנתם, ומתביישים לשאול?", to: card('x1Title'), spot: true },
+    { t: "לוחצים על כפתור, והמורה רואים רק כמה תלמידים לא הבינו, בלי לדעת מי.", to: card('x1Title'), spot: true },
+    { t: "ומה צריך כדי להתחיל? מחשב מק אחד, מצלמה, וחשבון ChatGPT.", to: one('.setup-card'), spot: true },
+    { t: "מגדירים כיתה ומשתפים אותה, והתלמידים כותבים כאן את הקוד ומצטרפים.", to: one('#address'), spot: true },
+    { t: "ובסרטון הקצר הזה אפשר לראות איך זה מרגיש לפספס את הלוח.", to: one('#video video'), spot: true },
+    { t: "אז בקיצור: הלוח של הכיתה, אצל כל תלמיד, גם אחרי שהוא נמחק.", to: one('#tiles'), top: true },
+    { t: "זה עוזר הלוח. תודה רבה שהקשבתם!", to: one('.tagline'), top: true }
   ];
 
   let running = false, stop = null, layers = null, ac = null, audioMaster = null;
@@ -317,7 +331,7 @@
   async function loadVoices(count) {
     const urls = [];
     for (let i = 0; i < count; i++) {
-      let url = 'present/he-' + i + '.mp3';
+      let url = 'present/he-' + i + '.m4a';
       try { const r = await fetch(url); if (r.ok) url = URL.createObjectURL(await r.blob()); } catch (e) { /* the plain file is used */ }
       urls.push(url);
     }
@@ -392,7 +406,7 @@
     const audio = new Audio();
     audio.preload = 'auto';
     // one tap of sound now, so the browser lets this page speak later
-    audio.src = 'present/he-0.mp3'; audio.muted = true;
+    audio.src = 'present/he-0.m4a'; audio.muted = true;
     audio.play().then(() => { audio.pause(); audio.currentTime = 0; audio.muted = false; }).catch(() => { audio.muted = false; });
     const voicesLoaded = loadVoices(BEATS.length);
     const durationsAsked = fetch('present/he.json').then((r) => r.json()).catch(() => ({}));
