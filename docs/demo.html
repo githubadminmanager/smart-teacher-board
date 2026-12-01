@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#8fd6d8">
+  <meta name="description" content="Try the student page of Board Helper with a made-up lesson. No camera, sign-in or AI.">
+  <title>Board Helper: try the demo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+  <header>
+    <a class="pill" href="index.html" data-d="home">Back to the site</a>
+    <h1 data-d="title">Try the student page</h1>
+    <button id="lang" class="pill" type="button" data-d="other">עברית</button>
+  </header>
+  <p class="truth" data-d="truth">This is a demo with a made-up lesson. There is no camera, sign-in or AI here: it shows what a student can do.</p>
+  <main>
+    <section class="stage" aria-labelledby="lesson">
+      <h2 id="lesson" data-d="lesson">Maths: Linear functions</h2>
+      <div class="tools">
+        <button id="replay" type="button" data-d="replay">▶ Write it again</button>
+        <button id="bigger" type="button" aria-pressed="false" data-d="bigger">A+ Bigger writing</button>
+        <button id="speak" type="button" aria-pressed="false">🔊</button>
+        <button id="notebook" type="button" aria-pressed="false">📓</button>
+        <button id="lost" type="button" aria-pressed="false">✋</button>
+      </div>
+      <div id="card" class="card" hidden>
+        <strong data-d="says">📖 The board says page 48.</strong>
+        <button id="open-book" type="button" class="main" data-d="openBook">Open the maths book, page 48</button>
+      </div>
+      <div id="board" class="board" aria-live="polite"></div>
+      <div id="book" class="book" hidden>
+        <div class="book-top"><strong data-d="bookName">Sample book page 48</strong><button id="close-book" type="button" data-d="close">Close</button></div>
+        <p data-d="bookText">A made-up page for the demo. In the real app, the teacher adds a link to the class book.</p>
+        <ol><li>y = 2x + 1</li><li>y = −x + 4</li><li>y = 3x − 2</li></ol>
+      </div>
+    </section>
+    <aside>
+      <div class="box"><h3 data-d="homework">Homework</h3><p data-d="hwText">Page 48, questions 1 to 3. Due Thursday.</p></div>
+      <div class="box teacher"><h3 data-d="teacherSees">What the teacher sees</h3><p id="count"></p><p class="small" data-d="noNames">A number only. No names are sent.</p></div>
+      <div class="box"><h3 data-d="missed">Missed class?</h3><p data-d="missedText">The teacher can save the day as one file and send it. Here is a sample.</p><button id="file" type="button" class="main" data-d="getFile">Download the sample file</button></div>
+    </aside>
+  </main>
+  <script src="demo.js"></script>
+</body>
+</html>

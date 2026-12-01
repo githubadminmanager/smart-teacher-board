@@ -240,3 +240,16 @@ button { cursor: pointer; }
 .one-head { margin-top: 90px; }
 .one-sub { margin-top: 12px; color: var(--soft); font-size: 1.15rem; }
 .trio + .trio { margin-top: 28px; }
+
+/* ---------- the product part of the page ---------- */
+.hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.btn-paper { background: var(--paper); }
+.shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; margin: 40px 0 34px; }
+.shot { padding: 12px 12px 16px; background: var(--paper); border: var(--line); border-radius: 22px; box-shadow: 0 9px 0 var(--ink); }
+.shot:first-child { grid-column: 1 / -1; }
+.shot img { display: block; width: 100%; height: auto; border: 2px solid var(--ink); border-radius: 12px; }
+.shot figcaption { margin-top: 12px; font-weight: 800; }
+.faq details { max-width: 760px; margin: 16px auto 0; padding: 16px 20px; background: var(--paper); border: var(--line); border-radius: 18px; text-align: start; }
+.faq summary { cursor: pointer; font-weight: 800; font-size: 1.12rem; }
+.faq details p { margin-top: 10px; color: var(--soft); }
+@media (max-width: 760px) { .shots { grid-template-columns: minmax(0, 1fr); } .hero-actions .btn { min-height: 46px; padding-inline: 18px; } }

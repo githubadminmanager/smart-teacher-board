@@ -8,7 +8,7 @@
   <meta name="description" content="Board Helper puts the classroom board on students’ laptops as typed notes and homework, over the class Wi-Fi.">
   <title>Board Helper: the classroom board on your laptop</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="world.css?v=fa7530f4">
+  <link rel="stylesheet" href="world.css?v=54393f4e">
 </head>
 <body class="home">
   <a class="skip" href="#join-class" data-t="skip">Skip to the content</a>
@@ -19,6 +19,7 @@
       <div id="nav-links" class="nav-links">
         <a href="#how" data-t="navHow">How it works</a>
         <a href="#features" data-t="navFeatures">Features</a>
+        <a href="demo.html" data-t="navDemo">Demo</a>
         <a href="#pricing" data-t="navPricing">Pricing</a>
         <a href="#video" data-t="navVideo">Video</a>
         <a href="setup.html" data-t="navSetup">Set up for your class</a>
@@ -46,7 +47,11 @@
           <span id="tiles" aria-hidden="true"></span>
         </h1>
         <div class="intro-foot">
-          <p class="tagline" data-t="heroSub">A tiny helper that carries the classroom board to every student’s laptop.</p>
+          <p class="tagline" data-t="heroSub">Every student gets the board: from the back row, after it’s erased, and when they missed class.</p>
+          <div class="hero-actions">
+            <a class="btn btn-blue" href="demo.html" data-t="heroDemo">Try the demo</a>
+            <a class="btn btn-paper" href="#video" data-t="heroFilm">Watch the video</a>
+          </div>
           <button id="begin" type="button" class="btn btn-yellow big" data-t="begin">Begin</button>
           <p class="intro-small">
             <span data-t="soundNote">Music starts with your first click, tap or key.</span>
@@ -120,6 +125,44 @@
       </nav>
     </div>
 
+    <section class="plain problem" id="why">
+      <h2 class="pop-in" data-t="probTitle">Why we made it</h2>
+      <div class="trio">
+        <article class="tile-card pop-in coral">
+          <h3 data-t="p1Title">The back row can’t see</h3>
+          <p data-t="p1Body">Small writing, glare, or someone sitting in front.</p>
+        </article>
+        <article class="tile-card pop-in yellow">
+          <h3 data-t="p2Title">Erased too soon</h3>
+          <p data-t="p2Body">The board is wiped before everyone has copied it.</p>
+        </article>
+        <article class="tile-card pop-in blue">
+          <h3 data-t="p3Title">Sick at home</h3>
+          <p data-t="p3Body">A missed lesson means asking around for notes and homework.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="plain screens" id="screens">
+      <h2 class="pop-in" data-t="seeTitle">See it working</h2>
+      <p class="pop-in" data-t="seeSub">Real screens from the app, showing a made-up lesson.</p>
+      <div class="shots">
+        <figure class="shot pop-in">
+          <img src="screen-board.jpg" alt="" width="1200" height="750" loading="lazy">
+          <figcaption data-t="s1">The board on a student’s screen, with the class books one tap away.</figcaption>
+        </figure>
+        <figure class="shot pop-in">
+          <img src="screen-notebook.jpg" alt="" width="1200" height="750" loading="lazy">
+          <figcaption data-t="s2">Copy to my notebook: the board fitted onto notebook pages.</figcaption>
+        </figure>
+        <figure class="shot pop-in">
+          <img src="screen-folders.jpg" alt="" width="1200" height="750" loading="lazy">
+          <figcaption data-t="s3">Lesson notes in a folder for each subject.</figcaption>
+        </figure>
+      </div>
+      <p class="pop-in"><a class="btn btn-yellow" href="demo.html" data-t="seeDemo">Try it yourself in the demo</a></p>
+    </section>
+
     <section class="plain" id="features">
       <h2 class="pop-in" data-t="featTitle">What students get from the board</h2>
       <div class="trio">
@@ -166,6 +209,20 @@
           <p data-t="x3Body">When the board fills up, one button shows all of it at once.</p>
         </article>
       </div>
+      <div class="trio">
+        <article class="tile-card pop-in blue">
+          <h3 data-t="m1Title">Missed class?</h3>
+          <p data-t="m1Body">The teacher saves a day’s board text and homework as one file and sends it. It opens at home. Drawings are not included.</p>
+        </article>
+        <article class="tile-card pop-in yellow">
+          <h3 data-t="m2Title">Read it to me</h3>
+          <p data-t="m2Body">Students can listen to the board, using the voices on their own device. Which languages work depends on the device.</p>
+        </article>
+        <article class="tile-card pop-in coral">
+          <h3 data-t="m3Title">A second look</h3>
+          <p data-t="m3Body">When the writing stops, the AI checks the photo again with the lesson topic. Changes are shown to the teacher and can be undone.</p>
+        </article>
+      </div>
     </section>
 
     <section class="plain pricing" id="pricing">
@@ -204,8 +261,31 @@
         <p class="pop-in" data-t="vidSub">A short story. Turn your sound on.</p>
       </div>
       <div class="video-frame pop-in" id="video-slot">
-        <video controls playsinline preload="metadata" src="short-en.mp4?v=b8de313f" poster="short-en.jpg" data-src-en="short-en.mp4?v=b8de313f" data-src-he="short-he.mp4?v=388a6f49" data-poster-en="short-en.jpg" data-poster-he="short-he.jpg"></video>
+        <video controls playsinline preload="metadata" src="short-en.mp4?v=23cea221" poster="short-en.jpg" data-src-en="short-en.mp4?v=23cea221" data-src-he="short-he.mp4?v=24795160" data-poster-en="short-en.jpg" data-poster-he="short-he.jpg"></video>
       </div>
+    </section>
+    <section class="plain faq" id="faq">
+      <h2 class="pop-in" data-t="faqTitle">Questions</h2>
+      <details class="pop-in">
+        <summary data-t="q1">What does a classroom need?</summary>
+        <p data-t="a1">One Mac, a camera that can see the board, the teacher’s ChatGPT sign-in, and Wi-Fi that students share with that Mac.</p>
+      </details>
+      <details class="pop-in">
+        <summary data-t="q2">Can the AI make mistakes?</summary>
+        <p data-t="a2">Yes. It can misread handwriting and drawings. The teacher can fix any line, and students are told to check important things.</p>
+      </details>
+      <details class="pop-in">
+        <summary data-t="q3">What about privacy?</summary>
+        <p data-t="a3">Use it only with the teacher’s and school’s permission, pointed at the board and never at people. Pictures of the board area are sent to ChatGPT to be read. Live viewing stays on the class Wi-Fi.</p>
+      </details>
+      <details class="pop-in">
+        <summary data-t="q4">Can a sick student watch live from home?</summary>
+        <p data-t="a4">No. Live viewing works only on the class Wi-Fi. A student at home can get the catch-up file from the teacher.</p>
+      </details>
+      <details class="pop-in">
+        <summary data-t="q5">Is it on sale?</summary>
+        <p data-t="a5">Not yet. It is an early project, and nothing on this site takes a payment.</p>
+      </details>
     </section>
   </main>
 
@@ -226,7 +306,7 @@
     </div>
   </footer>
 
-  <script src="door.js?v=9a5bc6e4"></script>
+  <script src="door.js?v=f0d69a2f"></script>
   <script src="sound.js?v=39524d3e"></script>
   <script src="engine.js?v=9b69379d"></script>
   <script src="world.js?v=d06f087a"></script>
