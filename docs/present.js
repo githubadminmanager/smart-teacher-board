@@ -411,7 +411,7 @@
   }
   // Every line is fetched whole before the show starts, so the voice cannot stall
   // on a slow connection. If a line still stops, it is started again.
-  const VOICE_V = 'dd4';
+  const VOICE_V = 'clone1';
   async function loadVoices(count) {
     const urls = [];
     for (let i = 0; i < count; i++) {
