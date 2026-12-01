@@ -7,7 +7,7 @@
   const button = $('present');
   if (!button) return;
 
-  const BLACK_MS = Number(new URLSearchParams(window.location.search).get('black')) || 2000;
+  const BLACK_MS = Number(new URLSearchParams(window.location.search).get('black')) || 1200;
   const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -104,56 +104,122 @@
   }
 
   /* ---------- the cracks and the pieces that fall ---------- */
-  // A hit in the middle: first one crack, then a web that spreads out, then the glass falls.
+  // Center-out glass fracture: starts with a tight jagged core dead-center, spreads in
+  // organic branching cracks to the edges, then bursts outward from the middle.
+  function jaggedEdge(p, q, amp) {
+    const dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy) || 1;
+    const t = 0.35 + seeded() * 0.3, offset = (seeded() - 0.5) * 2 * amp;
+    const mx = p[0] + dx * t + (-dy / len) * offset, my = p[1] + dy * t + (dx / len) * offset;
+    return [p, [mx, my], q];
+  }
   function glassModel(W, H) {
-    const ox = W * 0.5, oy = H * 0.46;
-    const far = Math.hypot(Math.max(ox, W - ox), Math.max(oy, H - oy)) * 1.08;
-    const N = 15, ringsAt = [];
-    for (let r = 38, k = 0; r < far * 1.25; r *= 1.5 + seeded() * 0.25, k++) ringsAt.push(r);
+    const ox = W * 0.5, oy = H * 0.5;
+    const far = Math.hypot(ox, oy) * 1.15;
+    const N = 20, ringsAt = [];
+    for (let r = 18; r < far * 1.18; r *= 1.34 + seeded() * 0.24) ringsAt.push(r);
     const R = ringsAt.length;
-    const angle = [];
-    for (let i = 0; i < N; i++) angle.push(((i + (seeded() - 0.5) * 0.7) / N) * Math.PI * 2);
-    const V = []; // V[i][k]: where ray i crosses ring k (the centre is shared)
+    const angles = [];
+    for (let i = 0; i < N; i++) angles.push(((i + (seeded() - 0.5) * 0.72) / N) * Math.PI * 2);
+    angles.sort((a, b) => a - b);
+    const V = []; // V[i][k]: where ray i crosses ring k
     for (let i = 0; i < N; i++) {
       V.push([]);
       let drift = 0;
       for (let k = 0; k < R; k++) {
-        drift += (seeded() - 0.5) * 0.09; // the cracks wander a little
-        const a = angle[i] + drift, r = ringsAt[k] * (0.9 + seeded() * 0.2);
+        drift += (seeded() - 0.5) * 0.11;
+        const a = angles[i] + drift, r = ringsAt[k] * (0.86 + seeded() * 0.28);
         V[i].push([ox + Math.cos(a) * r, oy + Math.sin(a) * r]);
       }
     }
     const C = [ox, oy];
     const edges = [], pieces = [];
     const hit = (p) => Math.hypot(p[0] - ox, p[1] - oy);
-    const firstRays = [0, Math.round(N / 2)];
+    const firstRays = [1, 6, 11, 16];
+    const pushPiece = (poly) => {
+      const cx = poly.reduce((s, v) => s + v[0], 0) / poly.length;
+      const cy = poly.reduce((s, v) => s + v[1], 0) / poly.length;
+      if (cx <= -400 || cx >= W + 400 || cy <= -400 || cy >= H + 400) return;
+      const ang = Math.atan2(cy - oy, cx - ox), dist = Math.hypot(cx - ox, cy - oy);
+      const blast = 90 + (1 - clamp(dist / far, 0, 1)) * 220 + seeded() * 110;
+      pieces.push({
+        poly, cx, cy, d: dist, x: 0, y: 0,
+        vx: Math.cos(ang) * blast + (seeded() - 0.5) * 90,
+        vy: Math.sin(ang) * blast * 0.65 - 70 - seeded() * 140,
+        rot: 0, vr: (seeded() - 0.5) * 5.2,
+        sheen: seeded() * Math.PI * 2, vz: 0.08 + seeded() * 0.22
+      });
+    };
     for (let i = 0; i < N; i++) {
       for (let k = 0; k < R; k++) {
         const p = k ? V[i][k - 1] : C, q = V[i][k];
-        edges.push({ p, q, d: hit(p), len: hit(q) - hit(p), ray: true, first: firstRays.includes(i) && k <= 2, late: seeded() * far * 0.06 });
+        const dP = hit(p), rayLen = Math.max(12, hit(q) - dP);
+        edges.push({ pts: jaggedEdge(p, q, Math.min(10, rayLen * 0.12)), d: dP, len: rayLen, ray: true, first: firstRays.includes(i) && k <= 3, late: seeded() * far * 0.04 });
         const j = (i + 1) % N;
-        edges.push({ p: V[i][k], q: V[j][k], d: Math.min(hit(V[i][k]), hit(V[j][k])), len: Math.hypot(V[i][k][0] - V[j][k][0], V[i][k][1] - V[j][k][1]), ray: false, first: false, late: seeded() * far * 0.06 });
+        const rp = V[i][k], rq = V[j][k], ringLen = Math.hypot(rp[0] - rq[0], rp[1] - rq[1]);
+        if (k <= 2 || seeded() < 0.62) {
+          edges.push({ pts: jaggedEdge(rp, rq, Math.min(8, ringLen * 0.1)), d: Math.min(hit(rp), hit(rq)), len: Math.max(12, ringLen), ray: false, first: false, late: seeded() * far * 0.05 });
+        }
+        // Fine secondary splinters sprouting off mid-ring junctions
+        if (k >= 1 && k <= R - 2 && seeded() < 0.48) {
+          const sign = seeded() < 0.5 ? 1 : -1;
+          const ba = angles[i] + sign * (0.44 + seeded() * 0.38);
+          const bLen = (ringsAt[k] - ringsAt[k - 1]) * (0.55 + seeded() * 0.7);
+          const bq = [rp[0] + Math.cos(ba) * bLen, rp[1] + Math.sin(ba) * bLen];
+          edges.push({ pts: jaggedEdge(rp, bq, 5), d: hit(rp) + 12, len: bLen, ray: false, first: false, late: seeded() * far * 0.06, branch: true });
+        }
         const a = k ? V[i][k - 1] : C, b = k ? V[j][k - 1] : C;
-        const poly = k ? [a, V[i][k], V[j][k], b] : [C, V[i][0], V[j][0]];
-        const cx = poly.reduce((s, v) => s + v[0], 0) / poly.length, cy = poly.reduce((s, v) => s + v[1], 0) / poly.length;
-        if (cx > -400 && cx < W + 400 && cy > -400 && cy < H + 400) pieces.push({ poly, cx, cy, d: Math.hypot(cx - ox, cy - oy), x: 0, y: 0, vx: (cx - ox) * 0.16 + (seeded() - 0.5) * 140, vy: -50 - seeded() * 170, rot: 0, vr: (seeded() - 0.5) * 4 });
+        if (k === 0) pushPiece([C, V[i][0], V[j][0]]);
+        else if (seeded() < 0.5) {
+          pushPiece([a, V[i][k], V[j][k]]);
+          pushPiece([a, V[j][k], b]);
+        } else {
+          pushPiece([a, V[i][k], V[j][k], b]);
+        }
       }
     }
-    return { ox, oy, far, edges, pieces, firstReach: ringsAt[2] * 1.05 };
+    const sparks = [];
+    for (let i = 0; i < 45; i++) {
+      const a = seeded() * Math.PI * 2, spd = 160 + seeded() * 520;
+      sparks.push({ x: ox, y: oy, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 40, size: 1 + seeded() * 2.2, alpha: 0.5 + seeded() * 0.5 });
+    }
+    return { ox, oy, far, edges, pieces, sparks, firstReach: (ringsAt[3] || ringsAt[ringsAt.length - 1]) * 1.04 };
+  }
+  function drawPolySegment(g, pts, frac) {
+    g.beginPath();
+    g.moveTo(pts[0][0], pts[0][1]);
+    if (frac <= 0.5) {
+      const t = frac * 2;
+      g.lineTo(pts[0][0] + (pts[1][0] - pts[0][0]) * t, pts[0][1] + (pts[1][1] - pts[0][1]) * t);
+    } else {
+      const t = (frac - 0.5) * 2;
+      g.lineTo(pts[1][0], pts[1][1]);
+      g.lineTo(pts[1][0] + (pts[2][0] - pts[1][0]) * t, pts[1][1] + (pts[2][1] - pts[1][1]) * t);
+    }
+    g.stroke();
   }
   function strokeCracks(g, M, reach, firstOnly) {
     g.lineCap = 'round'; g.lineJoin = 'round';
+    if (reach > 0) {
+      const core = g.createRadialGradient(M.ox, M.oy, 0, M.ox, M.oy, 26);
+      core.addColorStop(0, 'rgba(225,245,255,.85)');
+      core.addColorStop(0.35, 'rgba(175,225,255,.35)');
+      core.addColorStop(1, 'rgba(175,225,255,0)');
+      g.fillStyle = core;
+      g.beginPath(); g.arc(M.ox, M.oy, 26, 0, Math.PI * 2); g.fill();
+    }
     for (const e of M.edges) {
       if (firstOnly && !e.first) continue;
       const birth = e.first ? e.d : e.d + e.late;
       if (reach <= birth) continue;
-      const f = e.ray ? clamp((reach - birth) / Math.max(40, e.len), 0, 1) : clamp((reach - birth) / Math.max(60, e.len * 0.8), 0, 1);
+      const f = clamp((reach - birth) / Math.max(24, e.len * (e.ray ? 0.9 : 0.72)), 0, 1);
       const near = clamp(1 - e.d / M.far, 0, 1);
-      const x = e.p[0] + (e.q[0] - e.p[0]) * f, y = e.p[1] + (e.q[1] - e.p[1]) * f;
-      g.strokeStyle = `rgba(255,255,255,${0.14 + near * 0.2})`; g.lineWidth = 5 + near * 5;
-      g.beginPath(); g.moveTo(e.p[0], e.p[1]); g.lineTo(x, y); g.stroke();
-      g.strokeStyle = `rgba(255,255,255,${0.55 + near * 0.45})`; g.lineWidth = (e.ray ? 1.2 : 0.8) + near * 1.8;
-      g.beginPath(); g.moveTo(e.p[0], e.p[1]); g.lineTo(x, y); g.stroke();
+      const aHalo = (e.branch ? 0.08 : 0.14) + near * 0.18;
+      g.strokeStyle = `rgba(175,225,255,${aHalo})`;
+      g.lineWidth = (e.ray ? 2.6 : 1.9) + near * 1.6;
+      drawPolySegment(g, e.pts, f);
+      g.strokeStyle = `rgba(245,252,255,${(e.branch ? 0.42 : 0.62) + near * 0.36})`;
+      g.lineWidth = (e.ray ? 1.15 : 0.75) + near * 0.65;
+      drawPolySegment(g, e.pts, f);
     }
   }
   async function crack(L) {
@@ -167,55 +233,60 @@
     const M = glassModel(W, H);
     let shakeAt = -1e9, shakeSize = 0;
     const shake = (size) => { shakeAt = performance.now(); shakeSize = size; };
+    const later = (ms, fn) => { const id = setTimeout(() => { if (!aborted) fn(); }, ms); stop.add(() => clearTimeout(id)); };
     const paint = (reach, firstOnly, flash) => {
-      const age = (performance.now() - shakeAt) / 380, sh = age < 1 ? shakeSize * (1 - age) : 0;
+      const age = (performance.now() - shakeAt) / 340, sh = age < 1 ? shakeSize * (1 - age) : 0;
       g.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
       g.clearRect(0, 0, W, H);
       g.save();
       g.translate((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh);
-      g.fillStyle = '#000'; g.fillRect(-30, -30, W + 60, H + 60);
+      const bg = g.createRadialGradient(M.ox, M.oy, 0, M.ox, M.oy, M.far);
+      bg.addColorStop(0, '#0b1018'); bg.addColorStop(1, '#020306');
+      g.fillStyle = bg; g.fillRect(-30, -30, W + 60, H + 60);
       strokeCracks(g, M, reach, firstOnly);
       if (flash > 0) {
-        const grad = g.createRadialGradient(M.ox, M.oy, 0, M.ox, M.oy, 110);
-        grad.addColorStop(0, `rgba(255,255,255,${0.85 * flash})`); grad.addColorStop(1, 'rgba(255,255,255,0)');
-        g.fillStyle = grad; g.beginPath(); g.arc(M.ox, M.oy, 110, 0, Math.PI * 2); g.fill();
+        const grad = g.createRadialGradient(M.ox, M.oy, 0, M.ox, M.oy, 95);
+        grad.addColorStop(0, `rgba(240,250,255,${0.92 * flash})`);
+        grad.addColorStop(0.35, `rgba(175,225,255,${0.45 * flash})`);
+        grad.addColorStop(1, 'rgba(175,225,255,0)');
+        g.fillStyle = grad; g.beginPath(); g.arc(M.ox, M.oy, 95, 0, Math.PI * 2); g.fill();
       }
       g.restore();
     };
-    // 1. the first hit: one crack in the middle
-    sfx.thump(); shake(14);
-    const t1 = performance.now(), grow1 = 950;
+    // 1. first hit dead-center: four jagged cracks shoot out from the middle
+    sfx.thump(); shake(12);
+    const t1 = performance.now(), grow1 = 650;
     for (;;) {
       const k = (performance.now() - t1) / grow1;
-      paint(out(k) * M.firstReach, true, clamp(1 - k * 2.2, 0, 1));
+      paint(out(k) * M.firstReach, true, clamp(1 - k * 2.4, 0, 1));
       if (k >= 1) break;
       await frame();
     }
     sfx.crackTick();
-    // 2. a breath, and the crack creeps a little
-    const t2 = performance.now();
-    [120, 330].forEach((d) => setTimeout(() => sfx.crackTick(), d));
+    // 2. center cracks creep and branch outward under stress
+    const t2 = performance.now(), grow2 = 600;
+    [110, 310].forEach((d) => later(d, () => sfx.crackTick()));
     for (;;) {
-      const k = (performance.now() - t2) / 650;
-      paint(M.firstReach * (1 + 0.12 * out(k)), true, 0);
+      const k = (performance.now() - t2) / grow2;
+      paint(M.firstReach * (1 + 0.38 * out(k)), true, 0);
       if (k >= 1) break;
       await frame();
     }
-    // 3. the second hit: the web runs out to the edges
-    sfx.thump(); shake(22);
-    [0.1, 0.3, 0.55, 0.85, 1.1].forEach((d) => setTimeout(() => sfx.crackTick(), d * 1000));
-    const t3 = performance.now(), grow3 = 1500, from = M.firstReach * 1.12;
+    // 3. second shatter hit: full web races smoothly from the middle to every edge
+    sfx.thump(); shake(20);
+    [90, 240, 420, 680, 960].forEach((d) => later(d, () => sfx.crackTick()));
+    const t3 = performance.now(), grow3 = 1200, from = M.firstReach * 1.1;
     for (;;) {
       const k = (performance.now() - t3) / grow3;
-      paint(from + out(k) * (M.far * 1.3 - from), false, clamp(0.8 - k * 3, 0, 1));
+      paint(from + out(k) * (M.far * 1.25 - from), false, clamp(0.85 - k * 3.2, 0, 1));
       if (k >= 1) break;
       await frame();
     }
-    await sleep(380);
-    // 4. the pieces come away and fall, the nearest first
+    await sleep(220);
+    // 4. center bursts open first as glossy glass shards and sparks tumble away
     const fall = performance.now();
     let last = fall;
-    const clinks = setInterval(() => sfx.tinkle(), 55);
+    const clinks = setInterval(() => sfx.tinkle(), 50);
     stop.add(() => clearInterval(clinks));
     sfx.whoosh();
     for (;;) {
@@ -224,11 +295,20 @@
       g.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
       g.clearRect(0, 0, W, H);
       let alive = 0;
+      for (const s of M.sparks) {
+        s.vy += 1200 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.alpha = Math.max(0, s.alpha - dt * 1.4);
+        if (s.alpha > 0.02) {
+          g.fillStyle = `rgba(215,242,255,${s.alpha})`;
+          g.fillRect(s.x, s.y, s.size, s.size);
+        }
+      }
       for (const t of M.pieces) {
-        const delay = (fall + (t.d / M.far) * 650) - now;
-        if (delay > 0) { alive++; piece(g, t, 0, 0, 0, 1); continue; }
+        const delay = (fall + (t.d / M.far) * 520) - now;
+        if (delay > 0) { alive++; piece(g, t, 0, 0, 0, 1, 1); continue; }
+        const elapsed = (now - (fall + (t.d / M.far) * 520)) / 1000;
+        const sc = 1 + Math.min(0.28, elapsed * t.vz);
         t.vy += 2600 * dt; t.x += t.vx * dt; t.y += t.vy * dt; t.rot += t.vr * dt;
-        if (t.cy + t.y < H + 300) { alive++; piece(g, t, t.x, t.y, t.rot, clamp(1 + (H - t.cy - t.y) / 900, 0.25, 1)); }
+        if (t.cy + t.y < H + 340) { alive++; piece(g, t, t.x, t.y, t.rot, sc, clamp(1 + (H - t.cy - t.y) / 900, 0.25, 1)); }
       }
       if (!alive) break;
       await frame();
@@ -236,14 +316,20 @@
     clearInterval(clinks);
     g.clearRect(0, 0, W, H);
   }
-  function piece(g, t, x, y, rot, alpha) {
+  function piece(g, t, x, y, rot, scale, alpha) {
     g.save();
-    g.translate(t.cx + x, t.cy + y); g.rotate(rot); g.translate(-t.cx, -t.cy);
+    g.translate(t.cx + x, t.cy + y); g.rotate(rot); g.scale(scale, scale); g.translate(-t.cx, -t.cy);
     g.beginPath(); g.moveTo(t.poly[0][0], t.poly[0][1]);
     for (let i = 1; i < t.poly.length; i++) g.lineTo(t.poly[i][0], t.poly[i][1]);
     g.closePath();
-    g.globalAlpha = alpha; g.fillStyle = '#05080c'; g.fill();
-    g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 1.3; g.stroke();
+    g.globalAlpha = alpha; g.fillStyle = '#060a10'; g.fill();
+    const glint = 0.06 + 0.16 * Math.abs(Math.sin(rot * 1.8 + t.sheen));
+    const sheen = g.createLinearGradient(t.cx - 70, t.cy - 70, t.cx + 70, t.cy + 70);
+    sheen.addColorStop(0, 'rgba(205,235,255,0)');
+    sheen.addColorStop(0.5, `rgba(205,235,255,${glint})`);
+    sheen.addColorStop(1, 'rgba(205,235,255,0)');
+    g.fillStyle = sheen; g.fill();
+    g.strokeStyle = 'rgba(220,242,255,.72)'; g.lineWidth = 1.1; g.stroke();
     g.restore();
   }
 
