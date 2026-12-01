@@ -56,6 +56,7 @@
 
   const TEXT = {
     en: {
+      present: 'Present',
       probTitle: 'Why I made it',
       probIntro: 'Small problems in a lesson add up. I hate it when things are not all in one place, so I wanted one helper for all of them.',
       p4Title: 'Copying instead of listening',
@@ -269,6 +270,7 @@
       badAddr: 'That code is not right. Check every letter and number.',
     },
     he: {
+      present: 'מצגת',
       probTitle: 'למה עשיתי את זה',
       probIntro: 'בעיות קטנות בשיעור מצטברות. מציק לי כשדברים לא נמצאים במקום אחד, אז רציתי עוזר אחד לכולן.',
       p4Title: 'מעתיקים במקום להקשיב',

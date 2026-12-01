@@ -1,0 +1,36 @@
+/* Present mode: a black screen, cracks, and a blue mouse that shows the site. */
+body.presenting { cursor: none; }
+body.presenting * { cursor: none !important; }
+
+#pz-glass, #pz-trail { position: fixed; inset: 0; width: 100%; height: 100%; }
+#pz-glass { z-index: 200; background: transparent; pointer-events: auto; }
+#pz-trail { z-index: 120; pointer-events: none; }
+#pz-shield { position: fixed; inset: 0; z-index: 119; pointer-events: auto; background: transparent; }
+
+/* the light that follows what is being explained */
+#pz-spot { position: fixed; z-index: 110; pointer-events: none; border-radius: 22px; opacity: 0;
+  box-shadow: 0 0 0 100vmax rgba(10, 25, 40, .58), 0 0 0 4px #ffd24d, 0 0 38px 6px rgba(255, 210, 77, .45);
+  transition: left .6s cubic-bezier(.23, 1, .32, 1), top .6s cubic-bezier(.23, 1, .32, 1), width .6s cubic-bezier(.23, 1, .32, 1), height .6s cubic-bezier(.23, 1, .32, 1), opacity .35s ease; }
+#pz-spot.on { opacity: 1; }
+
+/* the blue mouse */
+#pz-cursor { position: fixed; left: 0; top: 0; z-index: 130; width: 40px; height: 40px; margin: -5px 0 0 -4px; pointer-events: none; opacity: 0; will-change: transform; transition: opacity .35s ease; }
+#pz-cursor.on { opacity: 1; }
+#pz-cursor svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 5px 6px rgba(15, 50, 120, .45)); transition: transform .18s cubic-bezier(.34, 1.56, .64, 1); }
+#pz-cursor.down svg { transform: scale(.82); }
+#pz-cursor::before { content: ""; position: absolute; left: -22px; top: -22px; width: 80px; height: 80px; border-radius: 50%; background: radial-gradient(circle, rgba(31, 79, 191, .32), transparent 68%); }
+
+.pz-ripple { position: fixed; z-index: 125; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; border: 4px solid #1f4fbf; pointer-events: none; animation: pz-ripple .7s cubic-bezier(.23, 1, .32, 1) forwards; }
+@keyframes pz-ripple { from { transform: scale(.2); opacity: .9; } to { transform: scale(2.6); opacity: 0; } }
+.pz-press { transform: translateY(3px) scale(.98) !important; transition: transform .12s ease !important; }
+
+#pz-sub { position: fixed; z-index: 140; left: 50%; bottom: 26px; max-width: min(820px, calc(100vw - 32px)); padding: 12px 22px; transform: translate(-50%, 14px); border: 3px solid #173247; border-radius: 20px; background: rgba(251, 252, 252, .97); color: #173247; box-shadow: 0 6px 0 #173247; font: 800 clamp(1.05rem, 2.2vw, 1.5rem)/1.45 ui-rounded, "Arial Rounded MT Bold", "Varela Round", "Nunito", "Segoe UI", "Arial Hebrew", system-ui, sans-serif; text-align: center; opacity: 0; pointer-events: none; transition: opacity .3s ease, transform .3s cubic-bezier(.23, 1, .32, 1); }
+#pz-sub.on { opacity: 1; transform: translate(-50%, 0); }
+
+#pz-hint { position: fixed; z-index: 140; top: 16px; inset-inline-start: 16px; padding: 6px 14px; border-radius: 999px; background: rgba(10, 25, 40, .72); color: #fff; font: 700 .85rem/1.4 system-ui, "Arial Hebrew", sans-serif; opacity: 0; pointer-events: none; transition: opacity .6s ease; }
+#pz-hint.on { opacity: 1; }
+
+/* the Present button in the top bar (not on phones: the tour is made for a computer screen) */
+#present { gap: 6px; }
+@media (max-width: 760px) { #present { display: none; } }
+@media (prefers-reduced-motion: reduce) { #pz-spot, #pz-sub, #pz-cursor { transition: none; } }
