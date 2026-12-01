@@ -1,0 +1,14 @@
+{
+  "name": "board-helper-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "frames": "node render.mjs frames",
+    "render": "node render.mjs video"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "0.1.80",
+    "web-audio-engine": "0.13.4",
+    "@ffmpeg-installer/darwin-arm64": "4.1.5"
+  }
+}
