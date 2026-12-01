@@ -325,10 +325,11 @@
   }
   // Every line is fetched whole before the show starts, so the voice cannot stall
   // on a slow connection. If a line still stops, it is started again.
+  const VOICE_V = 'dd4';
   async function loadVoices(count) {
     const urls = [];
     for (let i = 0; i < count; i++) {
-      let url = 'present/he-' + i + '.mp3';
+      let url = 'present/he-' + i + '.mp3?v=' + VOICE_V;
       try { const r = await fetch(url); if (r.ok) url = URL.createObjectURL(await r.blob()); } catch (e) { /* the plain file is used */ }
       urls.push(url);
     }
@@ -442,10 +443,10 @@
     const audio = new Audio();
     audio.preload = 'auto';
     // one tap of sound now, so the browser lets this page speak later
-    audio.src = 'present/he-0.mp3'; audio.muted = true;
+    audio.src = 'present/he-0.mp3?v=' + VOICE_V; audio.muted = true;
     audio.play().then(() => { audio.pause(); audio.currentTime = 0; audio.muted = false; }).catch(() => { audio.muted = false; });
     const voicesLoaded = loadVoices(BEATS.length);
-    const durationsAsked = fetch('present/he.json').then((r) => r.json()).catch(() => ({}));
+    const durationsAsked = fetch('present/he.json?v=' + VOICE_V).then((r) => r.json()).catch(() => ({}));
     layers = build();
     const L = layers;
     const g = L.glass.getContext('2d');
