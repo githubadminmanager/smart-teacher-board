@@ -239,3 +239,4 @@ button { cursor: pointer; }
 }
 .one-head { margin-top: 90px; }
 .one-sub { margin-top: 12px; color: var(--soft); font-size: 1.15rem; }
+.trio + .trio { margin-top: 28px; }
