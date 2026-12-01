@@ -93,12 +93,12 @@
         <div class="join-grid">
           <div class="card join-card">
             <h3 data-t="joinTitle">Students</h3>
-            <p data-t="joinDesc">Join the same Wi-Fi as the teacher’s computer. Then type the class code.</p>
+            <p data-t="joinDesc">In class, join the same Wi-Fi as the teacher’s computer. At home, use the home code your teacher sends you. Then paste or type it here.</p>
             <form id="watch">
-              <label for="address" data-t="addrLabel">Class code</label>
+              <label for="address" data-t="addrLabel">Class code or home code</label>
               <input id="address" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="120" placeholder="XXXX-XXXX-XX">
               <button type="submit" class="btn btn-yellow wide" data-t="watchBtn">Watch the board</button>
-              <p class="hint" data-t="joinNote">Your teacher shows the code on their screen.</p>
+              <p class="hint" data-t="joinNote">A class code, or a home code from your teacher.</p>
               <p id="error" role="alert"></p>
             </form>
           </div>
@@ -292,11 +292,11 @@
       </details>
       <details class="pop-in">
         <summary data-t="q3">What about privacy?</summary>
-        <p data-t="a3">Use it only with the teacher’s and school’s permission, pointed at the board and never at people. Pictures of the board area are sent to ChatGPT to be read. Live viewing stays on the class Wi-Fi.</p>
+        <p data-t="a3">Use it only with the teacher’s and school’s permission, pointed at the board and never at people. Pictures of the board area are sent to ChatGPT to be read. Live viewing stays on the class Wi-Fi unless the teacher turns on joining from home.</p>
       </details>
       <details class="pop-in">
         <summary data-t="q4">Can a sick student watch live from home?</summary>
-        <p data-t="a4">No. Live viewing works only on the class Wi-Fi. A student at home can get the catch-up file from the teacher.</p>
+        <p data-t="a4">It can, if the teacher turns on joining from home. The student pastes the home code or link, types a first name, and sees the board only after the teacher lets them in. This goes over the internet through Cloudflare and is an early feature for testing. Otherwise, live viewing stays on the class Wi-Fi.</p>
       </details>
       <details class="pop-in">
         <summary data-t="q5">Is it on sale?</summary>
@@ -308,7 +308,7 @@
   <footer class="footer">
     <div class="privacy">
       <h2 data-t="privTitle">Permission and privacy</h2>
-      <p data-t="privBody">Use the camera only with the teacher’s and school’s permission, pointed at the board and never at people. Board pictures are sent to ChatGPT for reading. This website only sends you to the sharing laptop, and nothing from the board is uploaded to it.</p>
+      <p data-t="privBody">Use the camera only with the teacher’s and school’s permission, pointed at the board and never at people. Board pictures are sent to ChatGPT for reading. This website only sends you to the sharing laptop, and nothing from the board is uploaded to it. If the teacher turns on joining from home, what students see also passes through Cloudflare.</p>
     </div>
     <div class="footer-row">
       <span class="brand"><span class="mark" aria-hidden="true"></span><span>Board Helper</span></span>
@@ -322,7 +322,7 @@
     </div>
   </footer>
 
-  <script src="door.js?v=f47b1a13"></script>
+  <script src="door.js?v=e82aa276"></script>
   <script src="sound.js?v=39524d3e"></script>
   <script src="engine.js?v=9b69379d"></script>
   <script src="world.js?v=d06f087a"></script>

@@ -36,8 +36,19 @@
     return { url: 'http://' + parts.join('.') + ':8771/', pin: String(pin).padStart(6, '0') };
   }
   root.readClassCode = readClassCode;
+  // A home code is the tunnel's words, a dot and a long secret. It can only ever
+  // lead to a trycloudflare.com address.
+  function readHomeCode(typed) {
+    const clean = String(typed).replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\s]/g, '')
+      .replace(/^https:\/\/githubadminmanager\.github\.io\/smart-teacher-board\/?#/i, '');
+    const m = /^([a-z0-9]+(?:-[a-z0-9]+){1,9})\.([0-9a-hjkmnp-tv-z]{12})$/i.exec(clean);
+    return m ? 'https://' + m[1].toLowerCase() + '.trycloudflare.com/#h-' + m[2].toUpperCase() : null;
+  }
+  root.readHomeCode = readHomeCode;
   // Where a student goes: with a class code the sharing number goes along.
   function joinTarget(typed) {
+    const home = readHomeCode(typed);
+    if (home) return home;
     const code = readClassCode(typed);
     return code ? code.url + '#' + code.pin : watchUrl(typed);
   }
@@ -82,9 +93,9 @@
       q2: 'Can the AI make mistakes?',
       a2: 'Yes. It can misread handwriting and drawings. The teacher can fix any line, and students are told to check important things.',
       q3: 'What about privacy?',
-      a3: 'Use it only with the teacher’s and school’s permission, pointed at the board and never at people. Pictures of the board area are sent to ChatGPT to be read. Live viewing stays on the class Wi-Fi.',
+      a3: 'Use it only with the teacher’s and school’s permission, pointed at the board and never at people. Pictures of the board area are sent to ChatGPT to be read. Live viewing stays on the class Wi-Fi unless the teacher turns on joining from home.',
       q4: 'Can a sick student watch live from home?',
-      a4: 'No. Live viewing works only on the class Wi-Fi. A student at home can get the catch-up file from the teacher.',
+      a4: 'It can, if the teacher turns on joining from home. The student pastes the home code or link, types a first name, and sees the board only after the teacher lets them in. This goes over the internet through Cloudflare and is an early feature for testing. Otherwise, live viewing stays on the class Wi-Fi.',
       q5: 'Is it on sale?',
       a5: 'Not yet. It is an early project, and nothing on this site takes a payment.',
       rights: 'All rights reserved.',
@@ -191,10 +202,10 @@
       vidBtn: 'Set up for your class',
       vidSoon: 'Interactive 3D Hebrew explainer video',
       joinTitle: 'Students',
-      joinDesc: 'Join the same Wi-Fi as the teacher’s computer. Then type the class code.',
-      addrLabel: 'Class code',
+      joinDesc: 'In class, join the same Wi-Fi as the teacher’s computer. At home, use the home code your teacher sends you. Then paste or type it here.',
+      addrLabel: 'Class code or home code',
       watchBtn: 'Watch the board',
-      joinNote: 'Your teacher shows the code on their screen.',
+      joinNote: 'A class code, or a home code from your teacher.',
       setupCardTitle: 'Teachers and admins',
       setupCardDesc: 'Run Board Helper on one laptop, point a camera at the board and share it.',
       chk1: 'Runs on one Mac, with nothing else to install',
@@ -208,7 +219,7 @@
       meta4: 'Draw the box before reading starts',
       meta6: 'Students need only the class code',
       privTitle: 'Permission and privacy',
-      privBody: 'Use the camera only with the teacher’s and school’s permission, pointed at the board and never at people. Board pictures are sent to ChatGPT for reading. This website only sends you to the sharing laptop, and nothing from the board is uploaded to it.',
+      privBody: 'Use the camera only with the teacher’s and school’s permission, pointed at the board and never at people. Board pictures are sent to ChatGPT for reading. This website only sends you to the sharing laptop, and nothing from the board is uploaded to it. If the teacher turns on joining from home, what students see also passes through Cloudflare.',
       footSetup: 'Class Setup',
       footFeat: 'Features',
       footJoin: 'Join a class',
@@ -295,9 +306,9 @@
       q2: 'ה-AI יכול לטעות?',
       a2: 'כן. הוא יכול לקרוא לא נכון כתב יד וציורים. המורה יכולים לתקן כל שורה, והתלמידים מתבקשים לבדוק דברים חשובים.',
       q3: 'ומה עם פרטיות?',
-      a3: 'משתמשים רק באישור המורה ובית הספר, כשהמצלמה על הלוח ואף פעם לא על אנשים. תמונות של אזור הלוח נשלחות ל-ChatGPT כדי לקרוא אותן. הצפייה החיה נשארת ב-Wi-Fi של הכיתה.',
+      a3: 'משתמשים רק באישור המורה ובית הספר, כשהמצלמה על הלוח ואף פעם לא על אנשים. תמונות של אזור הלוח נשלחות ל-ChatGPT כדי לקרוא אותן. הצפייה החיה נשארת ב-Wi-Fi של הכיתה, אלא אם המורה מפעילים הצטרפות מהבית.',
       q4: 'תלמידים חולים יכולים לצפות בשידור חי מהבית?',
-      a4: 'לא. הצפייה החיה עובדת רק ב-Wi-Fi של הכיתה. מהבית אפשר לקבל מהמורה את קובץ ההשלמה.',
+      a4: 'כן, אם המורה מפעילים הצטרפות מהבית. מדביקים את קוד הבית או את הקישור, כותבים שם פרטי, ורואים את הלוח רק אחרי שהמורה מאשרים. זה עובר באינטרנט דרך Cloudflare, וזו אפשרות מוקדמת לניסיון. אחרת הצפייה החיה נשארת ב-Wi-Fi של הכיתה.',
       q5: 'זה למכירה?',
       a5: 'עדיין לא. זה פרויקט בתחילת הדרך, ושום דבר באתר לא גובה תשלום.',
       rights: 'כל הזכויות שמורות.',
@@ -403,10 +414,10 @@
       vidBtn: 'התקנה לכיתה',
       vidSoon: 'סרטון הסבר תלת-ממדי בעברית',
       joinTitle: 'תלמידים',
-      joinDesc: 'מתחברים לאותה רשת Wi-Fi של המחשב של המורה, ומקלידים את קוד הכיתה.',
-      addrLabel: 'קוד הכיתה',
+      joinDesc: 'בכיתה מתחברים לאותו Wi-Fi כמו המחשב של המורה. בבית משתמשים בקוד הבית שהמורה שולחים. מדביקים או מקלידים אותו כאן.',
+      addrLabel: 'קוד כיתה או קוד בית',
       watchBtn: 'צפייה בלוח',
-      joinNote: 'הקוד מוצג על המסך של המורה.',
+      joinNote: 'קוד כיתה, או קוד בית מהמורה.',
       setupCardTitle: 'מורים ומנהלים',
       setupCardDesc: 'מריצים את עוזר הלוח על מחשב אחד, מכוונים מצלמה ללוח ומשתפים.',
       chk1: 'רץ על מחשב Mac אחד, בלי להתקין שום דבר נוסף',
@@ -420,7 +431,7 @@
       meta4: 'מסמנים תיבה לפני שהקריאה מתחילה',
       meta6: 'התלמידים צריכים רק את קוד הכיתה',
       privTitle: 'אישור ופרטיות',
-      privBody: 'משתמשים במצלמה רק באישור המורה ובית הספר, מכוונים אותה אל הלוח ולעולם לא אל אנשים. תמונות הלוח נשלחות ל-ChatGPT לקריאה. האתר הזה רק מעביר אתכם למחשב שמשתף, ושום דבר מהלוח לא עולה אליו.',
+      privBody: 'משתמשים במצלמה רק באישור המורה ובית הספר, מכוונים אותה אל הלוח ולעולם לא אל אנשים. תמונות הלוח נשלחות ל-ChatGPT לקריאה. האתר הזה רק מעביר אתכם למחשב שמשתף, ושום דבר מהלוח לא עולה אליו. אם המורה מפעילים הצטרפות מהבית, מה שהתלמידים רואים עובר גם דרך Cloudflare.',
       footSetup: 'התקנה לכיתה',
       footFeat: 'יכולות',
       footJoin: 'הצטרפות לכיתה',
