@@ -15,35 +15,30 @@
   const out = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
   const seeded = (() => { let s = 7; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; })();
 
-  const SUBTITLES = [
-    'שלום לכולם! זה עוזר הלוח. אני אראה לכם בקצרה מה הוא עושה, ולמה הוא נוצר.',
-    'הרעיון נולד מבעיות קטנות בשיעור. מהשורה האחורית לא רואים. מוחקים את הלוח לפני שכולם הספיקו להעתיק. ומי שחולה בבית, מפספס הכול. וכל זה מפוזר בהמון מקומות.',
-    'איך זה עובד? מצלמה מסתכלת רק על הלוח. הבינה המלאכותית קוראת מה כתוב, והתלמידים רואים את זה על המסך שלהם.',
-    'הנה מסכים אמיתיים מהאפליקציה, עם שיעור לדוגמה. הלוח על המסך, ספרי הכיתה בלחיצה אחת, מחברת, ותיקיות סיכומים לפי מקצוע.',
-    'אפשר לקבל את הלוח כמחברת, להקריא אותו, להדפיס סיכומים, ולהתאמן למבחן. ותלמיד שלא הבין לוחץ על כפתור, והמורה רואים רק מספר, בלי שמות.',
-    'ומי שחולה בבית? המורה שולחים לו קובץ אחד עם הסיכום ושיעורי הבית. יש גם אפשרות להצטרף מהבית, בניסוי, ורק אחרי שהמורה מאשרים.',
-    'וזה סרטון קצר על איך זה מרגיש לפספס את הלוח.',
-    'חשוב לדעת: הבינה המלאכותית יכולה לטעות, ולכן המורה יכולים לתקן. משתמשים בזה רק באישור המורה ובית הספר, והמצלמה מכוונת ללוח בלבד, אף פעם לא לאנשים.',
-    'כדי להתחיל, מגדירים כיתה, מצלמה וחשבון, ומשתפים עם קוד. התלמידים מצטרפים כאן באתר.',
-    'תודה רבה! אפשר ללחוץ על ההדגמה ולנסות לבד, בלי מצלמה ובלי התחברות.'
-  ];
-
-  // What the mouse does while each line is spoken: where it goes (at a fraction of
-  // the line), what is lit, and whether it clicks.
+  // One short line per thing shown. The mouse goes to the thing while its line is
+  // spoken, so the words and the light always match.
   const all = (sel) => [...document.querySelectorAll(sel)];
   const one = (sel, i = 0) => () => all(sel)[i];
   const card = (key) => () => document.querySelector('[data-t="' + key + '"]')?.closest('article, .card');
-  const STEPS = [
-    { top: true, moves: [{ at: 0.02, to: one('#tiles') }, { at: 0.42, to: one('.tagline') }, { at: 0.72, to: one('.hero-actions .btn-blue'), spot: true }] },
-    { moves: [{ at: 0.0, to: one('#why h2') }, { at: 0.2, to: one('#why article', 0), spot: true }, { at: 0.36, to: one('#why article', 1), spot: true }, { at: 0.52, to: one('#why article', 2), spot: true }, { at: 0.76, to: one('#why article', 5), spot: true }] },
-    { moves: [{ at: 0.05, to: one('.chapter.side .card', 0), spot: true }, { at: 0.45, to: one('.chapter.side .card', 2), spot: true }, { at: 0.78, to: one('.chapter.side .card', 3), spot: true }] },
-    { moves: [{ at: 0.0, to: one('#screens h2') }, { at: 0.18, to: one('#screens .shot', 0), spot: true }, { at: 0.5, to: one('#screens .shot', 1), spot: true }, { at: 0.76, to: one('#screens .shot', 2), spot: true }] },
-    { moves: [{ at: 0.0, to: card('f1Title'), spot: true }, { at: 0.25, to: card('o3Title'), spot: true }, { at: 0.45, to: card('m2Title'), spot: true }, { at: 0.62, to: card('x2Title'), spot: true }, { at: 0.8, to: card('x1Title'), spot: true }] },
-    { moves: [{ at: 0.0, to: card('m1Title'), spot: true }, { at: 0.5, to: one('#faq details', 3), spot: true, click: true, open: true }] },
-    { moves: [{ at: 0.05, to: one('#video video'), spot: true }] },
-    { moves: [{ at: 0.05, to: one('#faq details', 1), spot: true, click: true, open: true }, { at: 0.5, to: one('#faq details', 2), spot: true, click: true, open: true }] },
-    { moves: [{ at: 0.05, to: one('#address'), spot: true }, { at: 0.55, to: one('.setup-card .btn'), spot: true }] },
-    { top: true, moves: [{ at: 0.1, to: one('.hero-actions .btn-blue'), spot: true }] }
+  const BEATS = [
+    { t: 'שלום לכולם! זה עוזר הלוח.', top: true, to: one('#tiles') },
+    { t: 'מצלמה מסתכלת רק על הלוח, והתלמידים רואים אותו על המסך שלהם.', to: one('.tagline'), spot: true },
+    { t: 'בואו נראה למה הוא נוצר.', to: one('#why h2') },
+    { t: 'מהשורה האחורית לא רואים.', to: one('#why article', 0), spot: true },
+    { t: 'מוחקים את הלוח לפני שכולם הספיקו להעתיק.', to: one('#why article', 1), spot: true },
+    { t: 'ואם מעתיקים כל הזמן, קל לפספס את ההסבר.', to: one('#why article', 3), spot: true },
+    { t: 'והנה האפליקציה עצמה.', to: one('#screens h2') },
+    { t: 'הלוח על המסך, עם שיעור לדוגמה.', to: one('#screens .shot', 0), spot: true },
+    { t: 'ספרי הכיתה, בלחיצה אחת.', to: one('#screens .shot', 1), spot: true },
+    { t: 'מחברת, ותיקיות סיכומים לפי מקצוע.', to: one('#screens .shot', 2), spot: true },
+    { t: 'אפשר להעתיק את הלוח למחברת.', to: card('o3Title'), spot: true },
+    { t: 'אפשר להקריא אותו בקול.', to: card('m2Title'), spot: true },
+    { t: 'אפשר להתאמן למבחן.', to: card('x2Title'), spot: true },
+    { t: 'ותלמיד שלא הבין, פשוט לוחץ על כפתור.', to: card('x1Title'), spot: true },
+    { t: 'יש גם שאלות ותשובות. אפשר ללחוץ ולראות.', to: one('#faq details', 0), spot: true, click: true, open: true },
+    { t: 'והנה סרטון קצר על הרעיון.', to: one('#video video'), spot: true },
+    { t: 'כדי להתחיל, מגדירים כיתה ומשתפים קוד.', to: one('#address'), spot: true },
+    { t: 'תודה רבה! אפשר ללחוץ על ההדגמה ולנסות לבד.', top: true, to: one('.hero-actions .btn-blue'), spot: true }
   ];
 
   let running = false, stop = null, layers = null, ac = null, audioMaster = null;
@@ -103,40 +98,58 @@
   }
 
   /* ---------- the cracks and the pieces that fall ---------- */
-  function shards(W, H) {
-    const cell = clamp(Math.round(Math.max(W, H) / 11), 110, 190);
-    const cols = Math.ceil(W / cell) + 1, rows = Math.ceil(H / cell) + 1;
-    const pts = [];
-    for (let r = 0; r <= rows; r++) {
-      pts.push([]);
-      for (let c = 0; c <= cols; c++) {
-        const edgeX = c === 0 || c === cols, edgeY = r === 0 || r === rows;
-        pts[r].push([edgeX ? (c === 0 ? 0 : W) : (c / cols) * W + (seeded() - 0.5) * cell * 0.7, edgeY ? (r === 0 ? 0 : H) : (r / rows) * H + (seeded() - 0.5) * cell * 0.7]);
+  // A hit in the middle: first one crack, then a web that spreads out, then the glass falls.
+  function glassModel(W, H) {
+    const ox = W * 0.5, oy = H * 0.46;
+    const far = Math.hypot(Math.max(ox, W - ox), Math.max(oy, H - oy)) * 1.08;
+    const N = 15, ringsAt = [];
+    for (let r = 38, k = 0; r < far * 1.25; r *= 1.5 + seeded() * 0.25, k++) ringsAt.push(r);
+    const R = ringsAt.length;
+    const angle = [];
+    for (let i = 0; i < N; i++) angle.push(((i + (seeded() - 0.5) * 0.7) / N) * Math.PI * 2);
+    const V = []; // V[i][k]: where ray i crosses ring k (the centre is shared)
+    for (let i = 0; i < N; i++) {
+      V.push([]);
+      let drift = 0;
+      for (let k = 0; k < R; k++) {
+        drift += (seeded() - 0.5) * 0.09; // the cracks wander a little
+        const a = angle[i] + drift, r = ringsAt[k] * (0.9 + seeded() * 0.2);
+        V[i].push([ox + Math.cos(a) * r, oy + Math.sin(a) * r]);
       }
     }
-    const impact = [W * 0.5, H * 0.42];
-    const tris = [];
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const a = pts[r][c], b = pts[r][c + 1], d = pts[r + 1][c], e = pts[r + 1][c + 1];
-        for (const t of (r + c) % 2 ? [[a, b, d], [b, e, d]] : [[a, b, e], [a, e, d]]) {
-          const cx = (t[0][0] + t[1][0] + t[2][0]) / 3, cy = (t[0][1] + t[1][1] + t[2][1]) / 3;
-          tris.push({ p: t, cx, cy, dist: Math.hypot(cx - impact[0], cy - impact[1]), x: 0, y: 0, vx: (cx - impact[0]) * 0.18 + (seeded() - 0.5) * 120, vy: -60 - seeded() * 160, rot: 0, vr: (seeded() - 0.5) * 5 });
-        }
+    const C = [ox, oy];
+    const edges = [], pieces = [];
+    const hit = (p) => Math.hypot(p[0] - ox, p[1] - oy);
+    const firstRays = [0, Math.round(N / 2)];
+    for (let i = 0; i < N; i++) {
+      for (let k = 0; k < R; k++) {
+        const p = k ? V[i][k - 1] : C, q = V[i][k];
+        edges.push({ p, q, d: hit(p), len: hit(q) - hit(p), ray: true, first: firstRays.includes(i) && k <= 2, late: seeded() * far * 0.06 });
+        const j = (i + 1) % N;
+        edges.push({ p: V[i][k], q: V[j][k], d: Math.min(hit(V[i][k]), hit(V[j][k])), len: Math.hypot(V[i][k][0] - V[j][k][0], V[i][k][1] - V[j][k][1]), ray: false, first: false, late: seeded() * far * 0.06 });
+        const a = k ? V[i][k - 1] : C, b = k ? V[j][k - 1] : C;
+        const poly = k ? [a, V[i][k], V[j][k], b] : [C, V[i][0], V[j][0]];
+        const cx = poly.reduce((s, v) => s + v[0], 0) / poly.length, cy = poly.reduce((s, v) => s + v[1], 0) / poly.length;
+        if (cx > -400 && cx < W + 400 && cy > -400 && cy < H + 400) pieces.push({ poly, cx, cy, d: Math.hypot(cx - ox, cy - oy), x: 0, y: 0, vx: (cx - ox) * 0.16 + (seeded() - 0.5) * 140, vy: -50 - seeded() * 170, rot: 0, vr: (seeded() - 0.5) * 4 });
       }
     }
-    const edges = new Map();
-    for (const t of tris) {
-      for (let i = 0; i < 3; i++) {
-        const p = t.p[i], q = t.p[(i + 1) % 3];
-        const key = [p, q].map((v) => Math.round(v[0]) + ',' + Math.round(v[1])).sort().join('|');
-        if (!edges.has(key)) edges.set(key, { p, q, dist: Math.min(Math.hypot(p[0] - impact[0], p[1] - impact[1]), Math.hypot(q[0] - impact[0], q[1] - impact[1])) });
-      }
-    }
-    const far = Math.max(...tris.map((t) => t.dist));
-    return { tris, edges: [...edges.values()], impact, far };
+    return { ox, oy, far, edges, pieces, firstReach: ringsAt[2] * 1.05 };
   }
-
+  function strokeCracks(g, M, reach, firstOnly) {
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    for (const e of M.edges) {
+      if (firstOnly && !e.first) continue;
+      const birth = e.first ? e.d : e.d + e.late;
+      if (reach <= birth) continue;
+      const f = e.ray ? clamp((reach - birth) / Math.max(40, e.len), 0, 1) : clamp((reach - birth) / Math.max(60, e.len * 0.8), 0, 1);
+      const near = clamp(1 - e.d / M.far, 0, 1);
+      const x = e.p[0] + (e.q[0] - e.p[0]) * f, y = e.p[1] + (e.q[1] - e.p[1]) * f;
+      g.strokeStyle = `rgba(255,255,255,${0.14 + near * 0.2})`; g.lineWidth = 5 + near * 5;
+      g.beginPath(); g.moveTo(e.p[0], e.p[1]); g.lineTo(x, y); g.stroke();
+      g.strokeStyle = `rgba(255,255,255,${0.55 + near * 0.45})`; g.lineWidth = (e.ray ? 1.2 : 0.8) + near * 1.8;
+      g.beginPath(); g.moveTo(e.p[0], e.p[1]); g.lineTo(x, y); g.stroke();
+    }
+  }
   async function crack(L) {
     const g = L.glass.getContext('2d');
     g.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
@@ -145,46 +158,71 @@
       for (let t = 0; t < 1; t += 1 / 40) { g.clearRect(0, 0, W, H); g.fillStyle = `rgba(0,0,0,${1 - t})`; g.fillRect(0, 0, W, H); await frame(); }
       return;
     }
-    const S = shards(W, H);
-    // 1. the cracks run out from where it was hit
-    sfx.thump();
-    [0.25, 0.5, 0.8, 1.1].forEach((d, i) => setTimeout(() => sfx.crackTick(), d * 1000 + i * 20));
-    const growth = 1700;
-    const start = performance.now();
-    for (;;) {
-      const k = (performance.now() - start) / growth;
-      const reach = out(k) * S.far * 1.04;
+    const M = glassModel(W, H);
+    let shakeAt = -1e9, shakeSize = 0;
+    const shake = (size) => { shakeAt = performance.now(); shakeSize = size; };
+    const paint = (reach, firstOnly, flash) => {
+      const age = (performance.now() - shakeAt) / 380, sh = age < 1 ? shakeSize * (1 - age) : 0;
+      g.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
       g.clearRect(0, 0, W, H);
-      g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
-      g.lineCap = 'round';
-      for (const e of S.edges) {
-        if (e.dist > reach) continue;
-        const near = clamp(1 - e.dist / S.far, 0, 1);
-        g.strokeStyle = `rgba(255,255,255,${0.35 + near * 0.6})`;
-        g.lineWidth = 0.8 + near * 2.2;
-        g.beginPath(); g.moveTo(e.p[0], e.p[1]); g.lineTo(e.q[0], e.q[1]); g.stroke();
+      g.save();
+      g.translate((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh);
+      g.fillStyle = '#000'; g.fillRect(-30, -30, W + 60, H + 60);
+      strokeCracks(g, M, reach, firstOnly);
+      if (flash > 0) {
+        const grad = g.createRadialGradient(M.ox, M.oy, 0, M.ox, M.oy, 110);
+        grad.addColorStop(0, `rgba(255,255,255,${0.85 * flash})`); grad.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = grad; g.beginPath(); g.arc(M.ox, M.oy, 110, 0, Math.PI * 2); g.fill();
       }
-      if (k < 0.3) { g.fillStyle = `rgba(255,255,255,${0.5 * (1 - k / 0.3)})`; g.beginPath(); g.arc(S.impact[0], S.impact[1], 18 + k * 90, 0, Math.PI * 2); g.fill(); }
+      g.restore();
+    };
+    // 1. the first hit: one crack in the middle
+    sfx.thump(); shake(14);
+    const t1 = performance.now(), grow1 = 950;
+    for (;;) {
+      const k = (performance.now() - t1) / grow1;
+      paint(out(k) * M.firstReach, true, clamp(1 - k * 2.2, 0, 1));
       if (k >= 1) break;
       await frame();
     }
-    await sleep(420);
-    // 2. the pieces come away and fall, the nearest first
-    const fall = start + growth + 420;
-    let last = performance.now();
+    sfx.crackTick();
+    // 2. a breath, and the crack creeps a little
+    const t2 = performance.now();
+    [120, 330].forEach((d) => setTimeout(() => sfx.crackTick(), d));
+    for (;;) {
+      const k = (performance.now() - t2) / 650;
+      paint(M.firstReach * (1 + 0.12 * out(k)), true, 0);
+      if (k >= 1) break;
+      await frame();
+    }
+    // 3. the second hit: the web runs out to the edges
+    sfx.thump(); shake(22);
+    [0.1, 0.3, 0.55, 0.85, 1.1].forEach((d) => setTimeout(() => sfx.crackTick(), d * 1000));
+    const t3 = performance.now(), grow3 = 1500, from = M.firstReach * 1.12;
+    for (;;) {
+      const k = (performance.now() - t3) / grow3;
+      paint(from + out(k) * (M.far * 1.3 - from), false, clamp(0.8 - k * 3, 0, 1));
+      if (k >= 1) break;
+      await frame();
+    }
+    await sleep(380);
+    // 4. the pieces come away and fall, the nearest first
+    const fall = performance.now();
+    let last = fall;
     const clinks = setInterval(() => sfx.tinkle(), 55);
     stop.add(() => clearInterval(clinks));
     sfx.whoosh();
     for (;;) {
       const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000);
       last = now;
+      g.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
       g.clearRect(0, 0, W, H);
       let alive = 0;
-      for (const t of S.tris) {
-        const delay = (fall + (t.dist / S.far) * 650) - now;
-        if (delay > 0) { alive++; draw(g, t, 0, 0, 0, 1); continue; }
+      for (const t of M.pieces) {
+        const delay = (fall + (t.d / M.far) * 650) - now;
+        if (delay > 0) { alive++; piece(g, t, 0, 0, 0, 1); continue; }
         t.vy += 2600 * dt; t.x += t.vx * dt; t.y += t.vy * dt; t.rot += t.vr * dt;
-        if (t.cy + t.y < H + 260) { alive++; draw(g, t, t.x, t.y, t.rot, clamp(1 + (H - t.cy - t.y) / 900, 0.25, 1)); }
+        if (t.cy + t.y < H + 300) { alive++; piece(g, t, t.x, t.y, t.rot, clamp(1 + (H - t.cy - t.y) / 900, 0.25, 1)); }
       }
       if (!alive) break;
       await frame();
@@ -192,12 +230,14 @@
     clearInterval(clinks);
     g.clearRect(0, 0, W, H);
   }
-  function draw(g, t, x, y, rot, alpha) {
+  function piece(g, t, x, y, rot, alpha) {
     g.save();
     g.translate(t.cx + x, t.cy + y); g.rotate(rot); g.translate(-t.cx, -t.cy);
-    g.beginPath(); g.moveTo(t.p[0][0], t.p[0][1]); g.lineTo(t.p[1][0], t.p[1][1]); g.lineTo(t.p[2][0], t.p[2][1]); g.closePath();
+    g.beginPath(); g.moveTo(t.poly[0][0], t.poly[0][1]);
+    for (let i = 1; i < t.poly.length; i++) g.lineTo(t.poly[i][0], t.poly[i][1]);
+    g.closePath();
     g.globalAlpha = alpha; g.fillStyle = '#05080c'; g.fill();
-    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1.4; g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 1.3; g.stroke();
     g.restore();
   }
 
@@ -272,58 +312,70 @@
     L.spot.style.width = r.width + pad * 2 + 'px'; L.spot.style.height = r.height + pad * 2 + 'px';
     L.spot.classList.add('on');
   }
-  async function showStep(L, i, durations, audio) {
-    const step = STEPS[i], D = (durations[i] || 8) * 1000;
-    if (step.top && window.scrollY > 4) { L.spot.classList.remove('on'); await bring(document.body, true); }
-    const sentences = SUBTITLES[i].split(/(?<=[.!?])\s+/);
-    const letters = sentences.reduce((n, s) => n + s.length, 0);
-    // the voice
-    let ended = new Promise((resolve) => setTimeout(resolve, D + 500));
-    audio.src = 'present/he-' + i + '.mp3';
-    const began = performance.now();
-    try {
-      await audio.play();
-      ended = new Promise((resolve) => { audio.onended = resolve; setTimeout(resolve, D + 1500); });
-    } catch (e) { /* the browser did not allow sound: the words and the mouse go on */ }
-    const t0 = performance.now();
-    // the words, sentence by sentence
-    (async () => {
-      let at = 0;
-      for (const s of sentences) {
-        await sleep(t0 + (at / letters) * (D - 400) - performance.now());
-        L.sub.textContent = s; L.sub.classList.add('on');
-        at += s.length;
-      }
-    })().catch(() => {});
-    // the mouse
-    for (const m of step.moves) {
-      await sleep(t0 + m.at * D - performance.now());
-      const el = m.to();
-      if (!el) continue;
-      L.spot.classList.remove('on');
+  // Every line is fetched whole before the show starts, so the voice cannot stall
+  // on a slow connection. If a line still stops, it is started again.
+  async function loadVoices(count) {
+    const urls = [];
+    for (let i = 0; i < count; i++) {
+      let url = 'present/he-' + i + '.mp3';
+      try { const r = await fetch(url); if (r.ok) url = URL.createObjectURL(await r.blob()); } catch (e) { /* the plain file is used */ }
+      urls.push(url);
+    }
+    return urls;
+  }
+  function speak(audio, url, wanted) {
+    return new Promise((resolve) => {
+      let done = false, tries = 0, lastTime = -1, watch = 0;
+      const finish = () => { if (done) return; done = true; clearInterval(watch); audio.onended = null; resolve(); };
+      const begin = () => {
+        tries++; lastTime = -1;
+        audio.onended = finish;
+        audio.src = url; audio.currentTime = 0;
+        audio.play().catch(() => { if (tries < 3) setTimeout(begin, 250); });
+      };
+      begin();
+      let quiet = 0;
+      watch = setInterval(() => {
+        if (done) return;
+        const moved = audio.currentTime > lastTime + 0.02;
+        lastTime = audio.currentTime;
+        quiet = moved ? 0 : quiet + 1;
+        // not moving for 1.2 s before the end: start the line again (twice at most)
+        if (quiet >= 6 && !audio.ended && tries < 3) { quiet = 0; begin(); }
+      }, 200);
+      stop.add(() => { done = true; clearInterval(watch); audio.pause(); });
+      setTimeout(finish, wanted * 1000 + 3500);
+    });
+  }
+  async function playBeat(L, i, durations, audio, urls) {
+    const b = BEATS[i], D = durations[i] || 3;
+    L.spot.classList.remove('on');
+    L.sub.textContent = b.t; L.sub.classList.add('on');
+    if (b.top && window.scrollY > 4) await bring(document.body, true);
+    const said = speak(audio, urls[i], D);
+    const el = b.to();
+    if (el) {
       const seen = el.getBoundingClientRect();
       const inView = seen.top > 90 && seen.bottom < window.innerHeight - 90;
-      // a card in the story sits in a tall chapter: the chapter is brought into view
       await bring(el.closest('.chapter') || el);
       let q = el.getBoundingClientRect();
       if (q.top < 70 || q.bottom > window.innerHeight - 70) await bring(el, false, true);
-      if (!inView) await sleep(450); // cards pop in as they arrive
+      if (!inView) await sleep(350); // cards pop in as they arrive
       const r = el.getBoundingClientRect();
       const x = r.left + r.width * (el.tagName === 'INPUT' ? 0.3 : 0.5), y = r.top + Math.min(r.height * 0.45, 140);
       await moveTo(L, x, y);
-      if (m.spot) lightOn(L, el);
+      if (b.spot) lightOn(L, el);
       (window.__present = window.__present || { log: [] }).log.push({ step: i, x: Math.round(x), y: Math.round(y), box: [r.left, r.top, r.right, r.bottom].map(Math.round) });
-      if (m.click) {
+      if (b.click) {
         L.mouse.classList.add('down'); sfx.click(); ripple(cursor.x, cursor.y);
         el.classList.add('pz-press');
         await sleep(140);
         L.mouse.classList.remove('down'); el.classList.remove('pz-press');
-        if (m.open) el.open = true;
+        if (b.open) el.open = true;
       }
     }
-    await Promise.race([ended, sleep(D + 2500)]);
-    L.sub.classList.remove('on');
-    await sleep(350);
+    await said;
+    await sleep(220);
   }
 
   async function run() {
@@ -342,6 +394,7 @@
     // one tap of sound now, so the browser lets this page speak later
     audio.src = 'present/he-0.mp3'; audio.muted = true;
     audio.play().then(() => { audio.pause(); audio.currentTime = 0; audio.muted = false; }).catch(() => { audio.muted = false; });
+    const voicesLoaded = loadVoices(BEATS.length);
     const durationsAsked = fetch('present/he.json').then((r) => r.json()).catch(() => ({}));
     layers = build();
     const L = layers;
@@ -359,8 +412,9 @@
       loopMouse(L);
       L.mouse.classList.add('on');
       const durations = await durationsAsked;
+      const urls = await voicesLoaded;
       await sleep(500);
-      for (let i = 0; i < STEPS.length; i++) await showStep(L, i, durations, audio);
+      for (let i = 0; i < BEATS.length; i++) await playBeat(L, i, durations, audio, urls);
       // done: the light goes out and the mouse leaves
       L.spot.classList.remove('on');
       await moveTo(L, window.innerWidth * 0.9, window.innerHeight + 40);
