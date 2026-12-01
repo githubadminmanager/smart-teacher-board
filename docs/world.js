@@ -52,7 +52,6 @@
   const goTo = (id) => $(id).scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' });
   // The setup page has no Begin buttons.
   $('begin')?.addEventListener('click', () => { sound.choose(true); sound.begin(); goTo('how'); });
-  $('begin-quiet')?.addEventListener('click', () => { sound.choose(false); goTo('how'); });
   sound.auto();
   for (const el of document.querySelectorAll('.btn')) {
     if (el.id !== 'begin' && el !== soundButton) el.addEventListener('click', () => sound.pop(true));
