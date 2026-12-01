@@ -46,11 +46,9 @@
     { t: "הלוח התמלא? בלחיצה אחת רואים את כולו.", to: card('x3Title'), spot: true },
     { t: "קשה לכם לקרוא? אפשר לשמוע את הלוח בקול.", to: card('m2Title'), spot: true },
     { t: "יש מבחן? מחפשים בסיכומים, מדפיסים אותם, או מתרגלים עם שאלות ב-ChatGPT שלכם.", to: card('x2Title'), spot: true },
-    { t: "ומה אם לא הבנתם, ומתביישים לשאול?", to: card('x1Title'), spot: true },
-    { t: "לוחצים על כפתור, והמורה רואים רק כמה תלמידים לא הבינו, בלי לדעת מי.", to: card('x1Title'), spot: true },
-    { t: "ומה צריך כדי להתחיל? מחשב מק אחד, מצלמה, וחשבון ChatGPT.", to: one('.setup-card'), spot: true },
+    { t: "ומה צריך כדי להתחיל? מחשב אחד, מצלמה, וחשבון ChatGPT.", to: one('.setup-card'), spot: true },
     { t: "מגדירים כיתה ומשתפים אותה, והתלמידים כותבים כאן את הקוד ומצטרפים.", to: one('#address'), spot: true },
-    { t: "ובסרטון הקצר הזה אפשר לראות איך זה מרגיש לפספס את הלוח.", to: one('#video video'), spot: true },
+    { t: "ובסרטון הקצר הזה אפשר לראות איך זה מרגיש לפספס את הלוח.", to: one('#video video'), spot: true, play: true },
     { t: "אז בקיצור: הלוח של הכיתה, אצל כל תלמיד, גם אחרי שהוא נמחק.", to: one('#tiles'), top: true },
     { t: "זה עוזר הלוח. תודה רבה שהקשבתם!", to: one('.tagline'), top: true }
   ];
@@ -389,7 +387,32 @@
       }
     }
     await said;
+    if (b.play && el) await watchFilm(L, el);
     await sleep(220);
+  }
+  // The short film is played from start to end, with its own sound. The mouse and
+  // the words step aside while it runs.
+  async function watchFilm(L, film) {
+    L.sub.classList.remove('on');
+    const r = film.getBoundingClientRect();
+    await moveTo(L, r.right + 30, r.bottom - 40);
+    L.mouse.classList.remove('on');
+    film.currentTime = 0;
+    film.muted = false;
+    let playing = true;
+    try { await film.play(); } catch (e) {
+      // this browser wants it silent: it is still shown
+      film.muted = true;
+      try { await film.play(); } catch (again) { playing = false; }
+    }
+    if (playing) {
+      const longest = (Number.isFinite(film.duration) ? film.duration : 60) * 1000 + 6000;
+      const from = performance.now();
+      while (!film.ended && performance.now() - from < longest) await sleep(250);
+      (window.__present = window.__present || { log: [] }).film = { watched: Math.round(film.currentTime), ended: film.ended, muted: film.muted };
+      film.pause();
+    }
+    L.mouse.classList.add('on');
   }
 
   async function run() {
@@ -400,6 +423,11 @@
     window.BHSound?.choose(false);
     if (before.lang !== 'he') $('lang-toggle')?.click();
     window.scrollTo(0, 0);
+    const film = document.querySelector('#video video');
+    if (film) {
+      film.preload = 'auto'; film.muted = true;
+      film.play().then(() => { film.pause(); film.currentTime = 0; }).catch(() => {});
+    }
     const AC = window.AudioContext || window.webkitAudioContext;
     ac = AC ? new AC() : null;
     if (ac) { ac.resume(); audioMaster = ac.createGain(); audioMaster.gain.value = 0.8; audioMaster.connect(ac.destination); }
@@ -439,6 +467,7 @@
     } finally {
       for (const fn of stop) fn();
       audio.pause(); audio.removeAttribute('src');
+      if (film) { film.pause(); film.muted = false; }
       for (const el of Object.values(L)) if (el && el.remove) el.remove();
       document.body.classList.remove('presenting');
       for (const el of document.querySelectorAll('.pz-press')) el.classList.remove('pz-press');
