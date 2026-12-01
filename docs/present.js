@@ -7,7 +7,7 @@
   const button = $('present');
   if (!button) return;
 
-  const BLACK_MS = Number(new URLSearchParams(window.location.search).get('black')) || 10000;
+  const BLACK_MS = Number(new URLSearchParams(window.location.search).get('black')) || 2000;
   const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -21,36 +21,32 @@
   const one = (sel, i = 0) => () => all(sel)[i];
   const card = (key) => () => document.querySelector('[data-t="' + key + '"]')?.closest('article, .card');
   const BEATS = [
-    { t: "אז... זה הפרויקט שלנו. עוזר הלוח.", to: one('#tiles'), top: true },
-    { t: "אבל רגע, רגע, רגע. מה זה בעצם?", to: one('.tagline'), spot: true },
-    { t: "בואו נתחיל מההתחלה. למה בכלל עשינו את זה?", to: one('#why h2') },
-    { t: "בטח קרה לכם שישבתם מאחורה, ולא ראיתם מה כתוב על הלוח.", to: card('p1Title'), spot: true },
-    { t: "או שעוד לא סיימתם להעתיק, והמורה כבר מחק את הכול.", to: card('p2Title'), spot: true },
-    { t: "או שהייתם כל כך עסוקים בלהעתיק, שבכלל לא שמעתם את ההסבר.", to: card('p4Title'), spot: true },
-    { t: "ואז מגיעים הביתה, ושואלים: רגע, מה היו שיעורי הבית?", to: card('p5Title'), spot: true },
-    { t: "והסיכומים, הספרים והקישורים? כל אחד במקום אחר.", to: card('p6Title'), spot: true },
-    { t: "אז חשבנו: למה שלא יהיה הכל במקום אחד? וככה נולד עוזר הלוח.", to: one('[data-t="probEnd"]'), spot: true },
-    { t: "אז איך זה עובד?", to: card('c1Title') },
-    { t: "המורה ממשיכים ללמד, וכותבים על הלוח כרגיל.", to: card('c1Title'), spot: true },
-    { t: "מצלמה שמחוברת למחשב מסתכלת על הלוח. מסמנים מלבן סביב הכתוב, ורק מה שבתוכו מצולם.", to: card('c2Title'), spot: true },
-    { t: "כשהכתוב משתנה, הבינה המלאכותית קוראת אותו ומקלידה אותו, בעברית, באנגלית וגם במתמטיקה.", to: card('c3Title'), spot: true },
-    { t: "וכל תלמיד רואה את זה אצלו על המסך, בזמן השיעור. נכנסים עם קוד של הכיתה, וזהו.", to: card('c4Title'), spot: true },
-    { t: "ועכשיו, ככה זה נראה באמת.", to: one('#screens h2') },
-    { t: "זה המסך של התלמידים. מה שכתוב על הלוח מופיע כאן, מסודר וקריא, וספרי הכיתה ממש ליד.", to: one('#screens .shot', 0), spot: true },
-    { t: "כאן הלוח מסודר כמו דף במחברת, אז קל להעתיק אותו.", to: one('#screens .shot', 1), spot: true },
-    { t: "וכאן נמצאים סיכומי השיעורים, בתיקייה לכל מקצוע.", to: one('#screens .shot', 2), spot: true },
-    { t: "אבל זה לא רק לראות את הלוח.", to: one('[data-t="featTitle"]') },
-    { t: "עוזר הלוח מוצא את שיעורי הבית שכתובים על הלוח, ושומר אותם, כדי שלא תשכחו.", to: card('f2Title'), spot: true },
-    { t: "אפשר להוסיף את הספרים והכלים של הכיתה, והכל נמצא ליד הלוח.", to: card('o1Title'), spot: true },
-    { t: "כתוב על הלוח לפתוח עמוד ארבעים ושמונה? מקבלים כפתור לספר, ואם הקישור מאפשר, הוא נפתח ישר בעמוד הזה.", to: card('o2Title'), spot: true },
-    { t: "הלוח התמלא? בלחיצה אחת רואים את כולו.", to: card('x3Title'), spot: true },
-    { t: "קשה לכם לקרוא? אפשר לשמוע את הלוח בקול.", to: card('m2Title'), spot: true },
-    { t: "יש מבחן? מחפשים בסיכומים, מדפיסים אותם, או מתרגלים עם שאלות ב-ChatGPT שלכם.", to: card('x2Title'), spot: true },
-    { t: "ומה צריך כדי להתחיל? מחשב אחד, מצלמה, וחשבון ChatGPT.", to: one('.setup-card'), spot: true },
-    { t: "מגדירים כיתה ומשתפים אותה, והתלמידים כותבים כאן את הקוד ומצטרפים.", to: one('#address'), spot: true },
-    { t: "ובסרטון הקצר הזה אפשר לראות איך זה מרגיש לפספס את הלוח.", to: one('#video video'), spot: true, play: true },
-    { t: "אז בקיצור: הלוח של הכיתה, אצל כל תלמיד, גם אחרי שהוא נמחק.", to: one('#tiles'), top: true },
-    { t: "זה עוזר הלוח. תודה רבה שהקשבתם!", to: one('.tagline'), top: true }
+    { t: "הכירו את עוזר הלוח — מערכת חכמה שהופכת כל לוח כיתה רגיל ללוח דיגיטלי חי וברור על המסך של כל תלמיד, בזמן אמת.", to: one('#tiles'), top: true },
+    { t: "בלי לוח חכם ובלי לשנות את צורת הלימוד: כל מה שנכתב בכיתה נשאר ברור ומסודר גם מהשורה האחרונה, גם אחרי שהמורה מוחקים, וגם כשחולים בבית.", to: one('.tagline'), spot: true },
+    { t: "למה בכלל בנינו את עוזר הלוח? כי כמעט בכל שיעור קורות אותן בעיות קטנות שפוגעות בלמידה.", to: one('#why h2') },
+    { t: "תלמידים שיושבים מאחורה מתקשים לראות כתב יד קטן, סנוור של אור על הלוח, או מישהו שמסתיר להם.", to: card('p1Title'), spot: true },
+    { t: "לפעמים עוד לא מספיקים לסיים להעתיק, והמורה כבר מוחקים את הלוח כדי להמשיך בשיעור.", to: card('p2Title'), spot: true },
+    { t: "כשחולים ונשארים בבית, צריך להתחיל לרדוף אחרי חברים בשביל צילומים מטושטשים ולשאול מה היה בשיעור.", to: card('p3Title'), spot: true },
+    { t: "ובכיתה עצמה, כשעסוקים בלמהר ולהעתיק כל מילה מהלוח, מפספסים את ההסבר של המורה.", to: card('p4Title'), spot: true },
+    { t: "מעבר לזה, שיעורי הבית נמחקים מהלוח לפני שכולם רשמו אותם, והספרים, הקישורים והמחברות מפוזרים בעשרה מקומות שונים.", to: card('p5Title'), spot: true },
+    { t: "אז הרעיון פשוט: לרכז את הלוח, הסיכומים, שיעורי הבית והספרים של הכיתה במקום אחד מסודר.", to: one('[data-t="probEnd"]'), spot: true },
+    { t: "איך זה עובד בפועל? שלב ראשון: המורה מלמדים כרגיל על הלוח הרגיל. מצלמה שמחוברת למחשב אחד בכיתה מסתכלת רק על הלוח, ולא על תלמידים.", to: card('c1Title'), spot: true },
+    { t: "שלב שני: המורה מסמנים מלבן סביב הלוח בלבד. המערכת עוקבת רק אחרי מה שבתוך המלבן ומזהה מיד כשנכתב או נמחק משהו חדש.", to: card('c2Title'), spot: true },
+    { t: "שלב שלישי: הבינה המלאכותית קוראת את כתב היד בעברית, באנגלית ובמתמטיקה, שומרת על המיקום והגודל המקוריים על הלוח, ושולפת אוטומטית את שיעורי הבית.", to: card('c3Title'), spot: true },
+    { t: "שלב רביעי: התלמידים פותחים את הדף ברשת הכיתתית ונכנסים עם קוד בן שש ספרות, או עם קישור מהבית אם המורה אישרו — בלי התקנה ובלי חשבון.", to: card('c4Title'), spot: true },
+    { t: "ועכשיו בואו נראה איך האפליקציה נראית באמת, מסך אחרי מסך.", to: one('#screens h2') },
+    { t: "זה המסך החי של התלמיד: מה שנכתב על הלוח מופיע בדיוק במקום ובגודל הנכונים. אפשר להגדיל כתב, לעצור את המסך להעתיק, ולפתוח את ספרי הכיתה ממש מהלוח.", to: one('#screens .shot', 0), spot: true },
+    { t: "זה מצב 'להעתיק למחברת': המערכת מסדרת את הלוח על דף שורות או משבצות עם כותרת, ומדריכה את התלמיד שורה אחרי שורה מה להעתיק למחברת הנייר.", to: one('#screens .shot', 1), spot: true },
+    { t: "וכאן נשמרים אוטומטית כל סיכומי השיעורים בתיקיות מסודרות לפי מקצוע — מתמטיקה, אנגלית, היסטוריה — כך ששום סיכום לא נעלם בסוף השיעור.", to: one('#screens .shot', 2), spot: true },
+    { t: "ומעבר לצפייה בלוח עצמו, הנה עוד כמה כלים שעוזרים לתלמידים במהלך היום:", to: one('[data-t="featTitle"]') },
+    { t: "מעקב שיעורי בית אוטומטי: כל משימה שהמורה כותבים על הלוח נכנסת ישר לרשימת שיעורי הבית עם המקצוע ותאריך ההגשה.", to: card('f2Title'), spot: true },
+    { t: "למידה עם הבינה המלאכותית האישית שלך: תלמידים שלא הבינו נושא יכולים לשאול שאלות עם חשבון ה-ChatGPT שלהם, בלי גישה ובלי שימוש בחשבון של המורה.", to: card('f3Title'), spot: true },
+    { t: "ספרים וקישורים חכמים: המורה מוסיפים פעם אחת את ספרי הכיתה והכלים, וכשכתוב על הלוח 'לפתוח עמוד 48' — התלמיד מקבל כפתור שפותח ישר את העמוד הנכון.", to: card('o1Title'), spot: true },
+    { t: "איך מתחילים? יש תקופת ניסיון חינם ל-14 יום עם כל היכולות ובלי פרטי תשלום, ותלמידים תמיד מצטרפים בחינם לגמרי.", to: one('#pricing h2'), spot: true },
+    { t: "כדי להפעיל בכיתה צריך רק מחשב אחד, מצלמה רגילה או מצלמת טלפון, וחיבור לחשבון ChatGPT. פותחים כיתה ולוחצים על שיתוף.", to: one('.setup-card'), spot: true },
+    { t: "התלמידים מקלידים כאן את הקוד בן שש הספרות — ותוך שניות כל הכיתה מחוברת ללוח החי.", to: one('#address'), spot: true },
+    { t: "ולסיום, צפו בסרטון הקצר הזה שמראה איך זה מרגיש לפספס את הלוח בכיתה — ואיך עוזר הלוח פותר את זה.", to: one('#video video'), spot: true, play: true },
+    { t: "זה עוזר הלוח: הלוח של הכיתה על המסך של כל תלמיד, ברור ומסודר, גם אחרי שהוא נמחק. תודה רבה שהקשבתם!", to: one('#tiles'), top: true }
   ];
 
   let running = false, stop = null, layers = null, ac = null, audioMaster = null;
@@ -329,7 +325,7 @@
   async function loadVoices(count) {
     const urls = [];
     for (let i = 0; i < count; i++) {
-      let url = 'present/he-' + i + '.m4a';
+      let url = 'present/he-' + i + '.mp3';
       try { const r = await fetch(url); if (r.ok) url = URL.createObjectURL(await r.blob()); } catch (e) { /* the plain file is used */ }
       urls.push(url);
     }
@@ -356,7 +352,7 @@
         if (quiet >= 6 && !audio.ended && tries < 3) { quiet = 0; begin(); }
       }, 200);
       stop.add(() => { done = true; clearInterval(watch); audio.pause(); });
-      setTimeout(finish, wanted * 1000 + 3500);
+      setTimeout(finish, wanted * 1000 + 6000);
     });
   }
   async function playBeat(L, i, durations, audio, urls) {
@@ -434,7 +430,7 @@
     const audio = new Audio();
     audio.preload = 'auto';
     // one tap of sound now, so the browser lets this page speak later
-    audio.src = 'present/he-0.m4a'; audio.muted = true;
+    audio.src = 'present/he-0.mp3'; audio.muted = true;
     audio.play().then(() => { audio.pause(); audio.currentTime = 0; audio.muted = false; }).catch(() => { audio.muted = false; });
     const voicesLoaded = loadVoices(BEATS.length);
     const durationsAsked = fetch('present/he.json').then((r) => r.json()).catch(() => ({}));
