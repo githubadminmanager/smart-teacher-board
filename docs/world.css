@@ -253,3 +253,4 @@ button { cursor: pointer; }
 .faq summary { cursor: pointer; font-weight: 800; font-size: 1.12rem; }
 .faq details p { margin-top: 10px; color: var(--soft); }
 @media (max-width: 760px) { .shots { grid-template-columns: minmax(0, 1fr); } .hero-actions .btn { min-height: 46px; padding-inline: 18px; } }
+.plain > p.why-end { margin-top: 34px; max-width: 60ch; color: var(--ink); font-size: 1.2rem; font-weight: 800; }
