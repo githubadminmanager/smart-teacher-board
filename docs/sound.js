@@ -142,7 +142,7 @@
   const declined = () => { try { return localStorage.getItem(KEY) === 'off'; } catch (e) { return false; } };
   const remember = (value) => { try { localStorage.setItem(KEY, value); } catch (e) { /* storage blocked */ } };
   const FIRST = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
-  const OWN = '#begin, #begin-quiet, #sound-toggle'; // these buttons decide for themselves
+  const OWN = '#begin, #begin-quiet, #sound-toggle, #present'; // these buttons decide for themselves
   function stopWaiting() { for (const type of FIRST) window.removeEventListener(type, attempt, true); }
   // Starts only once the browser really lets sound play, so the button never
   // shows "on" while the page is silent.
