@@ -1,330 +1,244 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="en" dir="ltr" data-type="software">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; base-uri 'none'; form-action 'none'">
-  <meta name="theme-color" content="#8fd6d8">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#fbfcfc">
   <meta name="description" content="Board Helper puts the classroom board on students’ laptops as typed notes and homework, over the class Wi-Fi.">
   <title>Board Helper: the classroom board on your laptop</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="world.css?v=1dae88b6">
+  <link rel="stylesheet" href="home.css?v=0da0b30c">
+  <link rel="stylesheet" href="motion.css?v=b190912e">
 </head>
 <body class="home">
-  <a class="skip" href="#join-class" data-t="skip">Skip to the content</a>
-
+  <a class="skip" href="#top" data-t="skip">Skip to the content</a>
   <header class="nav-wrap">
-    <nav class="nav" aria-label="Main navigation">
+    <nav class="nav wrap" aria-label="Main navigation">
       <a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span><span>Board Helper</span></a>
       <div id="nav-links" class="nav-links">
-        <a href="#how" data-t="navHow">How it works</a>
         <a href="#features" data-t="navFeatures">Features</a>
-        <a href="demo.html" data-t="navDemo">Demo</a>
-        <a href="#pricing" data-t="navPricing">Pricing</a>
-        <a href="#video" data-t="navVideo">Video</a>
+        <a href="#how" data-t="navHow">How it works</a>
+        <a href="#video" data-t="navVideo">3D Demo</a>
         <a href="setup.html" data-t="navSetup">Set up for your class</a>
       </div>
       <div class="nav-actions">
-        <button id="sound-toggle" type="button" class="round sound" aria-pressed="false" data-t-label="soundLabel" aria-label="Music and sounds">
-          <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        </button>
-        <button id="lang-toggle" type="button" class="round lang" data-t="otherLang">עברית</button>
-        <a class="btn btn-blue small nav-join" href="#join-class" data-t="navJoin">Join a class</a>
-        <button id="menu-toggle" type="button" class="round menu-btn" aria-expanded="false" aria-controls="nav-links" aria-label="Menu">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <button id="lang-toggle" type="button" class="lang-btn" data-t="otherLang">עברית</button>
+        <a class="btn btn-primary btn-small nav-join" href="#join-class" data-t="navJoin">Join a class</a>
+        <button id="menu-toggle" type="button" class="menu-btn" aria-expanded="false" aria-controls="nav-links" aria-label="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
       </div>
     </nav>
   </header>
 
   <main>
-    <div id="story">
-      <div class="world-hold" aria-hidden="true"><canvas id="world"></canvas></div>
-
-      <section class="chapter intro" id="top">
-        <h1 id="title">
-          <span class="visually-hidden title-words"><span data-t="word1">Board</span> <span data-t="word2">Helper</span></span>
-          <span id="tiles" aria-hidden="true"></span>
-        </h1>
-        <div class="intro-foot">
-          <p class="tagline" data-t="heroSub">Every student gets the board: from the back row, after it’s erased, and when they missed class.</p>
-          <div class="hero-actions">
-            <a class="btn btn-blue" href="demo.html" data-t="heroDemo">Try the demo</a>
-            <a class="btn btn-paper" href="#video" data-t="heroFilm">Watch the video</a>
+    <section class="screen hero" id="top">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <h1 data-t="heroTitle">The classroom board, on your own laptop</h1>
+          <p class="lead" data-t="heroSub">A camera on one laptop reads the board with ChatGPT. Students see typed notes and homework a few seconds later.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="#join-class" data-t="ctaJoin">Join a class</a>
+            <a class="btn btn-outline" href="setup.html" data-t="ctaSetup">Set up for your class</a>
           </div>
-          <button id="begin" type="button" class="btn btn-yellow big" data-t="begin">Begin</button>
-          <p class="intro-small">
-            <span data-t="soundNote">Music starts with your first click, tap or key.</span>
-            <button id="begin-quiet" type="button" class="linklike" data-t="beginQuiet">Explore without sound</button>
-          </p>
+          <p class="fact" data-t="trustLine">Students join with a 6-digit code on the class Wi-Fi.</p>
         </div>
-      </section>
 
-      <section class="chapter side" id="how">
-        <div class="card">
-          <h2 data-t="c1Title">The teacher writes</h2>
-          <p data-t="c1Body">A camera on one laptop looks at the board. It needs the teacher’s and school’s permission, and it points at the board, never at people.</p>
+        <div class="hero-stage">
+          <!-- the student page, as students see it -->
+          <div class="app-frame" role="group" aria-label="Student screen">
+            <div class="app-top">
+              <span class="app-name">Board Helper</span>
+              <span class="app-live"><span class="live-dot" aria-hidden="true"></span><span data-t="appLive">Live</span></span>
+            </div>
+            <p class="app-title" data-t="appTitle">Maths: Algebra</p>
+            <div class="app-board">
+              <svg class="marker-board" viewBox="0 0 420 220" role="img" aria-label="אלגברה, 2x + 6 = 14, x = 4">
+              <g fill="none" stroke="#16429c" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round">
+                <!-- אלגברה handwritten marker strokes (right-to-left) -->
+                <!-- א -->
+                <path d="M273 25 C281 34, 288 44, 297 55"/>
+                <path d="M294 25 C292 33, 288 37, 283 39"/>
+                <path d="M282 40 C277 45, 274 50, 273 56"/>
+                <!-- ל -->
+                <path d="M249 12 C249 19, 249 23, 250 26 L263 26 C262 38, 259 49, 253 56"/>
+                <!-- ג -->
+                <path d="M225 27 C231 26, 236 27, 238 30 C238 40, 238 49, 238 56"/>
+                <path d="M237 43 C231 47, 226 51, 222 56"/>
+                <!-- ב -->
+                <path d="M194 28 C202 27, 208 27, 212 31 C212 40, 212 48, 212 54"/>
+                <path d="M191 54 L217 54"/>
+                <!-- ר -->
+                <path d="M167 28 C175 27, 181 27, 183 32 C183 41, 183 49, 183 56"/>
+                <!-- ה -->
+                <path d="M134 28 C144 27, 151 27, 154 32 C154 41, 154 49, 154 56"/>
+                <path d="M135 37 C135 44, 135 50, 135 56"/>
+                <!-- double curved marker underline -->
+                <path d="M122 69 Q214 63 306 68" stroke-width="2.7"/>
+                <path d="M134 78 Q214 73 294 77" stroke-width="2.1"/>
+              </g>
+              <text x="214" y="138" text-anchor="middle" class="svg-math">2x + 6 = 14</text>
+              <text x="236" y="192" text-anchor="middle" class="svg-math-sol">x = 4</text>
+            </svg>
+            </div>
+            <div class="app-tray" aria-hidden="true"><span dir="ltr">A−</span><span dir="ltr">A+</span><i></i><span data-t="appSave">Save notes</span><span data-t="appFull">Full screen</span></div>
+            <div class="app-tabs" aria-hidden="true"><span class="on" data-t="tabHw">Homework</span><span data-t="tabLessons">Lessons</span><span data-t="tabAsk">Ask AI</span></div>
+            <div class="app-panel"><p class="hw-pill" dir="auto" data-t="hwSample">Maths: page 42, questions 1-5</p></div>
+          </div>
         </div>
-      </section>
+      </div>
+      <button id="motion-toggle" type="button" class="motion-toggle" aria-pressed="false" data-t="motionPause" hidden>Pause animations</button>
+    </section>
 
-      <section class="chapter side">
-        <div class="card">
-          <h2 data-t="c2Title">It sees only the board</h2>
-          <p data-t="c2Body">You draw a box around the writing. When the writing changes, the laptop takes a picture of what is inside the box.</p>
-        </div>
-      </section>
-
-      <section class="chapter side">
-        <div class="card">
-          <h2 data-t="c3Title">ChatGPT types it up</h2>
-          <p data-t="c3Body">The picture goes to ChatGPT, and the words and any homework come back as text. It can make mistakes, so check important things. After the writing stops, it takes a second look with the lesson topic in mind.</p>
-        </div>
-      </section>
-
-      <section class="chapter side">
-        <div class="card">
-          <h2 data-t="c4Title">Everyone can read along</h2>
-          <p data-t="c4Body">Students on the same Wi-Fi join with one class code. They can make the words bigger, pause their screen, copy and save notes.</p>
-        </div>
-      </section>
-
-      <section class="chapter finish" id="join-class">
-        <h2 class="finish-title" data-t="joinHead">Join a class or set one up</h2>
-        <div class="join-grid">
-          <div class="card join-card">
+    <section class="screen band-tint" id="join-class">
+      <div class="wrap">
+        <h2 class="head" data-t="joinHead">Join a class or set one up</h2>
+        <div class="split">
+          <div class="action-card action-join">
             <h3 data-t="joinTitle">Students</h3>
-            <p data-t="joinDesc">In class, join the same Wi-Fi as the teacher’s computer. At home, use the home code your teacher sends you. Then paste or type it here.</p>
+            <p data-t="joinDesc">Join the same Wi-Fi as the sharing laptop. Type the address it shows.</p>
             <form id="watch">
-              <label for="address" data-t="addrLabel">Class code or home code</label>
-              <input id="address" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="120" placeholder="XXXX-XXXX-XX">
-              <button type="submit" class="btn btn-yellow wide" data-t="watchBtn">Watch the board</button>
-              <p class="hint" data-t="joinNote">A class code, or a home code from your teacher.</p>
+              <label for="address" data-t="addrLabel">Classroom laptop address</label>
+              <input id="address" dir="ltr" inputmode="url" autocomplete="off" placeholder="192.168.1.42">
+              <button type="submit" class="btn btn-primary btn-full" data-t="watchBtn">Watch the board</button>
+              <p class="join-hint" data-t="joinNote">Then type the 6-digit code shown on the sharing laptop.</p>
               <p id="error" role="alert"></p>
             </form>
           </div>
-          <div class="card setup-card">
+          <div class="action-card action-setup">
             <h3 data-t="setupCardTitle">Teachers and admins</h3>
             <p data-t="setupCardDesc">Run Board Helper on one laptop, point a camera at the board and share it.</p>
             <ul class="checks">
-              <li data-t="chk1">Runs on one Mac, with nothing else to install</li>
+              <li data-t="chk1">Runs on one laptop with Ruby, tested on a Mac</li>
               <li data-t="chk2">Uses your own ChatGPT sign-in</li>
               <li data-t="chk3">Recordings stay on the laptop, with sound off</li>
             </ul>
-            <a class="btn btn-blue wide" href="setup.html" data-t="openGuide">Open the setup guide</a>
+            <a class="btn btn-outline btn-full" href="setup.html" data-t="openGuide">Open the setup guide</a>
           </div>
         </div>
-      </section>
-
-      <nav class="route" aria-label="Story steps">
-        <a href="#top" aria-label="Start"></a>
-        <a href="#how" aria-label="1"></a>
-        <a href="#how" data-step="2" aria-label="2"></a>
-        <a href="#how" data-step="3" aria-label="3"></a>
-        <a href="#how" data-step="4" aria-label="4"></a>
-        <a href="#join-class" aria-label="Join"></a>
-      </nav>
-    </div>
-
-    <section class="plain problem" id="why">
-      <h2 class="pop-in" data-t="probTitle">Why I made it</h2>
-      <p class="pop-in" data-t="probIntro">Small problems in a lesson add up. I hate it when things are not all in one place, so I wanted one helper for all of them.</p>
-      <div class="trio">
-        <article class="tile-card pop-in coral">
-          <h3 data-t="p1Title">The back row can’t see</h3>
-          <p data-t="p1Body">Small writing, glare, or someone sitting in front.</p>
-        </article>
-        <article class="tile-card pop-in yellow">
-          <h3 data-t="p2Title">Erased too soon</h3>
-          <p data-t="p2Body">The board is wiped before everyone has copied it.</p>
-        </article>
-        <article class="tile-card pop-in blue">
-          <h3 data-t="p3Title">Sick at home</h3>
-          <p data-t="p3Body">A missed lesson means asking around for notes and homework.</p>
-        </article>
-      </div>
-          <div class="trio">
-        <article class="tile-card pop-in yellow">
-          <h3 data-t="p4Title">Copying instead of listening</h3>
-          <p data-t="p4Body">While you rush to write everything down, it is easy to miss the explanation.</p>
-        </article>
-        <article class="tile-card pop-in blue">
-          <h3 data-t="p5Title">What was the homework?</h3>
-          <p data-t="p5Body">It is on the board for a short time. Later, you are not sure which page or which questions.</p>
-        </article>
-        <article class="tile-card pop-in coral">
-          <h3 data-t="p6Title">Everything is spread out</h3>
-          <p data-t="p6Body">Notes, books, links and homework live in different places.</p>
-        </article>
-      </div>
-      <p class="pop-in why-end" data-t="probEnd">So the idea is simple: the board, the notes, the homework and the class books, together in one place.</p>
-    </section>
-
-    <section class="plain screens" id="screens">
-      <h2 class="pop-in" data-t="seeTitle">See it working</h2>
-      <p class="pop-in" data-t="seeSub">Real screens from the app, showing a made-up lesson.</p>
-      <div class="shots">
-        <figure class="shot pop-in">
-          <img src="screen-board.jpg" alt="" width="1200" height="750" loading="lazy">
-          <figcaption data-t="s1">The board on a student’s screen, with the class books one tap away.</figcaption>
-        </figure>
-        <figure class="shot pop-in">
-          <img src="screen-notebook.jpg" alt="" width="1200" height="750" loading="lazy">
-          <figcaption data-t="s2">Copy to my notebook: the board fitted onto notebook pages.</figcaption>
-        </figure>
-        <figure class="shot pop-in">
-          <img src="screen-folders.jpg" alt="" width="1200" height="750" loading="lazy">
-          <figcaption data-t="s3">Lesson notes in a folder for each subject.</figcaption>
-        </figure>
-      </div>
-      <p class="pop-in"><a class="btn btn-yellow" href="demo.html" data-t="seeDemo">Try it yourself in the demo</a></p>
-    </section>
-
-    <section class="plain" id="features">
-      <h2 class="pop-in" data-t="featTitle">What students get from the board</h2>
-      <div class="trio">
-        <article class="tile-card pop-in blue">
-          <h3 data-t="f1Title">Typed board notes</h3>
-          <p data-t="f1Body">ChatGPT types out Hebrew, English and maths. It can make mistakes, so check important things.</p>
-        </article>
-        <article class="tile-card pop-in yellow">
-          <h3 data-t="f2Title">Homework and lessons</h3>
-          <p data-t="f2Body">Finds homework on the board and keeps lesson notes in a folder for each subject. Due dates can be guesses.</p>
-        </article>
-        <article class="tile-card pop-in coral">
-          <h3 data-t="f3Title">Study help with your own AI</h3>
-          <p data-t="f3Body">Ask about the lesson in your own ChatGPT. Students never use the teacher’s account.</p>
-        </article>
-      </div>
-      <h2 class="pop-in one-head" data-t="oneTitle">Everything in one place</h2>
-      <p class="pop-in one-sub" data-t="oneSub">No more hunting for the right tab, book or page.</p>
-      <div class="trio">
-        <article class="tile-card pop-in coral">
-          <h3 data-t="o1Title">Class books and tools</h3>
-          <p data-t="o1Body">The teacher adds them once: books, Google Docs, library sites and more. Students find them right next to the board. Sites may ask students to sign in.</p>
-        </article>
-        <article class="tile-card pop-in blue">
-          <h3 data-t="o2Title">The right page, one tap</h3>
-          <p data-t="o2Body">When the board says “open page 48”, students get a button for the class book. If the book’s link allows it, it opens on that page.</p>
-        </article>
-        <article class="tile-card pop-in yellow">
-          <h3 data-t="o3Title">Copy to my notebook</h3>
-          <p data-t="o3Body">See how the board fits on a notebook page, with a title, then copy it line by line. Check it with the board.</p>
-        </article>
-      </div>
-      <div class="trio">
-        <article class="tile-card pop-in yellow">
-          <h3 data-t="x1Title">I didn’t get it</h3>
-          <p data-t="x1Body">Students can say it without giving a name. The teacher sees only how many pressed it.</p>
-        </article>
-        <article class="tile-card pop-in coral">
-          <h3 data-t="x2Title">Get ready for a test</h3>
-          <p data-t="x2Body">Search the notes, print a subject, or practise with questions in your own ChatGPT.</p>
-        </article>
-        <article class="tile-card pop-in blue">
-          <h3 data-t="x3Title">See the whole board</h3>
-          <p data-t="x3Body">When the board fills up, one button shows all of it at once.</p>
-        </article>
-      </div>
-      <div class="trio">
-        <article class="tile-card pop-in blue">
-          <h3 data-t="m1Title">Missed class?</h3>
-          <p data-t="m1Body">The teacher saves a day’s board text and homework as one file and sends it. It opens at home. Drawings are not included.</p>
-        </article>
-        <article class="tile-card pop-in yellow">
-          <h3 data-t="m2Title">Read it to me</h3>
-          <p data-t="m2Body">Students can listen to the board, using the voices on their own device. Which languages work depends on the device.</p>
-        </article>
-        <article class="tile-card pop-in coral">
-          <h3 data-t="m3Title">A second look</h3>
-          <p data-t="m3Body">When the writing stops, the AI checks the photo again with the lesson topic. Changes are shown to the teacher and can be undone.</p>
-        </article>
       </div>
     </section>
 
-    <section class="plain pricing" id="pricing">
-      <h2 class="pop-in" data-t="priceTitle">Simple pricing</h2>
-      <p class="pop-in" data-t="priceSub">Try everything first. Students never need a key.</p>
-      <div class="prices">
-        <article class="price-card pop-in trial">
-          <h3 data-t="trialName">Free trial</h3>
-          <p class="price-big" data-t="trialBig">14 days</p>
-          <p class="price-line" data-t="trialLine">It starts the first time you open Board Helper.</p>
-          <ul class="checks">
-            <li data-t="trial1">Every feature included</li>
-            <li data-t="trial2">No payment details asked</li>
-            <li data-t="trial3">Your saved lessons stay yours</li>
-          </ul>
-          <span class="btn soon" data-t="soon">Coming soon</span>
-        </article>
-        <article class="price-card pop-in classroom">
-          <h3 data-t="classPlanName">Classroom plan</h3>
-          <p class="price-big" data-t="classPlanBig">Price coming soon</p>
-          <p class="price-line" data-t="classPlanLine">A subscription for a class that wants to keep going.</p>
-          <ul class="checks">
-            <li data-t="class1">Unlocked with a subscription key</li>
-            <li data-t="class2">Students join for free</li>
-            <li data-t="class3">Uses your own ChatGPT account, which is separate</li>
-          </ul>
-          <span class="btn soon" data-t="soon">Coming soon</span>
-        </article>
+    <section class="screen" id="features">
+      <div class="wrap">
+        <h2 class="head" data-t="featTitle">What students get from the board</h2>
+        <p class="sub" data-t="featSub">Text they can make bigger, save and study from.</p>
+        <div class="features">
+          <article class="feature">
+            <h3 data-t="f1Title">Typed board notes</h3>
+            <p data-t="f1Body">ChatGPT types out Hebrew, English and maths. It can make mistakes, so check important things.</p>
+            <div class="mini-preview mini-board">
+              <span class="mini-math" dir="ltr">2x + 5 = 13</span>
+                <svg class="mini-he-svg" viewBox="80 0 260 56" role="img" aria-label="משוואות">
+                <g fill="none" stroke="#182923" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                  <!-- מ -->
+                  <path d="M294 20 C306 16, 316 22, 316 42"/>
+                  <path d="M292 14 L298 21 C292 26, 290 34, 292 42 L316 42"/>
+                  <!-- ש -->
+                  <path d="M254 18 C254 32, 258 42, 268 42 C278 42, 282 32, 282 18"/>
+                  <path d="M268 18 C268 28, 270 36, 274 42"/>
+                  <!-- ו -->
+                  <path d="M242 18 C242 27, 242 35, 242 42"/>
+                  <!-- ו -->
+                  <path d="M230 18 C230 27, 230 35, 230 42"/>
+                  <!-- א -->
+                  <path d="M196 18 C203 26, 210 34, 218 42"/>
+                  <path d="M216 18 C214 25, 210 29, 205 31"/>
+                  <path d="M204 32 C200 35, 198 38, 197 42"/>
+                  <!-- ו -->
+                  <path d="M184 18 C184 27, 184 35, 184 42"/>
+                  <!-- ת -->
+                  <path d="M148 18 C158 18, 168 18, 171 22 C171 30, 171 36, 171 42"/>
+                  <path d="M150 20 C150 30, 149 37, 145 42 L139 42"/>
+                </g>
+              </svg>
+            </div>
+          </article>
+          <article class="feature">
+            <h3 data-t="f2Title">Homework and lessons</h3>
+            <p data-t="f2Body">Finds homework on the board and keeps boards by lesson. Due dates can be guesses.</p>
+            <div class="mini-preview mini-hw">
+              <span class="pill-due" data-t="f2Pill">Due Thu · Maths</span>
+              <div class="mini-tags"><span data-t="tag1">Algebra</span><span data-t="tag2">Page 42</span><span data-t="tag3">Add to calendar</span></div>
+            </div>
+          </article>
+          <article class="feature">
+            <h3 data-t="f3Title">Study help with your own AI</h3>
+            <p data-t="f3Body">Ask about the lesson in your own ChatGPT. Students never use the teacher’s account.</p>
+            <div class="mini-preview">
+              <div class="mini-chat"><span class="mini-input" data-t="f3Input">Ask about today’s lesson...</span><span class="send" aria-hidden="true">→</span></div>
+            </div>
+          </article>
+        </div>
       </div>
-      <p class="price-note pop-in" data-t="priceNote">Board Helper is not on sale yet. Nothing on this page takes a payment.</p>
     </section>
 
-    <section class="plain video tall" id="video">
-      <div class="video-words">
-        <h2 class="pop-in" data-t="vidTitle">Ever been this student?</h2>
-        <p class="pop-in" data-t="vidSub">A short story. Turn your sound on.</p>
-      </div>
-      <div class="video-frame pop-in" id="video-slot">
-        <video controls playsinline preload="metadata" src="short-en.mp4?v=f0d91043" poster="short-en.jpg" data-src-en="short-en.mp4?v=f0d91043" data-src-he="short-he.mp4?v=b9c4b537" data-poster-en="short-en.jpg" data-poster-he="short-he.jpg"></video>
+    <section class="screen band-tint" id="how">
+      <div class="wrap">
+        <h2 class="head" data-t="howTitle">How the board reaches students</h2>
+        <p class="sub" data-t="howSub">One laptop does the work. Board pictures go to ChatGPT to be read.</p>
+        <ol class="flow">
+          <li class="node">
+            <span class="node-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h3l2-3h8l2 3h3v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+            <h3 data-t="s1Title">Camera on the board</h3>
+            <p data-t="s1Body">Point it only at the board and draw a box around the writing.</p>
+          </li>
+          <li class="node">
+            <span class="node-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 20h20"/></svg></span>
+            <h3 data-t="s2Title">Laptop picks the moment</h3>
+            <p data-t="s2Body">It takes a picture when the writing changes and holds still.</p>
+          </li>
+          <li class="node">
+            <span class="node-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14M5 11h14M5 16h9"/></svg></span>
+            <h3 data-t="s3Title">ChatGPT types it</h3>
+            <p data-t="s3Body">The words and any homework come back as text.</p>
+          </li>
+          <li class="node">
+            <span class="node-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9a14 14 0 0 1 19 0M6 12.8a9 9 0 0 1 12 0M9.3 16.4a4.2 4.2 0 0 1 5.4 0"/><circle cx="12" cy="20" r=".8" fill="currentColor"/></svg></span>
+            <h3 data-t="s4Title">Students read it</h3>
+            <p data-t="s4Body">It goes over the class Wi-Fi to everyone with the 6-digit code.</p>
+          </li>
+        </ol>
       </div>
     </section>
-    <section class="plain faq" id="faq">
-      <h2 class="pop-in" data-t="faqTitle">Questions</h2>
-      <details class="pop-in">
-        <summary data-t="q1">What does a classroom need?</summary>
-        <p data-t="a1">One Mac, a camera that can see the board, the teacher’s ChatGPT sign-in, and Wi-Fi that students share with that Mac.</p>
-      </details>
-      <details class="pop-in">
-        <summary data-t="q2">Can the AI make mistakes?</summary>
-        <p data-t="a2">Yes. It can misread handwriting and drawings. The teacher can fix any line, and students are told to check important things.</p>
-      </details>
-      <details class="pop-in">
-        <summary data-t="q3">What about privacy?</summary>
-        <p data-t="a3">Use it only with the teacher’s and school’s permission, pointed at the board and never at people. Pictures of the board area are sent to ChatGPT to be read. Live viewing stays on the class Wi-Fi unless the teacher turns on joining from home.</p>
-      </details>
-      <details class="pop-in">
-        <summary data-t="q4">Can a sick student watch live from home?</summary>
-        <p data-t="a4">It can, if the teacher turns on joining from home. The student pastes the home code or link, types a first name, and sees the board only after the teacher lets them in. This goes over the internet through Cloudflare and is an early feature for testing. Otherwise, live viewing stays on the class Wi-Fi.</p>
-      </details>
-      <details class="pop-in">
-        <summary data-t="q5">Is it on sale?</summary>
-        <p data-t="a5">Not yet. It is an early project, and nothing on this site takes a payment.</p>
-      </details>
+
+    <section class="screen" id="video">
+      <div class="wrap video-grid">
+        <div class="video-copy">
+          <h2 class="head" data-t="vidTitle">Watch the 3D demo in Hebrew</h2>
+          <p class="sub" data-t="vidSub">A short animated walkthrough of the camera, the typed notes and the homework.</p>
+          <a class="btn btn-primary" href="setup.html" data-t="vidBtn">Set up for your class</a>
+        </div>
+        <div class="video-frame" id="video-slot">
+          <video controls playsinline preload="metadata" poster="demo-poster.png"><source src="demo-he.mp4" type="video/mp4"></video>
+        </div>
+      </div>
     </section>
   </main>
 
   <footer class="footer">
-    <div class="privacy">
-      <h2 data-t="privTitle">Permission and privacy</h2>
-      <p data-t="privBody">Use the camera only with the teacher’s and school’s permission, pointed at the board and never at people. Board pictures are sent to ChatGPT for reading. This website only sends you to the sharing laptop, and nothing from the board is uploaded to it. If the teacher turns on joining from home, what students see also passes through Cloudflare.</p>
-    </div>
-    <div class="footer-row">
-      <span class="brand"><span class="mark" aria-hidden="true"></span><span>Board Helper</span></span>
-      <span class="rights">© 2026 Board Helper. <span data-t="rights">All rights reserved.</span></span>
-      <div class="footer-links">
-        <a href="setup.html" data-t="footSetup">Class Setup</a>
-        <a href="#join-class" data-t="footJoin">Join a class</a>
-        <a href="#pricing" data-t="footPricing">Pricing</a>
-        <button id="motion-toggle" type="button" class="linklike" aria-pressed="false" data-t="motionPause" hidden>Pause animations</button>
+    <div class="wrap">
+      <div class="privacy">
+        <h2 data-t="privTitle">Permission and privacy</h2>
+        <p data-t="privBody">Use the camera only with the teacher’s and school’s permission, pointed at the board and never at people. Board pictures are sent to ChatGPT for reading. This page only sends you to the sharing laptop, and nothing from the board is uploaded to GitHub.</p>
+      </div>
+      <div class="footer-row">
+        <span class="brand"><span class="mark mark-sm" aria-hidden="true"></span><span>Board Helper</span></span>
+        <div class="footer-links">
+          <a href="setup.html" data-t="footSetup">Class Setup</a>
+          <a href="#features" data-t="footFeat">Features</a>
+          <a href="#video" data-t="navVideo">3D Demo</a>
+          <a href="#join-class" data-t="footJoin">Join a class</a>
+          <a href="https://github.com/githubadminmanager/smart-teacher-board" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
       </div>
     </div>
   </footer>
 
-  <script src="door.js?v=473c900f"></script>
-  <script src="sound.js?v=39524d3e"></script>
-  <script src="engine.js?v=9b69379d"></script>
-  <script src="world.js?v=d06f087a"></script>
+  <script src="door.js?v=99cd5e08"></script>
+  <script src="motion.js?v=fc6b52c6"></script>
 </body>
 </html>
