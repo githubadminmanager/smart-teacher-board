@@ -22,31 +22,29 @@
   const card = (key) => () => document.querySelector('[data-t="' + key + '"]')?.closest('article, .card');
   const BEATS = [
     { t: "הכירו את עוזר הלוח — מערכת חכמה שהופכת כל לוח כיתה רגיל ללוח דיגיטלי חי וברור על המסך של כל תלמיד, בזמן אמת.", to: one('#tiles'), top: true },
-    { t: "בלי לוח חכם ובלי לשנות את צורת הלימוד: כל מה שנכתב בכיתה נשאר ברור ומסודר גם מהשורה האחרונה, גם אחרי שהמורה מוחקים, וגם כשחולים בבית.", to: one('.tagline'), spot: true },
-    { t: "למה בכלל בנינו את עוזר הלוח? כי כמעט בכל שיעור קורות אותן בעיות קטנות שפוגעות בלמידה.", to: one('#why h2') },
-    { t: "תלמידים שיושבים מאחורה מתקשים לראות כתב יד קטן, סנוור של אור על הלוח, או מישהו שמסתיר להם.", to: card('p1Title'), spot: true },
-    { t: "לפעמים עוד לא מספיקים לסיים להעתיק, והמורה כבר מוחקים את הלוח כדי להמשיך בשיעור.", to: card('p2Title'), spot: true },
-    { t: "כשחולים ונשארים בבית, צריך להתחיל לרדוף אחרי חברים בשביל צילומים מטושטשים ולשאול מה היה בשיעור.", to: card('p3Title'), spot: true },
-    { t: "ובכיתה עצמה, כשעסוקים בלמהר ולהעתיק כל מילה מהלוח, מפספסים את ההסבר של המורה.", to: card('p4Title'), spot: true },
-    { t: "מעבר לזה, שיעורי הבית נמחקים מהלוח לפני שכולם רשמו אותם, והספרים, הקישורים והמחברות מפוזרים בעשרה מקומות שונים.", to: card('p5Title'), spot: true },
-    { t: "אז הרעיון פשוט: לרכז את הלוח, הסיכומים, שיעורי הבית והספרים של הכיתה במקום אחד מסודר.", to: one('[data-t="probEnd"]'), spot: true },
-    { t: "איך זה עובד בפועל? שלב ראשון: המורה מלמדים כרגיל על הלוח הרגיל. מצלמה שמחוברת למחשב אחד בכיתה מסתכלת רק על הלוח, ולא על תלמידים.", to: card('c1Title'), spot: true },
-    { t: "שלב שני: המורה מסמנים מלבן סביב הלוח בלבד. המערכת עוקבת רק אחרי מה שבתוך המלבן ומזהה מיד כשנכתב או נמחק משהו חדש.", to: card('c2Title'), spot: true },
-    { t: "שלב שלישי: הבינה המלאכותית קוראת את כתב היד בעברית, באנגלית ובמתמטיקה, שומרת על המיקום והגודל המקוריים על הלוח, ושולפת אוטומטית את שיעורי הבית.", to: card('c3Title'), spot: true },
-    { t: "שלב רביעי: התלמידים פותחים את הדף ברשת הכיתתית ונכנסים עם קוד בן שש ספרות, או עם קישור מהבית אם המורה אישרו — בלי התקנה ובלי חשבון.", to: card('c4Title'), spot: true },
-    { t: "ועכשיו בואו נראה איך האפליקציה נראית באמת, מסך אחרי מסך.", to: one('#screens h2') },
-    { t: "זה המסך החי של התלמיד: מה שנכתב על הלוח מופיע בדיוק במקום ובגודל הנכונים. אפשר להגדיל כתב, לעצור את המסך להעתיק, ולפתוח את ספרי הכיתה ממש מהלוח.", to: one('#screens .shot', 0), spot: true },
-    { t: "זה מצב 'להעתיק למחברת': המערכת מסדרת את הלוח על דף שורות או משבצות עם כותרת, ומדריכה את התלמיד שורה אחרי שורה מה להעתיק למחברת הנייר.", to: one('#screens .shot', 1), spot: true },
-    { t: "וכאן נשמרים אוטומטית כל סיכומי השיעורים בתיקיות מסודרות לפי מקצוע — מתמטיקה, אנגלית, היסטוריה — כך ששום סיכום לא נעלם בסוף השיעור.", to: one('#screens .shot', 2), spot: true },
-    { t: "ומעבר לצפייה בלוח עצמו, הנה עוד כמה כלים שעוזרים לתלמידים במהלך היום:", to: one('[data-t="featTitle"]') },
-    { t: "מעקב שיעורי בית אוטומטי: כל משימה שהמורה כותבים על הלוח נכנסת ישר לרשימת שיעורי הבית עם המקצוע ותאריך ההגשה.", to: card('f2Title'), spot: true },
-    { t: "למידה עם הבינה המלאכותית האישית שלך: תלמידים שלא הבינו נושא יכולים לשאול שאלות עם חשבון ה-ChatGPT שלהם, בלי גישה ובלי שימוש בחשבון של המורה.", to: card('f3Title'), spot: true },
-    { t: "ספרים וקישורים חכמים: המורה מוסיפים פעם אחת את ספרי הכיתה והכלים, וכשכתוב על הלוח 'לפתוח עמוד 48' — התלמיד מקבל כפתור שפותח ישר את העמוד הנכון.", to: card('o1Title'), spot: true },
-    { t: "איך מתחילים? יש תקופת ניסיון חינם ל-14 יום עם כל היכולות ובלי פרטי תשלום, ותלמידים תמיד מצטרפים בחינם לגמרי.", to: one('#pricing h2'), spot: true },
-    { t: "כדי להפעיל בכיתה צריך רק מחשב אחד, מצלמה רגילה או מצלמת טלפון, וחיבור לחשבון ChatGPT. פותחים כיתה ולוחצים על שיתוף.", to: one('.setup-card'), spot: true },
-    { t: "התלמידים מקלידים כאן את הקוד בן שש הספרות — ותוך שניות כל הכיתה מחוברת ללוח החי.", to: one('#address'), spot: true },
-    { t: "ולסיום, צפו בסרטון הקצר הזה שמראה איך זה מרגיש לפספס את הלוח בכיתה — ואיך עוזר הלוח פותר את זה.", to: one('#video video'), spot: true, play: true },
-    { t: "זה עוזר הלוח: הלוח של הכיתה על המסך של כל תלמיד, ברור ומסודר, גם אחרי שהוא נמחק. תודה רבה שהקשבתם!", to: one('#tiles'), top: true }
+    { t: "בלי לוח חכם ובלי לשנות איך שהמורה מלמד: כל מה שנכתב נשאר ברור מהשורה האחרונה, אחרי שמוחקים, וגם כשחולים בבית.", to: one('.tagline'), spot: true },
+    { t: "למה בנינו את עוזר הלוח? כי כמעט בכל שיעור קורות אותן בעיות קטנות שמפריעות ללמוד.", to: one('#why h2') },
+    { t: "תלמידים מאחורה מתקשים לראות כתב יד קטן, סנוור על הלוח, או מישהו שמסתיר להם.", to: card('p1Title'), spot: true },
+    { t: "עוד לא מספיקים להעתיק, והמורה כבר מוחק את הלוח כדי להמשיך בשיעור.", to: card('p2Title'), spot: true },
+    { t: "כשחולים בבית, צריך לבקש מחברים צילומים מטושטשים ולנסות להבין מה היה.", to: card('p3Title'), spot: true },
+    { t: "ובכיתה, כשממהרים להעתיק כל מילה, מפספסים את ההסבר של המורה.", to: card('p4Title'), spot: true },
+    { t: "שיעורי הבית נמחקים מהלוח, והספרים והקישורים מפוזרים בכל מקום.", to: card('p5Title'), spot: true },
+    { t: "הרעיון שלנו פשוט: הלוח, הסיכומים, שיעורי הבית והספרים ביחד במקום אחד.", to: one('[data-t="probEnd"]'), spot: true },
+    { t: "איך זה עובד בשיעור? המורה מלמד כרגיל על הלוח. מצלמה אחת בכיתה פונה רק אל הלוח, אף פעם לא אל אנשים.", to: card('c1Title'), spot: true },
+    { t: "המורה מסמן מלבן סביב הלוח בלבד, והאפליקציה עוקבת מיד אחרי כל מה שנכתב או נמחק בפנים.", to: card('c2Title'), spot: true },
+    { t: "הבינה המלאכותית מקלידה עברית, אנגלית ומתמטיקה, שומרת על המיקום והגודל מהלוח, ומוצאת שיעורי בית.", to: card('c3Title'), spot: true },
+    { t: "התלמידים נכנסים ברשת הכיתתית עם קוד בן שש ספרות, או בקישור מהבית באישור המורה, בלי צורך בחשבון.", to: card('c4Title'), spot: true },
+    { t: "ועכשיו בואו נראה איך האפליקציה נראית בפועל, מסך אחרי מסך.", to: one('#screens h2') },
+    { t: "זה המסך של התלמיד: הכתוב מופיע בדיוק במיקום ובגודל שעל הלוח. אפשר להגדיל כתב, לעצור ולהעתיק, ולפתוח ספרי כיתה.", to: one('#screens .shot', 0), spot: true },
+    { t: "כאן הלוח מסודר למחברת שורות או משבצות עם כותרת, ומראה שורה אחרי שורה מה להעתיק.", to: one('#screens .shot', 1), spot: true },
+    { t: "וכאן נשמרים אוטומטית סיכומי השיעורים בתיקיות לפי מקצוע, כדי ששום דבר לא ילך לאיבוד.", to: one('#screens .shot', 2), spot: true },
+    { t: "בנוסף לצפייה בלוח, יש לתלמידים עוד שלוש יכולות שעוזרות כל יום:", to: one('[data-t="featTitle"]') },
+    { t: "מעקב שיעורי בית אוטומטי שמוצא משימות מהלוח ושומר אותן לפי מקצוע ותאריך הגשה.", to: card('f2Title'), spot: true },
+    { t: "עזרה בלימוד עם חשבון ה-ChatGPT האישי של התלמיד, בלי לגעת בחשבון של המורה.", to: card('f3Title'), spot: true },
+    { t: "וכפתורי ספרים חכמים: כשכתוב על הלוח 'לפתוח עמוד 48', לוחצים ונפתחים ישר בעמוד הזה.", to: card('o1Title'), spot: true },
+    { t: "יש תקופת ניסיון חינם ל-14 יום עם כל היכולות ובלי פרטי תשלום, ותלמידים מצטרפים תמיד בחינם.", to: one('#pricing h2'), spot: true },
+    { t: "כדי להתחיל בכיתה צריך רק מחשב אחד, מצלמה וחשבון ChatGPT. פותחים כיתה ומשתפים, וכאן התלמידים מקלידים את הקוד.", to: one('#address'), spot: true },
+    { t: "עכשיו צפו בסרטון הקצר הזה, ובסוף: עוזר הלוח — הלוח של הכיתה על המסך של כל תלמיד. תודה שהקשבתם!", to: one('#video video'), spot: true, play: true }
   ];
 
   let running = false, stop = null, layers = null, ac = null, audioMaster = null;
@@ -297,12 +295,14 @@
     document.body.append(r);
     setTimeout(() => r.remove(), 800);
   }
-  // Brings what is to be shown into the middle of the screen, and waits until
-  // the page has stopped moving.
+  // Brings what is to be shown inside the safe viewport band (below nav bar,
+  // above bottom subtitles) and waits until scrolling finishes.
   async function bring(el, top, force) {
     const r = el.getBoundingClientRect();
-    const wanted = top ? 0 : clamp(r.top + window.scrollY - (window.innerHeight - Math.min(r.height, window.innerHeight * 0.7)) / 2, 0, document.documentElement.scrollHeight);
-    if (!top && !force && r.top > 90 && r.bottom < window.innerHeight - 90) return;
+    const safeTop = 84, safeBottom = 150;
+    const safeH = Math.max(200, window.innerHeight - safeTop - safeBottom);
+    const wanted = top ? 0 : clamp(r.top + window.scrollY - safeTop - Math.max(0, (safeH - r.height) / 2), 0, document.documentElement.scrollHeight);
+    if (!top && !force && r.top >= safeTop && r.bottom <= window.innerHeight - safeBottom) return;
     window.scrollTo({ top: wanted, behavior: calm() ? 'auto' : 'smooth' });
     let still = 0, before = -1;
     const began = performance.now();
@@ -315,9 +315,12 @@
 
   /* ---------- the tour ---------- */
   function lightOn(L, el) {
-    const r = el.getBoundingClientRect(), pad = 12;
-    L.spot.style.left = r.left - pad + 'px'; L.spot.style.top = r.top - pad + 'px';
-    L.spot.style.width = r.width + pad * 2 + 'px'; L.spot.style.height = r.height + pad * 2 + 'px';
+    const r = el.getBoundingClientRect(), pad = 8;
+    const left = clamp(r.left - pad, 4, window.innerWidth - 12);
+    const top = clamp(r.top - pad, 4, window.innerHeight - 12);
+    L.spot.style.left = left + 'px'; L.spot.style.top = top + 'px';
+    L.spot.style.width = clamp(r.width + pad * 2, 16, window.innerWidth - left - 4) + 'px';
+    L.spot.style.height = clamp(r.height + pad * 2, 16, window.innerHeight - top - 4) + 'px';
     L.spot.classList.add('on');
   }
   // Every line is fetched whole before the show starts, so the voice cannot stall
@@ -364,13 +367,22 @@
     const el = b.to();
     if (el) {
       const seen = el.getBoundingClientRect();
-      const inView = seen.top > 90 && seen.bottom < window.innerHeight - 90;
-      await bring(el.closest('.chapter') || el);
-      let q = el.getBoundingClientRect();
-      if (q.top < 70 || q.bottom > window.innerHeight - 70) await bring(el, false, true);
-      if (!inView) await sleep(350); // cards pop in as they arrive
+      const inView = seen.top >= 84 && seen.bottom <= window.innerHeight - 150;
+      await bring(el);
+      if (!inView) await sleep(300); // cards pop in as they arrive
       const r = el.getBoundingClientRect();
-      const x = r.left + r.width * (el.tagName === 'INPUT' ? 0.3 : 0.5), y = r.top + Math.min(r.height * 0.45, 140);
+      // Keep subtitle bar clear of whatever is spotlighted.
+      const subH = (L.sub.offsetHeight || 72) + 32;
+      const overlapsBottom = r.bottom > window.innerHeight - subH;
+      const fitsTop = r.top > subH + 78;
+      L.sub.classList.toggle('at-top', overlapsBottom && fitsTop);
+      // Anchor the cursor tip at the bottom-right corner so its body hangs outside.
+      const x = el.tagName === 'INPUT'
+        ? clamp(r.left + 18, 16, window.innerWidth - 44)
+        : clamp(r.right - 6, 16, window.innerWidth - 44);
+      const y = el.tagName === 'INPUT'
+        ? clamp(r.bottom + 4, 16, window.innerHeight - 44)
+        : clamp(r.bottom - 6, 16, window.innerHeight - 44);
       await moveTo(L, x, y);
       if (b.spot) lightOn(L, el);
       (window.__present = window.__present || { log: [] }).log.push({ step: i, x: Math.round(x), y: Math.round(y), box: [r.left, r.top, r.right, r.bottom].map(Math.round) });
