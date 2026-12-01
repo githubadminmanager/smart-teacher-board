@@ -30,7 +30,5 @@ main { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(240px, 1fr)
 .book ol { margin-top: 10px; padding-inline-start: 24px; direction: ltr; }
 aside { display: grid; gap: 16px; align-content: start; }
 .box { display: grid; gap: 8px; padding: 16px; background: var(--paper); border: var(--line); border-radius: 18px; }
-.teacher { background: #e8f6ee; }
-#count { font-size: 1.15rem; font-weight: 900; }
 .small { font-size: .9rem; color: var(--soft); }
 @media (max-width: 820px) { main { grid-template-columns: minmax(0, 1fr); } .board { min-height: 300px; } }
