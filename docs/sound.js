@@ -117,18 +117,7 @@
     }
   }
 
-  // The short has its own soundtrack. Keep the visitor's music preference,
-  // but fade page audio away while a video is playing.
-  const filmPlaying = () => Array.from(document.querySelectorAll('video')).some(film => !film.paused && !film.ended);
-  const playing = () => on && ctx && ctx.state === 'running' && !filmPlaying();
-  function syncFilmAudio() {
-    if (!ctx || !master) return;
-    master.gain.cancelScheduledValues(ctx.currentTime);
-    master.gain.setTargetAtTime(on && !filmPlaying() ? 0.75 : 0, ctx.currentTime, 0.035);
-  }
-  document.querySelectorAll('video').forEach(film => {
-    for (const event of ['play', 'pause', 'ended', 'emptied']) film.addEventListener(event, syncFilmAudio);
-  });
+  const playing = () => on && ctx && ctx.state === 'running';
   function tell() { for (const fn of watchers) fn(on); }
 
   function start() {
@@ -136,7 +125,7 @@
     on = true;
     ctx.resume();
     master.gain.cancelScheduledValues(ctx.currentTime);
-    master.gain.setTargetAtTime(filmPlaying() ? 0 : 0.75, ctx.currentTime, 0.4);
+    master.gain.setTargetAtTime(0.75, ctx.currentTime, 0.4);
     nextBeat = ctx.currentTime + 0.1;
     clearInterval(timer);
     timer = setInterval(schedule, 80);

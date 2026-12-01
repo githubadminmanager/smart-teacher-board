@@ -69,30 +69,21 @@
     dirty = true;
   });
 
-  /* ---------- reveal once; never hide readable content on the way back ---------- */
+  /* ---------- cards arrive as their place comes into view ---------- */
   const chapters = [...document.querySelectorAll('.chapter')];
   if (window.IntersectionObserver) {
     root.classList.add('reveals');
     const watcher = new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        if (!e.isIntersecting) continue;
-        e.target.classList.add('is-here');
-        watcher.unobserve(e.target);
-      }
-    }, { rootMargin: '80px 0px' });
+      for (const e of entries) e.target.classList.toggle('is-here', e.isIntersecting);
+    }, { rootMargin: '-28% 0px -28% 0px' });
     for (const el of chapters) watcher.observe(el);
-    // Stop observing after the first reveal so animation cannot retrigger it.
+    // Lower on the page, things pop in as soon as they are on screen, and again on the way back.
     const lower = new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        if (!e.isIntersecting) continue;
-        e.target.classList.add('is-here');
-        lower.unobserve(e.target);
-      }
-    }, { rootMargin: '80px 0px' });
+      for (const e of entries) e.target.classList.toggle('is-here', e.isIntersecting);
+    }, { rootMargin: '-24px 0px -24px 0px' });
     for (const el of document.querySelectorAll('.pop-in')) lower.observe(el);
   }
   const dots = [...document.querySelectorAll('.route a')];
-  const route = document.querySelector('.route');
   const nav = document.querySelector('.nav-wrap');
 
   // Where the visitor is, as a number: 2.5 is half way from chapter 2 to 3.
@@ -115,9 +106,7 @@
     dots.forEach((a, i) => { if (i === index) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); });
   }
   function onScroll() {
-    const current = Math.round(position());
-    arrivedAt(current);
-    if (route) route.hidden = current === 0 || current === chapters.length - 1;
+    arrivedAt(Math.round(position()));
     nav.classList.toggle('is-scrolled', window.scrollY > 8);
     dirty = true;
   }
@@ -456,7 +445,7 @@
     pointer.y = e.clientY / window.innerHeight - 0.5;
   }, { passive: true });
 
-  let smooth = position(), clock = 0, last = performance.now(), writingSince = 0, screenSince = 0, lastStop = -1;
+  let smooth = position(), speed = 0, clock = 0, last = performance.now(), writingSince = 0, screenSince = 0, lastStop = -1;
   const story = $('story');
   let visible = true;
   if (window.IntersectionObserver) new IntersectionObserver((e) => { visible = e[e.length - 1].isIntersecting; dirty = true; }).observe(story);
@@ -471,12 +460,12 @@
     dirty = false;
     if (!quiet) clock += dt;
 
-    // Follow reversals without a spring overshoot. Snap after a long jump or
-    // a return from outside the story so the old view cannot flash on screen.
+    // A soft spring follows the scroll, so the planet glides and settles.
     const goal = quiet ? Math.round(position()) : position();
-    if (quiet || Math.abs(goal - smooth) > 1.25 || window.scrollY <= 1) { smooth = goal; }
+    if (quiet) { smooth = goal; speed = 0; }
     else {
-      smooth += (goal - smooth) * (1 - Math.exp(-14 * dt));
+      speed += ((goal - smooth) * 38 - speed * 11.5) * dt;
+      smooth += speed * dt;
     }
     const p = Math.max(0, Math.min(VIEWS.length - 1, smooth));
     const i = Math.min(VIEWS.length - 2, Math.floor(p)), f = p - i;

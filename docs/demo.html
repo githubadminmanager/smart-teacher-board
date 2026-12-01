@@ -8,7 +8,7 @@
   <meta name="description" content="Try the student page of Board Helper with a made-up lesson. No camera, sign-in or AI.">
   <title>Board Helper: try the demo</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="demo.css?v=94f5296604">
+  <link rel="stylesheet" href="demo.css">
 </head>
 <body>
   <header>
@@ -23,7 +23,9 @@
       <div class="tools">
         <button id="replay" type="button" data-d="replay">▶ Write it again</button>
         <button id="bigger" type="button" aria-pressed="false" data-d="bigger">A+ Bigger writing</button>
+        <button id="speak" type="button" aria-pressed="false">🔊</button>
         <button id="notebook" type="button" aria-pressed="false">📓</button>
+        <button id="lost" type="button" aria-pressed="false">✋</button>
       </div>
       <div id="card" class="card" hidden>
         <strong data-d="says">📖 The board says page 48.</strong>
@@ -38,9 +40,10 @@
     </section>
     <aside>
       <div class="box"><h3 data-d="homework">Homework</h3><p data-d="hwText">Page 48, questions 1 to 3. Due Thursday.</p></div>
+      <div class="box teacher"><h3 data-d="teacherSees">What the teacher sees</h3><p id="count"></p><p class="small" data-d="noNames">A number only. No names are sent.</p></div>
       <div class="box"><h3 data-d="missed">Missed class?</h3><p data-d="missedText">The teacher can save the day as one file and send it. Here is a sample.</p><button id="file" type="button" class="main" data-d="getFile">Download the sample file</button></div>
     </aside>
   </main>
-  <script src="demo.js?v=b4948e7fe9"></script>
+  <script src="demo.js"></script>
 </body>
 </html>
