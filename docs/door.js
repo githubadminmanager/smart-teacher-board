@@ -46,8 +46,26 @@
     return m ? 'https://' + m[1].toLowerCase() + '.trycloudflare.com/#h-' + m[2].toUpperCase() : null;
   }
   root.readHomeCode = readHomeCode;
+  // Stable hosted classrooms use a short BH-prefixed code, never a home IP.
+  function readRelayCode(typed) {
+    const base = "https://board-helper-class-relay.carefulwoodpecker8.chatgpt.site";
+    let clean=String(typed).trim().replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\s]/g,'');
+    clean=clean.replace(/^https:\/\/githubadminmanager\.github\.io\/smart-teacher-board\/?#/i,'');
+    if (/^https:\/\//i.test(clean)) {
+      const allowed = [base+'/student.html#', base+'/#'];
+      const prefix = allowed.find(part => clean.toLowerCase().startsWith(part.toLowerCase()));
+      if (!prefix) return null;
+      const code=clean.slice(prefix.length).toUpperCase();
+      return /^[0-9A-HJKMNP-TV-Z]{8}$/.test(code) ? base+'/student.html#'+code : null;
+    }
+    const code=/^BH-?([0-9A-HJKMNP-TV-Z]{4})-?([0-9A-HJKMNP-TV-Z]{4})$/i.exec(clean);
+    return code ? base+'/student.html#'+(code[1]+code[2]).toUpperCase() : null;
+  }
+  root.readRelayCode = readRelayCode;
   // Where a student goes: with a class code the sharing number goes along.
   function joinTarget(typed) {
+    const relay = readRelayCode(typed);
+    if (relay) return relay;
     const home = readHomeCode(typed);
     if (home) return home;
     const code = readClassCode(typed);
@@ -114,8 +132,8 @@
       "vidLabel": "Board Helper cartoon",
       "vidSub": "A short story. Turn your sound on.",
       "joinTitle": "Students",
-      "joinDesc": "Open the link your teacher sends, or paste it here.",
-      "addrLabel": "Class link",
+      "joinDesc": "Enter your class code or open the link your teacher sends.",
+      "addrLabel": "Class code or link",
       "watchBtn": "Watch the board",
       "joinNote": "Paste your class link. Older class codes also work.",
       "setupCardTitle": "Teachers and admins",
@@ -238,8 +256,8 @@
       "vidLabel": "סרטון האנימציה של עוזר הלוח",
       "vidSub": "סיפור קצר. להפעיל קול.",
       "joinTitle": "תלמידים",
-      "joinDesc": "פותחים את הקישור שהמורה שולחים, או מדביקים אותו כאן.",
-      "addrLabel": "קישור הכיתה",
+      "joinDesc": "מקלידים את קוד הכיתה או פותחים את הקישור שהמורה שולחים.",
+      "addrLabel": "קוד או קישור הכיתה",
       "watchBtn": "צפייה בלוח",
       "joinNote": "מדביקים את קישור הכיתה. גם קודי כיתה קודמים עובדים.",
       "setupCardTitle": "מורים ומנהלים",

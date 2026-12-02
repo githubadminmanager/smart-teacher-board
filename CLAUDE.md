@@ -24,8 +24,14 @@ Fetch the current website repository before publishing. Preserve changes made by
 
 The local publisher defaults to video-only updates. Pass `--site-content` only for a website content change the user requested. Keep `.publish/check-site-removals.py` and `.publish/update-site.py` in the publishing path.
 
+## Teacher app setup
+
+The actual teacher app uses a sequential setup wizard: connect ChatGPT, share with class, choose a camera, mark the board. Show one task at a time with Back and Next. Keep the cloud moving gently side to side and typing short Hebrew messages with quiet synthesized computer blips. Keep the dashboard hidden until setup is finished. Do not restore the three-card setup dashboard or extra promotional text. This is separate from the public camera guide, whose original illustrated layout must remain.
+
 ## Joining and sound controls
 
 Students join from any network with one class invite. Starting sharing creates the internet connection automatically; do not restore same-Wi-Fi instructions, a separate home mode, or manual approval for students with a valid invite. Keep the teacher app isolated from the student connection and keep the long invite secret. Camera setup comes last: connect ChatGPT, share, choose camera, mark board. Remove sound/mute/stop-sound buttons from the app and website. Keep the cloud and its Hebrew typing; do not add the sound controls back.
 
 Present joining as a clickable class link with Copy link, never a long raw tunnel-address code. Accept full student links and older codes in the public join field. Keep compatibility with already-running teacher servers so valid invites never get stuck waiting for an approval control that no longer exists.
+
+Use the stable Board Helper class relay and short BH-prefixed codes for joining. Do not start temporary Cloudflare tunnels or require router/port-forwarding setup. Keep each class’s write key in the teacher browser only; never commit it or include it in a student link. Keep codes stable across reloads and preserve saved class notes for offline students.

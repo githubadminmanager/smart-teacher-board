@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="theme-color" content="#8fd6d8">
-  <meta name="description" content="Board Helper puts the classroom board on students’ laptops as typed notes and homework, over the class Wi-Fi.">
+  <meta name="description" content="Board Helper puts the classroom board on students’ laptops as typed notes and homework, from school or home.">
   <title>Board Helper: the classroom board on your laptop</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="world.css?v=be6a2eca9b">
@@ -81,10 +81,10 @@
         <div class="join-grid">
           <div class="card join-card">
             <h3 data-t="joinTitle">Students</h3>
-            <p data-t="joinDesc">On the class Wi-Fi, enter your class code. At home, use the home code from your teacher.</p>
+            <p data-t="joinDesc">Enter your class code or open the link your teacher sends.</p>
             <form id="watch">
-              <label for="address" data-t="addrLabel">Class code or home code</label>
-              <input id="address" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="512" placeholder="https://…">
+              <label for="address" data-t="addrLabel">Class code or link</label>
+              <input id="address" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="512" placeholder="BH-XXXX-XXXX">
               <button type="submit" class="btn btn-yellow wide" data-t="watchBtn">Watch the board</button>
               <p class="hint" data-t="joinNote">Use the code your teacher shares.</p>
               <p id="error" role="alert"></p>
@@ -203,7 +203,7 @@
     </div>
   </footer>
 
-  <script src="door.js?v=8f252ea944"></script>
+  <script src="door.js?v=cc63149e95"></script>
   <script src="sound.js?v=39524d3e62"></script>
   <script src="engine.js?v=9b69379d0c"></script>
   <script src="world.js?v=3fe3e52c9a"></script>
