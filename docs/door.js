@@ -48,18 +48,23 @@
   root.readHomeCode = readHomeCode;
   // Stable hosted classrooms use a short BH-prefixed code, never a home IP.
   function readRelayCode(typed) {
-    const base = "https://board-helper-class-relay.carefulwoodpecker8.chatgpt.site";
+    const relayBase = "https://board-helper-class-relay.carefulwoodpecker8.chatgpt.site";
+    const siteBase = "https://githubadminmanager.github.io/smart-teacher-board";
     let clean=String(typed).trim().replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\s]/g,'');
-    clean=clean.replace(/^https:\/\/githubadminmanager\.github\.io\/smart-teacher-board\/?#/i,'');
     if (/^https:\/\//i.test(clean)) {
-      const allowed = [base+'/student.html#', base+'/#'];
+      const allowed = [
+        siteBase+'/student.html#',
+        relayBase+'/student.html#',
+        relayBase+'/student#',
+        relayBase+'/#'
+      ];
       const prefix = allowed.find(part => clean.toLowerCase().startsWith(part.toLowerCase()));
       if (!prefix) return null;
       const code=clean.slice(prefix.length).toUpperCase();
-      return /^[0-9A-HJKMNP-TV-Z]{8}$/.test(code) ? base+'/student.html#'+code : null;
+      return /^[0-9A-HJKMNP-TV-Z]{8}$/.test(code) ? siteBase+'/student.html#'+code : null;
     }
     const code=/^BH-?([0-9A-HJKMNP-TV-Z]{4})-?([0-9A-HJKMNP-TV-Z]{4})$/i.exec(clean);
-    return code ? base+'/student.html#'+(code[1]+code[2]).toUpperCase() : null;
+    return code ? siteBase+'/student.html#'+(code[1]+code[2]).toUpperCase() : null;
   }
   root.readRelayCode = readRelayCode;
   // Where a student goes: with a class code the sharing number goes along.

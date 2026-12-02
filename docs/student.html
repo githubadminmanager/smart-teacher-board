@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Board Helper</title>
+  <link rel="stylesheet" href="watch.css?v=5c31b70b96">
+</head>
+<body data-relay="true" data-relay-base="https://board-helper-class-relay.carefulwoodpecker8.chatgpt.site">
+  <header>
+    <h1 data-t="app"></h1>
+    <span id="status" role="status" hidden></span>
+    <button id="new-class" type="button" class="button" data-t="newClass" hidden></button>
+    <button id="language" type="button" data-t="otherLang"></button>
+  </header>
+
+  <form id="join" hidden>
+    <h2 data-t="joinTitle"></h2>
+    <label id="address-row" hidden><span data-t="addressLabel"></span>
+      <input id="address" class="small" inputmode="url" autocomplete="off" dir="ltr" placeholder="192.168.x.x"></label>
+    <label id="code-label" for="code" data-t="codeLabel"></label>
+    <input id="code" inputmode="numeric" autocomplete="off" maxlength="6" dir="ltr" required>
+    <button id="join-button" type="submit" class="main" data-t="watch"></button>
+    <p id="join-error" role="alert"></p>
+  </form>
+
+  <main id="screen" hidden>
+    <div class="live">
+      <div class="lesson-bar">
+        <h2 id="title" dir="auto"></h2>
+        <p><span id="lesson" dir="auto"></span> <span id="updated"></span></p>
+      </div>
+      <div id="shelf" hidden>
+        <span data-t="kitShelf"></span>
+        <div id="shelf-items"></div>
+      </div>
+      <div class="controls">
+        <div class="switch" role="group">
+          <button id="view-board" type="button" aria-pressed="true" data-t="viewBoard"></button>
+          <button id="view-list" type="button" aria-pressed="false" data-t="viewList"></button>
+        </div>
+        <button id="smaller" type="button" data-t-label="smaller" dir="ltr">A−</button>
+        <button id="bigger" type="button" data-t-label="bigger" dir="ltr">A+</button>
+        <button id="notebook-open" type="button"><span aria-hidden="true">📓</span> <span data-t="nbOpen"></span></button>
+        <button id="whole" type="button" aria-pressed="false" hidden></button>
+        <button id="pause" type="button" aria-pressed="false"></button>
+        <button id="copy-board" type="button" data-t="copyBoard"></button>
+        <button id="view-toggle" type="button" hidden></button>
+        <span class="space"></span>
+        <button id="notes" type="button" data-t="saveNotes"></button>
+        <button id="full" type="button" data-t="fullScreen" hidden></button>
+      </div>
+      <p id="banner" role="status" hidden></p>
+      <div id="page-card" role="status" hidden>
+        <p><span aria-hidden="true">📖</span> <strong id="page-says"></strong></p>
+        <div id="page-buttons"></div>
+      </div>
+      <div id="stage">
+        <div id="paper"><div id="board" aria-live="polite"></div></div>
+        <img id="ink" alt="">
+        <p id="no-writing"></p>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" data-tab="homework" aria-selected="true"><span data-t="tabHomework"></span> <span id="hw-badge" class="badge" hidden></span></button>
+        <button type="button" role="tab" data-tab="text" aria-selected="false"><span data-t="tabText"></span></button>
+        <button type="button" role="tab" data-tab="ask" aria-selected="false"><span data-t="tabAsk"></span></button>
+      </div>
+
+      <section id="tab-homework" role="tabpanel">
+        <p id="no-homework" class="empty" data-t="noHomework"></p>
+        <ul id="homework"></ul>
+      </section>
+
+      <section id="tab-text" role="tabpanel" hidden>
+        <p id="no-earlier" class="empty" data-t="noEarlier"></p>
+        <input id="note-search" type="search" dir="auto" data-t-ph="searchPh" autocomplete="off" hidden>
+        <div id="quiz-box" hidden>
+          <strong data-t="quizTitle"></strong>
+          <p id="quiz-status" role="status"></p>
+          <textarea id="quiz-text" rows="4" dir="auto" readonly></textarea>
+          <a id="quiz-open" class="button" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" data-t="openChat"></a>
+        </div>
+        <div id="earlier"></div>
+        <p class="note" data-t="mistakes"></p>
+      </section>
+
+      <section id="tab-ask" role="tabpanel" hidden>
+        <!-- Shown only in the student app, where the student signs in with their own account. -->
+        <div id="ai" hidden>
+          <div id="ai-start">
+            <p data-t="aiStart"></p>
+            <button id="ai-signin" type="button" class="main" data-t="signIn"></button>
+          </div>
+          <div id="ai-chat" hidden>
+            <div class="ai-top">
+              <label><span data-t="model"></span> <select id="ai-model"></select></label>
+              <button id="ai-signout" type="button" data-t="signOut"></button>
+            </div>
+            <ol id="chat-log" aria-live="polite"></ol>
+            <p id="board-sent" class="note"></p>
+            <form id="chat-form">
+              <label for="chat-input" data-t="questionLabel"></label>
+              <textarea id="chat-input" rows="2" dir="auto" data-t-ph="questionPh" required></textarea>
+              <button type="submit" class="main" data-t="send"></button>
+            </form>
+          </div>
+          <p id="ai-error" role="alert"></p>
+          <p class="note" data-t="aiNote"></p>
+        </div>
+        <div id="copy-way">
+        <p data-t="askHow"></p>
+        <form id="ask">
+          <label for="question" data-t="questionLabel"></label>
+          <textarea id="question" rows="3" dir="auto" data-t-ph="questionPh" required></textarea>
+          <button type="submit" class="main" data-t="copy"></button>
+        </form>
+        <div id="copied" hidden>
+          <p id="copy-status" role="status"></p>
+          <textarea id="prompt" rows="6" dir="auto" readonly></textarea>
+          <a id="open-chat" class="button" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" data-t="openChat"></a>
+        </div>
+        <p class="note" data-t="askNote"></p>
+        </div>
+      </section>
+    </div>
+  </main>
+  <aside id="reader" aria-labelledby="reader-name" hidden>
+    <div class="reader-top">
+      <strong id="reader-name" dir="auto"></strong>
+      <span id="reader-pages"><button id="reader-before" type="button" data-t="kitPrevPage"></button> <span id="reader-page"></span> <button id="reader-after" type="button" data-t="kitNextPage"></button></span>
+      <a id="reader-newtab" class="button" target="_blank" rel="noopener noreferrer" data-t="kitNewTab"></a>
+      <button id="reader-close" type="button" data-t="kitCloseBook"></button>
+    </div>
+    <p id="reader-turn" hidden></p>
+    <div id="reader-frame"></div>
+    <p class="note" data-t="kitBlank"></p>
+  </aside>
+  <dialog id="notebook" aria-labelledby="nb-head">
+    <div class="nb-side">
+      <div class="nb-title"><h2 id="nb-head" data-t="nbHead"></h2><button id="nb-close" type="button" data-t="nbClose"></button></div>
+      <div class="switch" role="group"><button id="nb-small" type="button" data-t="nbSmall"></button><button id="nb-big" type="button" data-t="nbBig"></button></div>
+      <div class="switch" role="group"><button id="nb-lined" type="button" data-t="nbLined"></button><button id="nb-squared" type="button" data-t="nbSquared"></button></div>
+      <button id="nb-guide" type="button" class="nb-main" data-t="nbGuide"></button>
+      <div id="nb-steps" hidden>
+        <p id="nb-say" role="status" aria-live="polite"></p>
+        <p id="nb-progress" dir="ltr"></p>
+        <button id="nb-next" type="button" class="nb-main"></button>
+        <div class="nb-row-buttons"><button id="nb-back" type="button" data-t="nbBack"></button><button id="nb-stop" type="button" data-t="nbStop"></button></div>
+      </div>
+      <button id="nb-update" type="button" data-t="nbUpdate" hidden></button>
+      <button id="nb-ai" type="button" data-t="nbAI" hidden></button>
+      <p id="nb-error" role="alert"></p>
+      <div id="nb-copied" hidden>
+        <p id="nb-copy-status" role="status"></p>
+        <textarea id="nb-prompt" rows="3" dir="auto" readonly></textarea>
+        <a id="nb-open-chat" class="button" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" data-t="openChat"></a>
+      </div>
+      <p id="nb-note" class="note"></p>
+    </div>
+    <div class="nb-paper">
+      <div id="nb-pages" class="nb-pager"><button id="nb-prev-page" type="button" data-t="nbPrevPage"></button><span id="nb-count"></span><button id="nb-next-page" type="button" data-t="nbNextPage"></button></div>
+      <div id="nb-page" class="nb-page"></div>
+    </div>
+  </dialog>
+  <div id="print-sheet"></div>
+  <script src="watch.js?v=94492dc646"></script>
+</body>
+</html>

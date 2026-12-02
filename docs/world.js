@@ -40,6 +40,19 @@
   }
   buildTitle();
 
+  /* ---------- sound buttons ---------- */
+  const soundButton = $('sound-toggle');
+  function drawSound(on) {
+    if (!soundButton) return;
+    soundButton.setAttribute('aria-pressed', String(on));
+    soundButton.classList.toggle('is-on', on);
+  }
+  if (soundButton) {
+    sound.onChange(drawSound);
+    drawSound(sound.isOn());
+    soundButton.addEventListener('click', () => { sound.toggle(); sound.pop(true); });
+  }
+
   const goTo = (id) => $(id).scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' });
   // The setup page has no Begin buttons.
   $('begin')?.addEventListener('click', () => { sound.choose(true); sound.begin(); goTo('how'); });
