@@ -138,9 +138,8 @@
     tell();
   }
   /* ---------- starting by itself ---------- */
-  const KEY = 'bh-sound';
-  const declined = () => { try { return localStorage.getItem(KEY) === 'off'; } catch (e) { return false; } };
-  const remember = (value) => { try { localStorage.setItem(KEY, value); } catch (e) { /* storage blocked */ } };
+  let muted = false;
+  try { localStorage.removeItem('bh-sound'); } catch (e) { /* storage blocked */ }
   const FIRST = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
   const OWN = '#begin, #begin-quiet, #sound-toggle'; // these buttons decide for themselves
   function stopWaiting() { for (const type of FIRST) window.removeEventListener(type, attempt, true); }
@@ -148,23 +147,23 @@
   // shows "on" while the page is silent.
   function attempt(event) {
     if (event && event.target && event.target.closest && event.target.closest(OWN)) return;
-    if (declined() || on) { stopWaiting(); return; }
+    if (muted || on) { stopWaiting(); return; }
     if (!ctx && !build()) { stopWaiting(); return; }
     ctx.resume().then(() => {
-      if (on || declined() || ctx.state !== 'running') return;
+      if (on || muted || ctx.state !== 'running') return;
       stopWaiting();
       start();
     }).catch(() => {});
   }
   function auto() {
-    if (declined()) return;
+    if (muted) return;
     for (const type of FIRST) window.addEventListener(type, attempt, true);
     attempt();
   }
-  // The visitor's own choice, which is kept for next time.
+  // Mutes or unmutes for the current visit without silencing future visits.
   function choose(wanted) {
     stopWaiting();
-    remember(wanted ? 'on' : 'off');
+    muted = !wanted;
     if (wanted) start(); else stop();
   }
 
