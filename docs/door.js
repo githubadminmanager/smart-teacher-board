@@ -41,7 +41,8 @@
   function readHomeCode(typed) {
     const clean = String(typed).replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\s]/g, '')
       .replace(/^https:\/\/githubadminmanager\.github\.io\/smart-teacher-board\/?#/i, '');
-    const m = /^([a-z0-9]+(?:-[a-z0-9]+){1,9})\.([0-9a-hjkmnp-tv-z]{12})$/i.exec(clean);
+    const direct = /^https:\/\/([a-z0-9]+(?:-[a-z0-9]+){1,9})\.trycloudflare\.com\/?#h-([0-9a-hjkmnp-tv-z]{12})$/i.exec(clean);
+    const m = direct || /^([a-z0-9]+(?:-[a-z0-9]+){1,9})\.([0-9a-hjkmnp-tv-z]{12})$/i.exec(clean);
     return m ? 'https://' + m[1].toLowerCase() + '.trycloudflare.com/#h-' + m[2].toUpperCase() : null;
   }
   root.readHomeCode = readHomeCode;
@@ -52,6 +53,7 @@
     const code = readClassCode(typed);
     return code ? code.url + '#' + code.pin : watchUrl(typed);
   }
+  root.joinTarget = joinTarget;
   if (!root.document) return;
 
   const TEXT = {
@@ -112,10 +114,10 @@
       "vidLabel": "Board Helper cartoon",
       "vidSub": "A short story. Turn your sound on.",
       "joinTitle": "Students",
-      "joinDesc": "Join from anywhere with your class link or code.",
-      "addrLabel": "Class code",
+      "joinDesc": "Open the link your teacher sends, or paste it here.",
+      "addrLabel": "Class link",
       "watchBtn": "Watch the board",
-      "joinNote": "Use the code your teacher shares.",
+      "joinNote": "Paste your class link. Older class codes also work.",
       "setupCardTitle": "Teachers and admins",
       "setupCardDesc": "Run Board Helper on one laptop, point a camera at the board and share it.",
       "chk1": "Runs on one laptop",
@@ -236,10 +238,10 @@
       "vidLabel": "סרטון האנימציה של עוזר הלוח",
       "vidSub": "סיפור קצר. להפעיל קול.",
       "joinTitle": "תלמידים",
-      "joinDesc": "מצטרפים מכל מקום עם קישור או קוד הכיתה.",
-      "addrLabel": "קוד כיתה",
+      "joinDesc": "פותחים את הקישור שהמורה שולחים, או מדביקים אותו כאן.",
+      "addrLabel": "קישור הכיתה",
       "watchBtn": "צפייה בלוח",
-      "joinNote": "משתמשים בקוד שהמורה משתפים.",
+      "joinNote": "מדביקים את קישור הכיתה. גם קודי כיתה קודמים עובדים.",
       "setupCardTitle": "מורים ומנהלים",
       "setupCardDesc": "מריצים את עוזר הלוח על מחשב אחד, מכוונים מצלמה ללוח ומשתפים.",
       "chk1": "רץ על מחשב נייד אחד",

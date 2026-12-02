@@ -27,3 +27,5 @@ The local publisher defaults to video-only updates. Pass `--site-content` only f
 ## Joining and sound controls
 
 Students join from any network with one class invite. Starting sharing creates the internet connection automatically; do not restore same-Wi-Fi instructions, a separate home mode, or manual approval for students with a valid invite. Keep the teacher app isolated from the student connection and keep the long invite secret. Camera setup comes last: connect ChatGPT, share, choose camera, mark board. Remove sound/mute/stop-sound buttons from the app and website. Keep the cloud and its Hebrew typing; do not add the sound controls back.
+
+Present joining as a clickable class link with Copy link, never a long raw tunnel-address code. Accept full student links and older codes in the public join field. Keep compatibility with already-running teacher servers so valid invites never get stuck waiting for an approval control that no longer exists.
