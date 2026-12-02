@@ -1,0 +1,25 @@
+# Project instructions
+
+## Respect removals
+
+Never add back a feature, section, control, button, label, or explanatory text that the user has asked to remove, unless the user explicitly asks for it again. This applies to English and Hebrew, the homepage, setup guide, demo, and future redesigns. Do not replace a removal with a renamed equivalent.
+
+The user has removed:
+- FAQ / Questions.
+- Permission and privacy footer block.
+- Screenshot gallery / “See it working” / “ככה זה נראה”.
+- Pricing, trials, subscription cards, and pricing links.
+- Read-aloud / “Read it to me” / “להקריא לי”.
+- “I didn’t get it” / “לא הבנתי” and its feedback counter.
+- Extra feature cards for study AI, test preparation, whole-board view, and second-look AI.
+- Hero “Watch the video” and blue “Try the demo” buttons.
+- Sound-start text and the “Continue without sound” control below Begin.
+- Mac-specific marketing and setup wording. Use laptop, PC, or computer.
+
+Keep the hero description and yellow Begin button. Keep the camera guide short: four setup steps and two camera options. Keep scroll reveals one-time so content never disappears when scrolling back up. Keep anchor offsets and mobile menu dismissal fixes.
+
+## Publishing
+
+Fetch the current website repository before publishing. Preserve changes made by other tools and chats. A video update must preserve the website layout, copy, removed features, and instructions. Never upload an old whole-site copy just to replace a video. Do not force-push or bypass the removal check. If publishing fails the check, reconcile the current website changes first.
+
+The local publisher defaults to video-only updates. Pass `--site-content` only for a website content change the user requested. Keep `.publish/check-site-removals.py` and `.publish/update-site.py` in the publishing path.
