@@ -416,11 +416,35 @@
 
   const input = document.getElementById('address');
   if (input) {
+    const watchForm = document.getElementById('watch');
+    let savedBtn = null;
+    function renderSavedClassLink() {
+      let code = '', name = '';
+      try {
+        const raw = localStorage.getItem('watch-home') || '';
+        if (/^[0-9A-HJKMNP-TV-Z]{8}$/i.test(raw)) code = raw.toUpperCase();
+        const saved = JSON.parse(localStorage.getItem('bh-student-classes') || '[]');
+        if (code && Array.isArray(saved)) name = saved.find((c) => c && c.code === code)?.name || '';
+      } catch (e) {}
+      if (!code) { if (savedBtn) savedBtn.hidden = true; return; }
+      if (!savedBtn) {
+        savedBtn = document.createElement('a');
+        savedBtn.className = 'btn btn-blue wide';
+        savedBtn.style.marginBottom = '10px';
+        watchForm.before(savedBtn);
+      }
+      const codeLabel = 'BH-' + code.slice(0, 4) + '-' + code.slice(4);
+      savedBtn.href = 'student.html#' + code;
+      savedBtn.textContent = (lang === 'he' ? 'פתיחת הכיתה שלי: ' : 'Open my class: ') + (name || codeLabel);
+      savedBtn.hidden = false;
+    }
     const fill = () => { const shared = window.location.hash.slice(1); if (joinTarget(shared)) input.value = shared; };
     input.addEventListener('input', () => { document.getElementById('error').textContent = ''; });
     window.addEventListener('hashchange', fill);
+    if (langBtn) langBtn.addEventListener('click', renderSavedClassLink);
     fill();
-    document.getElementById('watch').addEventListener('submit', (e) => {
+    renderSavedClassLink();
+    watchForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const url = joinTarget(input.value);
       if (url) window.location.assign(url);

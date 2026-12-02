@@ -694,6 +694,7 @@
     if ($('class-badge')) $('class-badge').hidden = true;
     $('join').hidden = false;
     $('new-class').hidden = true;
+    $('code').value = '';
     homeMark = '';
     drawHomeJoin();
     drawSavedClasses();
@@ -875,8 +876,12 @@
         draw();
         start();
       } catch (e) {
-        signedOut();
-        $('join-error').textContent = t('noConnect');
+        if (!screen) {
+          signedOut();
+          $('join-error').textContent = t('noConnect');
+        } else {
+          lost();
+        }
       } finally {
         asked = false;
         $('join-button').disabled = false;
@@ -918,8 +923,22 @@
 
   async function check() {
     if (relayBase) {
-      if (homeSecret) await askToJoin();
-      else signedOut();
+      if (homeSecret) {
+        const saved = savedClasses().find((c) => c.code === homeSecret);
+        const codeLabel = 'BH-' + homeSecret.slice(0, 4) + '-' + homeSecret.slice(4);
+        const badge = [saved?.name || '', codeLabel].filter(Boolean).join(' · ');
+        if ($('class-badge')) {
+          $('class-badge').textContent = badge;
+          $('class-badge').hidden = !badge;
+        }
+        $('join').hidden = true;
+        $('screen').hidden = $('status').hidden = false;
+        $('new-class').hidden = false;
+        setState('waiting');
+        await askToJoin();
+      } else {
+        signedOut();
+      }
       return;
     }
     try {
@@ -1006,6 +1025,14 @@
   }
 
   async function startStudentApp() {
+    if (relayBase) {
+      studentApp = false;
+      $('ai').hidden = true;
+      $('copy-way').hidden = false;
+      $('address-row').hidden = true;
+      $('address').required = false;
+      return;
+    }
     try { studentApp = (await api('/student/info')).student === true; } catch (e) { studentApp = false; }
     $('ai').hidden = !studentApp;
     $('copy-way').hidden = studentApp;
