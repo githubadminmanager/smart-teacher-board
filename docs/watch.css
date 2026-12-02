@@ -23,6 +23,7 @@ input, textarea { width: 100%; padding: 8px 12px; border: 1.5px solid var(--fiel
 
 header { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: linear-gradient(180deg, #133127, var(--deep)); color: var(--chalk); border-block-end: 1px solid rgb(255 255 255 / .08); }
 header button { background: transparent; color: var(--chalk); border-color: var(--chalk-soft); }
+.class-badge { padding: 4px 14px; border-radius: 999px; background: var(--marker); color: var(--ink); font-weight: 800; font-size: .95rem; white-space: nowrap; }
 #status { padding: 3px 12px; border-radius: 8px; font-size: .9rem; font-weight: 700; background: var(--marker); color: var(--ink); }
 #status.live { background: var(--green); color: var(--paper); }
 #status.lost { background: var(--red); color: var(--paper); }
@@ -31,6 +32,9 @@ header button { background: transparent; color: var(--chalk); border-color: var(
 #join input { font-size: 2rem; text-align: center; letter-spacing: .25em; }
 #join button { min-height: 48px; }
 #join-error { color: var(--red); }
+.saved-classes { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.saved-classes small { color: var(--soft); font-weight: 700; }
+.saved-classes button { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; font-size: .98rem; }
 
 main { display: grid; grid-template-columns: minmax(0, 2.5fr) minmax(260px, 1fr); gap: 12px; width: 100%; margin: 0 auto; padding: 12px; height: calc(100dvh - 62px); }
 .live { display: flex; flex-direction: column; gap: 8px; min-height: 0; }

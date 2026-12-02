@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Board Helper</title>
-  <link rel="stylesheet" href="watch.css?v=5c31b70b96">
+  <link rel="stylesheet" href="watch.css?v=b6c06fc4e8">
 </head>
 <body data-relay="true" data-relay-base="https://board-helper-class-relay.carefulwoodpecker8.chatgpt.site">
   <header>
     <h1 data-t="app"></h1>
+    <span id="class-badge" class="class-badge" dir="auto" hidden></span>
     <span id="status" role="status" hidden></span>
     <button id="new-class" type="button" class="button" data-t="newClass" hidden></button>
     <button id="language" type="button" data-t="otherLang"></button>
@@ -22,6 +23,7 @@
     <input id="code" inputmode="numeric" autocomplete="off" maxlength="6" dir="ltr" required>
     <button id="join-button" type="submit" class="main" data-t="watch"></button>
     <p id="join-error" role="alert"></p>
+    <div id="saved-classes" class="saved-classes" hidden></div>
   </form>
 
   <main id="screen" hidden>
@@ -166,6 +168,6 @@
     </div>
   </dialog>
   <div id="print-sheet"></div>
-  <script src="watch.js?v=94492dc646"></script>
+  <script src="watch.js?v=821e01b10d"></script>
 </body>
 </html>
