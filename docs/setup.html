@@ -8,10 +8,11 @@
   <title>Set up for your class - Board Helper</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="world.css?v=be6a2eca9b">
-  <link rel="stylesheet" href="setup.css?v=22b5dac591">
+  <link rel="stylesheet" href="setup.css?v=1096741a70">
 </head>
 <body class="setup">
   <a class="skip" href="#steps" data-t="skip">Skip to the content</a>
+
   <header class="nav-wrap">
     <nav class="nav" aria-label="Main navigation">
       <a class="brand" href="index.html" aria-label="Board Helper"><span class="mark" aria-hidden="true"></span><span>Board Helper</span></a>
@@ -22,6 +23,9 @@
         <a href="setup.html" aria-current="page" data-t="navSetup">Set up for your class</a>
       </div>
       <div class="nav-actions">
+        <button id="sound-toggle" type="button" class="round sound" aria-pressed="false" data-t-label="soundLabel" aria-label="Music and sounds">
+          <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        </button>
         <button id="lang-toggle" type="button" class="round lang" data-t="otherLang">עברית</button>
         <a class="btn btn-blue small nav-join" href="index.html#join-class" data-t="navJoin">Join a class</a>
         <button id="menu-toggle" type="button" class="round menu-btn" aria-expanded="false" aria-controls="nav-links" aria-label="Menu">
@@ -31,47 +35,124 @@
     </nav>
   </header>
 
-  <main class="setup-main">
-    <section class="setup-intro" aria-labelledby="setup-title">
-      <h1 id="setup-title" data-t="setupTitle">Set up your class</h1>
-      <p data-t="setupSub">One laptop, a camera and your ChatGPT account.</p>
-      <a class="btn btn-blue" href="http://localhost:8770/" data-t="openAdminShort">Open Board Helper on this laptop</a>
-      <p class="setup-note" data-t="setupOpenNote">Board Helper needs to be running on this laptop.</p>
-    </section>
+  <main>
+    <div id="story">
+      <div class="world-hold" aria-hidden="true"><canvas id="world"></canvas></div>
+      <section class="chapter intro" id="top">
+        <h1 id="title">
+          <span class="visually-hidden" data-t="setupTitle">Set up Board Helper for your class</span>
+          <span class="title-words" hidden><span data-t="setupWord1">Class</span><span data-t="setupWord2">Setup</span></span>
+          <span id="tiles" aria-hidden="true"></span>
+        </h1>
+        <div class="intro-foot">
+          <p class="tagline" data-t="setupSub">Board Helper runs on one laptop in the classroom. Five short steps, and your class can read along.</p>
+          <div class="hero-buttons">
+            <span class="btn soon" data-t="dlZip">Download coming soon</span>
+            <a class="btn btn-blue" href="http://localhost:8770/" data-t="openAdminShort">Open Board Helper on this laptop</a>
+          </div>
+        </div>
+      </section>
+    </div>
 
-    <section id="steps" aria-labelledby="steps-title">
-      <h2 id="steps-title" data-t="stepsHead">Before class</h2>
-      <ol class="setup-steps">
-        <li class="card">
-          <h3 data-t="st3Title">Sign in and create a class</h3>
-          <p data-t="st3Body">Sign in with your ChatGPT account, then create your class.</p>
-        </li>
-        <li class="card">
-          <h3 data-t="st1Title">Choose a camera</h3>
-          <p data-t="st1Body">Connect a webcam or phone, then choose it in Board Helper.</p>
-        </li>
-        <li class="card">
-          <h3 data-t="st4Title">Frame the board</h3>
-          <p data-t="st4Body">Turn on the camera and draw a box around the board.</p>
-        </li>
-        <li class="card">
-          <h3 data-t="st6Title">Share the class code</h3>
-          <p data-t="st6Body">Press Share. Students on the same Wi-Fi join with the class code.</p>
-        </li>
+    <section class="road" id="steps">
+      <h2 class="pop-in" data-t="stepsHead">Five steps before class</h2>
+      <ol class="stops">
+      <li class="stop pop-in blue">
+        <span class="stop-number" aria-hidden="true">1</span>
+        <article class="card">
+          <span class="stop-icon" aria-hidden="true"><svg stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></span>
+          <h3 data-t="st1Title">Get permission and place the camera</h3>
+          <p data-t="st1Body">Ask the teacher and the school first. Point a USB webcam or a phone webcam only at the board, never at students or the teacher.</p>
+          <p class="chip-note" data-t="meta1">Only the board, and sound is off</p>
+          <p><a href="#cameras" data-t="camHead">Connect another camera</a></p>
+        </article>
+      </li>
+      <li class="stop pop-in yellow">
+        <span class="stop-number" aria-hidden="true">2</span>
+        <article class="card">
+          <span class="stop-icon" aria-hidden="true"><svg stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z"/></svg></span>
+          <h3 data-t="st2Title">Open Board Helper</h3>
+          <p data-t="st2Body">The download is coming soon. Once you have Board Helper, double-click the file called start.command. It opens in your web browser by itself. Keep the small window that appears open while you use it.</p>
+        </article>
+      </li>
+      <li class="stop pop-in coral">
+        <span class="stop-number" aria-hidden="true">3</span>
+        <article class="card">
+          <span class="stop-icon" aria-hidden="true"><svg stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+          <h3 data-t="st3Title">Connect ChatGPT</h3>
+          <p data-t="st3Body">Type the password, which is 123 unless someone changed it. A short tour shows you around. Then press Sign in and use your own ChatGPT account. Then make your class. Each class gets its own join code, and the board grows when it fills up.</p>
+        </article>
+      </li>
+      <li class="stop pop-in blue">
+        <span class="stop-number" aria-hidden="true">4</span>
+        <article class="card">
+          <span class="stop-icon" aria-hidden="true"><svg stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/></svg></span>
+          <h3 data-t="st4Title">Show it the board</h3>
+          <p data-t="st4Body">Press Turn on camera, answer the permission window and drag a box tightly around the board. Only what is inside the box is shown, saved or sent to ChatGPT.</p>
+          <p class="chip-note" data-t="meta4">Draw the box before reading starts</p>
+        </article>
+      </li>
+      <li class="stop pop-in yellow">
+        <span class="stop-number" aria-hidden="true">5</span>
+        <article class="card">
+          <span class="stop-icon" aria-hidden="true"><svg stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg></span>
+          <h3 data-t="st6Title">Share with your class</h3>
+          <p data-t="st6Body">Press Share and start sharing. Then press Show to the class. It shows your students exactly what to type.</p>
+          <p class="chip-note" data-t="meta6">Students need only the class code</p>
+        </article>
+      </li>
       </ol>
     </section>
 
-    <section class="camera-options" id="cameras" aria-labelledby="camera-title">
-      <h2 id="camera-title" data-t="camHead">Connect a camera</h2>
-      <div class="camera-grid">
-        <article class="card">
+    <section class="plain cameras" id="cameras">
+      <h2 class="pop-in" data-t="camHead">Connect another camera</h2>
+      <p class="pop-in" data-t="camSub">The laptop’s own camera usually faces you. Inside Board Helper, press “Connect another camera” to see these steps and the cameras it finds.</p>
+      <div class="trio">
+        <article class="tile-card pop-in blue">
+          <h3 data-t="camI">iPhone</h3>
+          <ol>
+            <li data-t="camI1">Connect your iPhone to the laptop using a compatible webcam app or camera connection.</li>
+            <li data-t="camI2">Turn on Wi-Fi and Bluetooth on both, or use a cable and tap Trust.</li>
+            <li data-t="camI3">Stand it sideways, back camera facing the board, and lock it.</li>
+            <li data-t="camI4">Choose it in Board Helper. If the picture moves by itself, turn off automatic framing in the camera settings.</li>
+          </ol>
+        </article>
+        <article class="tile-card pop-in yellow">
+          <h3 data-t="camA">Android phone</h3>
+          <ol>
+            <li data-t="camA1">Many phones with Android 14 or newer can be a webcam by cable. Not all can.</li>
+            <li data-t="camA2">Plug in a USB data cable.</li>
+            <li data-t="camA3">On the phone, tap the USB notice and choose Webcam.</li>
+            <li data-t="camA4">Point the back camera at the board and choose it in Board Helper.</li>
+          </ol>
+        </article>
+        <article class="tile-card pop-in coral">
           <h3 data-t="camU">USB webcam</h3>
-          <p data-t="camUsbBody">Plug it into the laptop, point it at the board and select it in Board Helper.</p>
+          <ol>
+            <li data-t="camU1">The simplest for a classroom. It can stay mounted.</li>
+            <li data-t="camU2">Plug it into the laptop. Use a USB adapter if needed.</li>
+            <li data-t="camU3">Point it only at the board.</li>
+            <li data-t="camU4">Choose it in Board Helper.</li>
+          </ol>
         </article>
-        <article class="card">
-          <h3 data-t="camPhone">Phone camera</h3>
-          <p data-t="camPhoneBody">Connect your phone with a webcam app, or USB Webcam mode if your phone supports it. Then select it in Board Helper.</p>
-        </article>
+      </div>
+      <p class="pop-in cam-note" data-t="camNote">Bluetooth alone does not send the picture. Use a camera only with permission, never pointed at people.</p>
+    </section>
+
+    <section class="plain endings">
+      <div class="card pop-in running">
+        <h2 data-t="tryLocalTitle">Already set up on this laptop?</h2>
+        <p data-t="tryLocalBody">Double-click start.command to open Board Helper. No camera yet? Press Try it with a practice board.</p>
+        <a class="btn btn-blue wide" href="http://localhost:8770/" data-t="openAdminShort">Open Board Helper on this laptop</a>
+        <a class="btn btn-yellow wide" href="index.html#join-class" data-t="goJoin">Student? Join a class</a>
+      </div>
+      <div class="card pop-in safety">
+        <h2 data-t="safeTitle">Classroom safety rules</h2>
+        <ul class="checks">
+          <li data-t="safe1">Point the camera only at the board, never at people</li>
+          <li data-t="safe2">Sound recording is off unless you turn it on, and recordings stay on your laptop</li>
+          <li data-t="safe3">Students get the board, homework and lessons, never your ChatGPT account or the camera video</li>
+        </ul>
       </div>
     </section>
   </main>
@@ -82,9 +163,14 @@
       <div class="footer-links">
         <a href="index.html" data-t="footHome">Home</a>
         <a href="index.html#join-class" data-t="footJoin">Join a class</a>
+        <button id="motion-toggle" type="button" class="linklike" aria-pressed="false" data-t="motionPause" hidden>Pause animations</button>
       </div>
     </div>
   </footer>
-  <script src="door.js?v=b584259099"></script>
+
+  <script src="door.js?v=164418a8b8"></script>
+  <script src="sound.js?v=39524d3e62"></script>
+  <script src="engine.js?v=9b69379d0c"></script>
+  <script src="world.js?v=0b75f2138f"></script>
 </body>
 </html>

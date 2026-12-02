@@ -16,7 +16,7 @@ The user has removed:
 - Sound-start text and the “Continue without sound” control below Begin.
 - Mac-specific marketing and setup wording. Use laptop, PC, or computer.
 
-Keep the hero description and yellow Begin button. Keep the camera guide short: four setup steps and two camera options. Keep scroll reveals one-time so content never disappears when scrolling back up. Keep anchor offsets and mobile menu dismissal fixes.
+Keep the hero description and yellow Begin button. The user explicitly restored the original camera/setup page: keep its illustrated hero, winding step layout and camera option cards. Do not replace it with the simplified four-card guide. Keep scroll reveals one-time so content never disappears when scrolling back up. Keep anchor offsets and mobile menu dismissal fixes.
 
 ## Publishing
 
