@@ -40,21 +40,12 @@
   }
   buildTitle();
 
-  /* ---------- sound buttons ---------- */
-  const soundButton = $('sound-toggle');
-  function drawSound(on) {
-    soundButton.setAttribute('aria-pressed', String(on));
-    soundButton.classList.toggle('is-on', on);
-  }
-  sound.onChange(drawSound);
-  drawSound(false);
-  soundButton.addEventListener('click', () => { sound.toggle(); sound.pop(true); });
   const goTo = (id) => $(id).scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' });
   // The setup page has no Begin buttons.
   $('begin')?.addEventListener('click', () => { sound.choose(true); sound.begin(); goTo('how'); });
   sound.auto();
   for (const el of document.querySelectorAll('.btn')) {
-    if (el.id !== 'begin' && el !== soundButton) el.addEventListener('click', () => sound.pop(true));
+    if (el.id !== 'begin' && el.id !== 'sound-toggle') el.addEventListener('click', () => sound.pop(true));
   }
 
   const pauseButton = $('motion-toggle');

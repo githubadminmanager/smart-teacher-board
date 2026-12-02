@@ -23,9 +23,6 @@
         <a href="setup.html" aria-current="page" data-t="navSetup">Set up for your class</a>
       </div>
       <div class="nav-actions">
-        <button id="sound-toggle" type="button" class="round sound" aria-pressed="false" data-t-label="soundLabel" aria-label="Music and sounds">
-          <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        </button>
         <button id="lang-toggle" type="button" class="round lang" data-t="otherLang">עברית</button>
         <a class="btn btn-blue small nav-join" href="index.html#join-class" data-t="navJoin">Join a class</a>
         <button id="menu-toggle" type="button" class="round menu-btn" aria-expanded="false" aria-controls="nav-links" aria-label="Menu">
@@ -61,8 +58,8 @@
         <span class="stop-number" aria-hidden="true">1</span>
         <article class="card">
           <span class="stop-icon" aria-hidden="true"><svg stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></span>
-          <h3 data-t="st1Title">Get permission and place the camera</h3>
-          <p data-t="st1Body">Ask the teacher and the school first. Point a USB webcam or a phone webcam only at the board, never at students or the teacher.</p>
+          <h3 data-t="st1Title">Get permission</h3>
+          <p data-t="st1Body">Ask the teacher and school before using a camera in class.</p>
           <p class="chip-note" data-t="meta1">Only the board, and sound is off</p>
           <p><a href="#cameras" data-t="camHead">Connect another camera</a></p>
         </article>
@@ -80,25 +77,25 @@
         <article class="card">
           <span class="stop-icon" aria-hidden="true"><svg stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
           <h3 data-t="st3Title">Connect ChatGPT</h3>
-          <p data-t="st3Body">Type the password, which is 123 unless someone changed it. A short tour shows you around. Then press Sign in and use your own ChatGPT account. Then make your class. Each class gets its own join code, and the board grows when it fills up.</p>
+          <p data-t="st3Body">Open your class and sign in with your ChatGPT account. Follow the setup steps one at a time.</p>
+        </article>
+      </li>
+      <li class="stop pop-in yellow">
+        <span class="stop-number" aria-hidden="true">4</span>
+        <article class="card">
+          <span class="stop-icon" aria-hidden="true"><svg stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg></span>
+          <h3 data-t="st6Title">Share with your class</h3>
+          <p data-t="st6Body">Start sharing and send the class link to your students. They can join from school or home.</p>
+          <p class="chip-note" data-t="meta6">Students need only the class code</p>
         </article>
       </li>
       <li class="stop pop-in blue">
-        <span class="stop-number" aria-hidden="true">4</span>
+        <span class="stop-number" aria-hidden="true">5</span>
         <article class="card">
           <span class="stop-icon" aria-hidden="true"><svg stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/></svg></span>
           <h3 data-t="st4Title">Show it the board</h3>
           <p data-t="st4Body">Press Turn on camera, answer the permission window and drag a box tightly around the board. Only what is inside the box is shown, saved or sent to ChatGPT.</p>
           <p class="chip-note" data-t="meta4">Draw the box before reading starts</p>
-        </article>
-      </li>
-      <li class="stop pop-in yellow">
-        <span class="stop-number" aria-hidden="true">5</span>
-        <article class="card">
-          <span class="stop-icon" aria-hidden="true"><svg stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg></span>
-          <h3 data-t="st6Title">Share with your class</h3>
-          <p data-t="st6Body">Press Share and start sharing. Then press Show to the class. It shows your students exactly what to type.</p>
-          <p class="chip-note" data-t="meta6">Students need only the class code</p>
         </article>
       </li>
       </ol>
@@ -150,7 +147,7 @@
         <h2 data-t="safeTitle">Classroom safety rules</h2>
         <ul class="checks">
           <li data-t="safe1">Point the camera only at the board, never at people</li>
-          <li data-t="safe2">Sound recording is off unless you turn it on, and recordings stay on your laptop</li>
+          <li data-t="safe2">Recordings contain only the board and stay on your laptop.</li>
           <li data-t="safe3">Students get the board, homework and lessons, never your ChatGPT account or the camera video</li>
         </ul>
       </div>
@@ -168,9 +165,9 @@
     </div>
   </footer>
 
-  <script src="door.js?v=164418a8b8"></script>
+  <script src="door.js?v=068eb192fd"></script>
   <script src="sound.js?v=39524d3e62"></script>
   <script src="engine.js?v=9b69379d0c"></script>
-  <script src="world.js?v=0b75f2138f"></script>
+  <script src="world.js?v=3fe3e52c9a"></script>
 </body>
 </html>

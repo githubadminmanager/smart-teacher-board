@@ -23,3 +23,7 @@ Keep the hero description and yellow Begin button. The user explicitly restored 
 Fetch the current website repository before publishing. Preserve changes made by other tools and chats. A video update must preserve the website layout, copy, removed features, and instructions. Never upload an old whole-site copy just to replace a video. Do not force-push or bypass the removal check. If publishing fails the check, reconcile the current website changes first.
 
 The local publisher defaults to video-only updates. Pass `--site-content` only for a website content change the user requested. Keep `.publish/check-site-removals.py` and `.publish/update-site.py` in the publishing path.
+
+## Joining and sound controls
+
+Students join from any network with one class invite. Starting sharing creates the internet connection automatically; do not restore same-Wi-Fi instructions, a separate home mode, or manual approval for students with a valid invite. Keep the teacher app isolated from the student connection and keep the long invite secret. Camera setup comes last: connect ChatGPT, share, choose camera, mark board. Remove sound/mute/stop-sound buttons from the app and website. Keep the cloud and its Hebrew typing; do not add the sound controls back.
