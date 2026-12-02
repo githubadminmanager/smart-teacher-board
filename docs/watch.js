@@ -691,6 +691,7 @@
     write('');
     shown = '';
     $('screen').hidden = $('status').hidden = true;
+    if ($('board-controls')) $('board-controls').hidden = true;
     if ($('class-badge')) $('class-badge').hidden = true;
     $('join').hidden = false;
     $('new-class').hidden = true;
@@ -774,6 +775,7 @@
     const mine = ++session;
     $('join').hidden = true;
     $('screen').hidden = $('status').hidden = false;
+    if ($('board-controls')) $('board-controls').hidden = false;
     $('new-class').hidden = studentApp;
     words(mine);
   }
@@ -933,6 +935,7 @@
         }
         $('join').hidden = true;
         $('screen').hidden = $('status').hidden = false;
+        if ($('board-controls')) $('board-controls').hidden = false;
         $('new-class').hidden = false;
         setState('waiting');
         await askToJoin();

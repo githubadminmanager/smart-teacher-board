@@ -4,11 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Board Helper</title>
-  <link rel="stylesheet" href="watch.css?v=a12df84955">
+  <link rel="stylesheet" href="watch.css?v=9a52649eac">
 </head>
 <body data-relay="true" data-relay-base="https://board-helper-class-relay.carefulwoodpecker8.chatgpt.site">
   <header>
     <h1 data-t="app"></h1>
+    <div id="board-controls" class="controls" hidden>
+      <div class="switch" role="group">
+        <button id="view-board" type="button" aria-pressed="true" data-t="viewBoard"></button>
+        <button id="view-list" type="button" aria-pressed="false" data-t="viewList"></button>
+      </div>
+      <button id="smaller" type="button" data-t-label="smaller" dir="ltr">A−</button>
+      <button id="bigger" type="button" data-t-label="bigger" dir="ltr">A+</button>
+      <button id="notebook-open" type="button"><span aria-hidden="true">📓</span> <span data-t="nbOpen"></span></button>
+      <button id="whole" type="button" aria-pressed="false" hidden></button>
+      <button id="pause" type="button" aria-pressed="false"></button>
+      <button id="copy-board" type="button" data-t="copyBoard"></button>
+      <button id="view-toggle" type="button" hidden></button>
+      <button id="notes" type="button" data-t="saveNotes"></button>
+      <button id="full" type="button" data-t="fullScreen" hidden></button>
+    </div>
     <span id="class-badge" class="class-badge" dir="auto" hidden></span>
     <span id="status" role="status" hidden></span>
     <button id="new-class" type="button" class="button" data-t="newClass" hidden></button>
@@ -35,22 +50,6 @@
       <div id="shelf" hidden>
         <span data-t="kitShelf"></span>
         <div id="shelf-items"></div>
-      </div>
-      <div class="controls">
-        <div class="switch" role="group">
-          <button id="view-board" type="button" aria-pressed="true" data-t="viewBoard"></button>
-          <button id="view-list" type="button" aria-pressed="false" data-t="viewList"></button>
-        </div>
-        <button id="smaller" type="button" data-t-label="smaller" dir="ltr">A−</button>
-        <button id="bigger" type="button" data-t-label="bigger" dir="ltr">A+</button>
-        <button id="notebook-open" type="button"><span aria-hidden="true">📓</span> <span data-t="nbOpen"></span></button>
-        <button id="whole" type="button" aria-pressed="false" hidden></button>
-        <button id="pause" type="button" aria-pressed="false"></button>
-        <button id="copy-board" type="button" data-t="copyBoard"></button>
-        <button id="view-toggle" type="button" hidden></button>
-        <span class="space"></span>
-        <button id="notes" type="button" data-t="saveNotes"></button>
-        <button id="full" type="button" data-t="fullScreen" hidden></button>
       </div>
       <p id="banner" role="status" hidden></p>
       <div id="page-card" role="status" hidden>
@@ -168,6 +167,6 @@
     </div>
   </dialog>
   <div id="print-sheet"></div>
-  <script src="watch.js?v=ffb1a23925"></script>
+  <script src="watch.js?v=ce9f859fcd"></script>
 </body>
 </html>
