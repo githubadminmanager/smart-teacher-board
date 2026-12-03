@@ -1,0 +1,123 @@
+/* The student page, dressed like the teacher's app: a meadow, 3D trees, a
+   wooden board, homework on sticky notes and a helpful cloud. */
+:root { --outline: #173247; --sun: #ffd24d; --wood: repeating-linear-gradient(178deg, rgba(122, 76, 45, 0) 0 17px, rgba(122, 76, 45, .22) 17px 20px, rgba(122, 76, 45, 0) 20px 31px, rgba(255, 222, 180, .22) 31px 33px), #c58b5b; }
+
+/* ---------- the world ---------- */
+body[data-relay], body[data-relay]:has(#join:not([hidden])) { isolation: isolate; background: #a9dfe0; }
+#meadow { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: linear-gradient(#8fd3e8 0%, #bfe8ea 55%, #e9f6e2 100%); }
+#meadow svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; }
+#meadow g { transform-box: fill-box; }
+#meadow .sway { transform-origin: 50% 100%; animation: sw-sway 3.6s ease-in-out infinite alternate; }
+@keyframes sw-sway { from { rotate: -2.2deg; } to { rotate: 2.2deg; } }
+#meadow .float { animation: sw-float 11s ease-in-out infinite alternate; }
+@keyframes sw-float { from { translate: -34px 0; } to { translate: 34px 0; } }
+#meadow .flap { transform-origin: center; animation: sw-flap .7s ease-in-out infinite alternate, sw-float 7s ease-in-out infinite alternate; }
+@keyframes sw-flap { from { scale: 1 1; } to { scale: 1 .25; } }
+#meadow .spin { transform-origin: center; animation: sw-spin 7s linear infinite; }
+@keyframes sw-spin { to { rotate: 360deg; } }
+#grove { display: none; position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+body > header, body > main, body > #join { position: relative; z-index: 1; }
+
+/* ---------- the top: floating pieces, no bar ---------- */
+body > header { background: transparent; border: 0; box-shadow: none; padding: 12px 16px 6px; gap: 10px; }
+body > header h1 { padding: 8px 18px; background: #fbfcfc; border: 3px solid var(--outline); border-radius: 999px; box-shadow: 0 4px 0 var(--outline); font-size: 1.1rem; }
+body > header .controls { padding: 6px 8px; gap: 7px; background: rgba(255, 253, 246, .96); border: 3px solid var(--outline); border-radius: 22px; box-shadow: 0 5px 0 var(--outline); margin-inline-end: auto; }
+body > header .controls[hidden] { display: none; }
+body > header button, body > header .button { transition: transform .15s cubic-bezier(.34, 1.56, .64, 1), box-shadow .15s ease, translate .15s ease, background .15s ease; }
+body > header #language, body > header #new-class { border-width: 2.5px; box-shadow: 0 4px 0 var(--outline); background: #fbfcfc; }
+#status { border: 2.5px solid var(--outline); box-shadow: 0 3px 0 var(--outline); background: #fbfcfc; color: var(--outline); }
+#status.live { display: inline-flex; flex-direction: row; flex-wrap: nowrap; white-space: nowrap; align-items: center; gap: 8px; background: #fbfcfc; color: var(--outline); border-color: var(--outline); }
+#status.live::before { content: ""; width: 11px; height: 11px; border-radius: 50%; background: #ef5a4c; animation: sw-live 1.5s ease-out infinite; }
+@keyframes sw-live { 0% { box-shadow: 0 0 0 0 rgba(239, 90, 76, .55); } 100% { box-shadow: 0 0 0 10px rgba(239, 90, 76, 0); } }
+#status.lost { background: #fdeceb; color: #b3232c; }
+
+/* ---------- joining ---------- */
+#join { margin-top: clamp(30px, 8vh, 78px); padding: 30px 28px; border-radius: 30px; background: linear-gradient(150deg, #fffdf4, #fff 60%, #eef8ea); box-shadow: 0 11px 0 var(--outline); animation: sw-card .7s cubic-bezier(.34, 1.4, .64, 1) backwards; }
+#join[hidden] { display: none; }
+@keyframes sw-card { from { opacity: 0; transform: translateY(60px) scale(.92) rotate(2deg); } }
+#join h2 { font-size: 2rem; }
+#join > * { animation: sw-rise .45s cubic-bezier(.23, 1, .32, 1) backwards; }
+#join > :nth-child(2) { animation-delay: .1s; } #join > :nth-child(3) { animation-delay: .16s; } #join > :nth-child(4) { animation-delay: .22s; } #join > :nth-child(n+5) { animation-delay: .28s; }
+@keyframes sw-rise { from { opacity: 0; translate: 0 14px; } }
+#join #code { border-width: 3px; border-radius: 18px; background: #fff; transition: box-shadow .2s ease, translate .2s ease; }
+#join #code:focus { outline: 4px solid var(--sun); outline-offset: 4px; }
+#join #join-button { min-height: 62px; font-size: 1.25rem; background: var(--sun); color: var(--outline); border: 3px solid var(--outline); border-radius: 18px; box-shadow: 0 6px 0 var(--outline); }
+#join #join-button:hover:not(:disabled) { background: #ffdd75; color: var(--outline); }
+#join #join-button:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 var(--outline); }
+
+/* ---------- the class ---------- */
+body > main { max-width: 1320px; padding-block: 12px 20px; }
+body > main .lesson-bar h2:not(:empty) { padding: 6px 20px; background: #fbfcfc; border: 3px solid var(--outline); border-radius: 999px; box-shadow: 0 4px 0 var(--outline); rotate: -.6deg; }
+body > main .lesson-bar p:has(:not(:empty)) { padding: 4px 12px; background: rgba(255, 255, 255, .85); border-radius: 999px; }
+body > main .lesson-bar { padding-block-end: 4px; align-items: center; }
+#shelf { padding: 8px 14px; background: rgba(255, 253, 246, .95); border: 3px solid var(--outline); border-radius: 18px; box-shadow: 0 4px 0 var(--outline); }
+#banner, #page-card { box-shadow: 0 5px 0 var(--outline); animation: sw-drop .5s cubic-bezier(.34, 1.56, .64, 1) backwards; }
+@keyframes sw-drop { from { opacity: 0; transform: translateY(-18px) scale(.94); } }
+
+/* the board, in its wooden frame */
+#stage { padding: 12px; background: var(--wood); border-radius: 30px; box-shadow: 0 9px 0 var(--outline), inset 0 3px 0 rgba(255, 255, 255, .35); }
+#stage > #paper, #stage > #ink, #stage > #no-writing { border: 3.5px solid var(--outline); border-radius: 18px; }
+#stage > #paper { background: #fbfcf8; overflow: auto; box-shadow: inset 0 6px 18px rgba(23, 50, 71, .1); }
+#stage > #no-writing:not(:empty) { background: #fff; padding: 16px; }
+#stage > #no-writing:empty { border: 0; }
+#stage:fullscreen { padding: 0; border-radius: 0; }
+#stage:fullscreen > #paper { border: 0; border-radius: 0; }
+
+/* homework on sticky notes */
+body > main .side { border-radius: 28px; background: #fffdf6; box-shadow: 0 9px 0 var(--outline); }
+body > main .tabs { background: #d9f0d4; border-block-end: 3px solid var(--outline); padding: 10px; }
+body > main .tabs button { border: 2.5px solid transparent; border-radius: 999px; color: var(--outline); transition: transform .18s cubic-bezier(.34, 1.56, .64, 1), background .15s ease; }
+body > main .tabs button[aria-selected="true"] { background: var(--sun); border-color: var(--outline); box-shadow: 0 3px 0 var(--outline); transform: translateY(-1px) rotate(-1deg); }
+#homework { gap: 18px; padding-block: 8px; }
+#homework > li { position: relative; padding: 20px 16px 14px; background: #fff3b8; border: 2.5px solid var(--outline); border-radius: 6px 6px 18px 6px; box-shadow: 0 5px 0 var(--outline); rotate: -.8deg; animation: sw-note .55s cubic-bezier(.34, 1.56, .64, 1) backwards; }
+#homework > li:nth-child(3n+2) { background: #ffdfe9; rotate: .9deg; animation-delay: .08s; }
+#homework > li:nth-child(3n) { background: #dceeff; rotate: -.4deg; animation-delay: .16s; }
+#homework > li::before { content: ""; position: absolute; top: -9px; left: 50%; width: 15px; height: 15px; margin-left: -7px; background: #ef6f61; border: 2.5px solid var(--outline); border-radius: 50%; box-shadow: 0 2px 0 var(--outline); }
+@keyframes sw-note { from { opacity: 0; transform: translateY(-14px) scale(.9) rotate(-5deg); } }
+#earlier li, #earlier details { background: #fff; }
+
+/* ---------- the helpful cloud ---------- */
+#buddy { position: fixed; left: 0; top: 0; z-index: 60; width: 0; height: 0; will-change: transform; }
+#buddy[hidden] { display: none; }
+#buddy .puff { position: absolute; left: -62px; top: -45px; width: 124px; height: 89px; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; cursor: pointer; filter: drop-shadow(0 8px 0 rgba(23, 50, 71, .16)); }
+#buddy .puff:hover:not(:disabled) { background: none; }
+#buddy .puff svg { display: block; width: 100%; height: 100%; overflow: visible; rotate: var(--tilt, 0deg); }
+#buddy .eyes { transition: transform .2s ease; }
+#buddy .eyes ellipse { transform-box: fill-box; transform-origin: center; animation: sw-blink 4.6s infinite; }
+@keyframes sw-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+#buddy .mouth { display: none; transform-box: fill-box; transform-origin: center; }
+#buddy.talking .mouth { display: block; animation: sw-chat .26s ease-in-out infinite alternate; }
+#buddy.talking .smile { display: none; }
+@keyframes sw-chat { from { transform: scaleY(.35); } to { transform: scaleY(1); } }
+#buddy .say { position: absolute; left: -112px; width: 224px; padding: 11px 14px; border: 3px solid var(--outline); border-radius: 18px; background: #fff; box-shadow: 0 5px 0 var(--outline); color: var(--outline); font-weight: 800; font-size: .96rem; line-height: 1.45; text-align: center; }
+#buddy .say[hidden] { display: none; }
+#buddy .say p { margin: 0; min-height: 1.45em; }
+#buddy .say.pop { animation: sw-pop .34s cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes sw-pop { from { opacity: 0; scale: .85; } }
+#buddy[data-side="above"] .say { bottom: 58px; }
+#buddy[data-side="left"] .say { left: auto; right: 62px; bottom: -34px; width: min(250px, calc(100vw - 150px)); }
+#buddy.perched[data-side="above"] .say { left: -92px; width: 184px; font-size: .9rem; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- through the clouds ---------- */
+#wipe { position: fixed; inset: 0; z-index: 90; overflow: hidden; pointer-events: none; }
+#wipe .curtain { position: absolute; left: 0; top: 0; width: 100%; height: 150vh; }
+#wipe .leaf-bit { position: absolute; display: block; width: 26px; height: 18px; border: 2.5px solid var(--outline); border-radius: 100% 0 100% 0; background: #68b872; }
+#wipe .leaf-bit:nth-of-type(even) { background: #eaa45c; }
+
+@media (hover: hover) and (pointer: fine) { body > header button:hover:not(:disabled), #join #join-button:hover:not(:disabled), body > main .tabs button:hover:not(:disabled) { translate: 0 -3px; } }
+@media (max-width: 820px) {
+  #join { margin-top: 18px; }
+  #stage { padding: 8px; border-radius: 22px; }
+  #buddy .puff { left: -40px; top: -29px; width: 80px; height: 58px; }
+  #buddy[data-side="left"] .say { right: 46px; width: min(250px, calc(100vw - 118px)); }
+}
+@media (prefers-reduced-motion: reduce) { #meadow *, #join, #join > *, #status.live::before, #banner, #page-card, #homework > li, #buddy * { animation: none !important; } }
+@media print { #meadow, #grove, #buddy, #wipe { display: none !important; } body[data-relay] { background: #fff; } }
+
+/* on a phone: the buttons slide in one row */
+@media (max-width: 820px) {
+  body > header .controls { order: 5; width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0; }
+  body > header .controls > * { flex: none; }
+  body > header .controls::-webkit-scrollbar { display: none; }
+}

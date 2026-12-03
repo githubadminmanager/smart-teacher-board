@@ -35,3 +35,21 @@ Students join from any network with one class invite. Starting sharing creates t
 Present joining as a clickable class link with Copy link, never a long raw tunnel-address code. Accept full student links and older codes in the public join field. Keep compatibility with already-running teacher servers so valid invites never get stuck waiting for an approval control that no longer exists. Keep the `#sound-toggle` music button in the website header (restored at user request), while keeping stop-sound/read-aloud controls removed from the teacher and student apps.
 
 Use the stable Board Helper class relay and short BH-prefixed codes for joining. Do not start temporary Cloudflare tunnels or require router/port-forwarding setup. Keep each class’s write key in the teacher browser only; never commit it or include it in a student link. Keep codes stable across reloads and preserve saved class notes for offline students.
+
+## Setup world, class step and music (asked for by the user on 3 December 2026)
+
+The teacher setup has five steps: connect ChatGPT, share, choose camera, mark the board, then **create the class** (the first visit starts with a draft class that this last step names). A flying cloud (public/js/cloud.js) guides each step and gives a tour afterwards. The world behind it (public/js/scene.js) has five places, side trees that grow, and a trunk that lifts the card on Next. Gentle code-made music (public/js/music.js) starts as early as the browser allows and stops during a lesson with the camera on. No mute or sound buttons.
+
+Step one has a **Skip for now** button (asked for on 3 December 2026): the setup continues without ChatGPT, and the page must say the board is not read until sign-in.
+
+Asked for on 3 December 2026: on **Start the lesson** the two giant trees catch the setup card and throw you into the class. The **class code box** on the teacher's "class can watch" panel was removed (Show to the class already shows the code); do not add it back.
+
+The setup trees are real 3D (public/js/grove.js, drawn with public/js/toon.js, the website's renderer). The user called the earlier flat trees ugly and colliding: keep decorations out of the card, the top buttons and the cloud guide, and check several screen sizes.
+
+The camera panel has a **temporary Reset progress button** (asked for on 3 December 2026) that replays the setup and tour without deleting the class or its data. Remove it before release.
+
+The camera page (public/dash.css) matches the setup: meadow behind, the 3D trees at the sides, the camera framed as a wooden board, the cloud waiting on the right tree. It stays a one-column page with no homework, lessons, study or chat panels.
+
+## Student page look (3 December 2026)
+
+The website student page (docs/student.html) has the app's world: docs/student-world.css and .js, docs/grove.js (3D trees, drawn with docs/engine.js). It only dresses the page; docs/watch.js does the work. Keep read-aloud and sound controls off it.
