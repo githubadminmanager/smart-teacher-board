@@ -225,21 +225,21 @@ button { cursor: pointer; }
 /* ---------- the product part of the page ---------- */
 .plain > p.why-end { margin-top: 34px; max-width: 60ch; color: var(--ink); font-size: 1.2rem; font-weight: 800; }
 
-/* why I made it: an apple tree, one reason per apple (why-tree.js) */
+/* why I made it and what it does: a tree of boxes, one card per box (why-tree.js) */
 .whys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 40px; text-align: start; }
 .whys.is-tree { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: center; gap: 36px; max-width: 980px; margin-inline: auto; }
-.apple-stand { position: relative; grid-row: 1 / span 6; width: 100%; aspect-ratio: 1; }
+.apple-stand { position: relative; grid-row: 1 / span 12; width: 100%; aspect-ratio: 1; }
 .apple-stand canvas { display: block; width: 100%; height: 100%; }
-.apple-stand button { position: absolute; width: 17%; aspect-ratio: 1; padding: 0; translate: -50% -50%; background: none; border: 3px dashed transparent; border-radius: 50%; cursor: pointer; }
+.apple-stand button { position: absolute; width: 13%; aspect-ratio: 1; padding: 0; translate: -50% -50%; background: none; border: 3px dashed transparent; border-radius: 30%; cursor: pointer; }
 .apple-stand button:hover, .apple-stand button:focus-visible { border-color: #fff; }
-.apple-stand button[aria-pressed="true"] { width: 21%; translate: -50% -55%; border: 4px solid var(--yellow); }
-.whys.is-tree article { display: none; grid-column: 2; grid-row: 1 / span 6; min-height: 220px; }
+.apple-stand button[aria-pressed="true"] { width: 15%; translate: -50% -55%; border: 4px solid #fff; }
+.whys.is-tree article { display: none; grid-column: 2; grid-row: 1 / span 12; min-height: 240px; }
 .whys.is-tree article.on { display: block; animation: why-pop .35s cubic-bezier(.34, 1.56, .64, 1); }
-.whys.is-tree article::before { width: 52px; height: 52px; border-radius: 50%; background: #ee5f50; }
+.why-kind { display: block; margin-bottom: 6px; color: var(--soft); font-size: .9rem; font-weight: 800; }
 @keyframes why-pop { from { opacity: 0; scale: .9; } }
 @media (max-width: 760px) {
   .whys, .whys.is-tree { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .apple-stand { grid-row: auto; max-width: 340px; margin-inline: auto; }
+  .apple-stand { grid-row: auto; max-width: 420px; margin-inline: auto; }
   .whys.is-tree article { grid-column: 1; grid-row: 2; min-height: 170px; }
   .whys.is-tree article::before { display: none; }
 }

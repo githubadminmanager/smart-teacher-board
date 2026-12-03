@@ -1,5 +1,5 @@
-// "Why I made it" as a 3D apple tree: each apple is one reason. The six cards stay
-// in the page; without 3D they are simply listed.
+// "Why I made it" as a 3D tree hung with boxes: the reasons on top, what the app
+// does below. Tap a box to read its card. Without 3D the cards are simply listed.
 (function () {
   'use strict';
   const T = window.Toon;
@@ -25,14 +25,21 @@
     [[-1.3, 5.75, 1, 0.28], [0.55, 6.5, 0.6, 0.22], [-2.3, 4.6, 0.8, 0.24], [2.2, 4.9, 0.7, 0.22]].forEach(([x, y, z, r]) => put(r, x, y, z, '#a8dd98'));
     [[-1.7, 0.1, '#ffffff'], [-1, -0.05, '#ffd24d'], [1.1, -0.02, '#f6a9c0'], [1.85, 0.12, '#ffffff']].forEach(([x, y, hex]) => put(0.16, x, y + 0.2, 0.9, hex, 1, 0.65));
   });
-  const apple = mesh((b) => {
-    b.add(ball(0.36, 20, 14), size(1.06, 0.98, 1), '#ee5f50');
-    b.add(ball(0.09, 10, 8), move(-0.14, 0.13, 0.31), '#ffb3a4');
-    b.add(tube(0.03, 0.045, 0.24, 8), chain(move(0.02, 0.42, 0), rotZ(-0.25)), '#7a5236');
-    b.add(ball(0.13, 10, 8), chain(move(0.2, 0.47, 0), rotZ(0.4), size(1.25, 0.55, 0.6)), '#8fd08c');
+  // a rounded box: a ball squeezed toward a cube
+  const squeeze = (v, k) => T.unit(v).map((c) => Math.sign(c) * Math.pow(Math.abs(c), k));
+  const cube = ball(1, 28, 20).map(([, n]) => {
+    const p = n.map((c) => Math.sign(c) * Math.pow(Math.abs(c), 0.35) * 0.33);
+    const m = T.unit(squeeze(n, 1.65));
+    return [p, m, m];
   });
-  // reading order: top row, then bottom row (mirrored for Hebrew)
-  const SPOTS = [[-1.55, 5.15], [0.05, 5.85], [1.6, 5.1], [-1.75, 3.75], [0.02, 4.35], [1.72, 3.7]];
+  const BOXES = Object.fromEntries([['blue', '#2f52bd'], ['yellow', '#ffd34e'], ['coral', '#ef8a6c']].map(([name, hex]) => [name, mesh((b) => {
+    b.add(cube, T.identity(), hex);
+    b.add(tube(0.025, 0.035, 0.22, 8), move(0, 0.42, 0), '#7a5236');
+    b.add(ball(0.12, 10, 8), chain(move(0.15, 0.47, 0), rotZ(0.4), size(1.25, 0.55, 0.6)), '#a8dd98');
+  })]));
+  // reading order, top row first (mirrored for Hebrew)
+  const SPOTS = [[-0.62, 5.95], [0.62, 5.95], [-1.85, 5.05], [-0.62, 5.05], [0.62, 5.05], [1.85, 5.05],
+    [-1.85, 4.12], [-0.62, 4.12], [0.62, 4.12], [1.85, 4.12], [-0.9, 3.18], [0.9, 3.18]];
   const Z = 2.45, EYE = [0, 3.15, 16], FOV = 0.5;
 
   const cards = [...box.querySelectorAll('article')];
@@ -75,9 +82,10 @@
     const t = calm.matches ? 0 : time / 1000;
     const list = [{ mesh: tree, model: T.identity(), line: 0.04 }];
     cards.forEach((card, i) => {
+      const kind = BOXES[['blue', 'yellow', 'coral'].find((c) => card.classList.contains(c))];
       const [x, y] = spot(i), on = i === now;
       const bob = on && !calm.matches ? Math.abs(Math.sin(t * 3)) * 0.12 : 0;
-      list.push({ mesh: apple, model: chain(move(x, y + bob, Z), rotZ(Math.sin(t * (on ? 5 : 1.4) + i) * (on ? 0.16 : 0.07)), size(on ? 1.45 : 1)), line: 0.035 });
+      list.push({ mesh: kind, model: chain(move(x, y + bob, Z), rotZ(Math.sin(t * (on ? 5 : 1.4) + i) * (on ? 0.16 : 0.07) + (i % 2 ? 0.1 : -0.1)), T.rotY(0.28), T.rotX(0.16), size(on ? 1.3 : 1)), line: 0.035 });
     });
     renderer.draw(T.mul(T.perspective(FOV, 1, 1, 60), T.lookAt(EYE, [0, EYE[1], 0])), EYE, list, []);
   }
