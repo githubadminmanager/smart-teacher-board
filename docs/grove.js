@@ -79,8 +79,9 @@
     if (onCameraPage()) {
       const column = document.querySelector('#join:not([hidden]), #screen:not([hidden])');
       const margin = (W - (column && column.offsetWidth ? column.offsetWidth : W)) / 2;
-      const radius = Math.max(40, Math.min(104, margin * 0.34));
-      return { margin, radius, baseX: i ? W - margin * 0.5 : margin * 0.5, baseY: H - 16, reach: Math.max(70, H - 16 - Math.max(H * 0.4, 290) - radius * 0.95) };
+      const radius = Math.max(40, Math.min(104, margin * 0.27));
+      // toward the screen's edges, leaving room for the windmill and the cottage
+      return { margin, radius, baseX: i ? W - margin * 0.31 : margin * 0.31, baseY: H - 16, reach: Math.max(70, H - 16 - Math.max(H * 0.4, 290) - radius * 0.95) };
     }
     const card = document.getElementById('guide');
     const cw = card && !card.hidden ? card.offsetWidth : Math.min(720, W - 32);

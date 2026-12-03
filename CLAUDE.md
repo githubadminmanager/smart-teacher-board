@@ -51,14 +51,22 @@ The camera panel has a **temporary Reset progress button** (asked for on 3 Decem
 
 The camera page (public/dash.css) matches the setup: meadow behind, the 3D trees at the sides, the camera framed as a wooden board, the cloud waiting on the right tree. It stays a one-column page with no homework, lessons, study or chat panels.
 
+The land behind the camera page is real 3D (public/js/meadow3d.js, asked for on 3 December 2026 because the flat drawing looked ugly next to the 3D trees). The windmill and cottage sit between the side trees and the board; keep them from overlapping.
+
 ## Student page look (3 December 2026)
 
-The website student page (docs/student.html) has the app's world: docs/student-world.css and .js, docs/grove.js (3D trees, drawn with docs/engine.js). It only dresses the page; docs/watch.js does the work. Keep read-aloud and sound controls off it.
+The website student page (docs/student.html) has the app's world: docs/student-world.css and .js, docs/grove.js (3D trees, drawn with docs/engine.js). It only dresses the page; docs/watch.js does the work. docs/meadow3d.js is the same file as public/js/meadow3d.js (the 3D land, added 3 December 2026); keep them identical. Keep read-aloud and sound controls off it.
 
 On phones (up to 820px) the student board is exactly screen-wide and grows only downward (watch.js untangle); docs/ and server/watch/ copies of watch.js and watch.css stay identical.
 
 The user found the camera page too cluttered (3 December 2026): only the live card, the board and Turn on/off camera and Choose the board stay on it. Everything else is behind the Settings button (public/js/tidy.js moves the buttons there). Put new extras in Settings.
 
+Settings (redesigned 3 December 2026, the user called the loose wrapped buttons very ugly): status pills on top, then grouped rows with a tilted icon tile each (public/js/tidy.js `item()`). A new extra is a new row, never a loose button.
+
 ## Permission wording
 
 The person setting up Board Helper is the teacher (said 3 December 2026). Teacher-facing text asks for the **school’s** permission only, never the teacher’s.
+
+## Progress log
+
+Write every added feature into `PROGRESS.md`, in the same commit as the feature (asked for on 3 December 2026).
