@@ -14,9 +14,10 @@ The user has removed:
 - Extra feature cards for study AI, test preparation, whole-board view, and second-look AI.
 - Hero “Watch the video” and blue “Try the demo” buttons.
 - Sound-start text and the “Continue without sound” control below Begin.
+- The setup page’s “Five steps before class” winding path and “Connect another camera” cards (removed 3 December 2026: the app has its own tutorial). The page now shows “Have these ready” instead.
 - Mac-specific marketing and setup wording. Use laptop, PC, or computer.
 
-Keep the hero description and yellow Begin button. The user explicitly restored the original camera/setup page: keep its illustrated hero, winding step layout and camera option cards. Do not replace it with the simplified four-card guide. Keep scroll reveals one-time so content never disappears when scrolling back up. Keep anchor offsets and mobile menu dismissal fixes.
+Keep the hero description and yellow Begin button. Keep the setup page’s illustrated hero, hill and four “Have these ready” cards. Keep scroll reveals one-time so content never disappears when scrolling back up. Keep anchor offsets and mobile menu dismissal fixes.
 
 ## Publishing
 
@@ -26,7 +27,7 @@ The local publisher defaults to video-only updates. Pass `--site-content` only f
 
 ## Teacher app setup
 
-The actual teacher app uses a sequential setup wizard: connect ChatGPT, share with class, choose a camera, mark the board. Show one task at a time with Back and Next. Keep the cloud moving gently side to side and typing short Hebrew messages with quiet synthesized computer blips. Keep the dashboard hidden until setup is finished. Do not restore the three-card setup dashboard or extra promotional text. This is separate from the public camera guide, whose original illustrated layout must remain.
+The actual teacher app uses a sequential setup wizard: connect ChatGPT, share with class, choose a camera, mark the board. Show one task at a time with Back and Next. Keep the cloud moving gently side to side and typing short Hebrew messages with quiet synthesized computer blips. Keep the dashboard hidden until setup is finished. Do not restore the three-card setup dashboard or extra promotional text. This is separate from the public setup page.
 
 ## Joining and sound controls
 
@@ -55,3 +56,5 @@ The camera page (public/dash.css) matches the setup: meadow behind, the 3D trees
 The website student page (docs/student.html) has the app's world: docs/student-world.css and .js, docs/grove.js (3D trees, drawn with docs/engine.js). It only dresses the page; docs/watch.js does the work. Keep read-aloud and sound controls off it.
 
 On phones (up to 820px) the student board is exactly screen-wide and grows only downward (watch.js untangle); docs/ and server/watch/ copies of watch.js and watch.css stay identical.
+
+The user found the camera page too cluttered (3 December 2026): only the live card, the board and Turn on/off camera and Choose the board stay on it. Everything else is behind the Settings button (public/js/tidy.js moves the buttons there). Put new extras in Settings.
