@@ -619,18 +619,22 @@
       return;
     }
     if (!paper.clientWidth) return;
-    // the size of a board that just fits the screen, but never a tiny one
-    const base = Math.max(ROOM.smallest, Math.min(paper.clientWidth, paper.clientHeight * 1.6));
+    // On a phone the board is exactly as wide as the screen, so nothing is cut
+    // off at a side: when there is no room it only grows downward.
+    const phone = window.matchMedia('(max-width: 820px)').matches && !document.fullscreenElement;
+    // otherwise the size of a board that just fits the screen, but never a tiny one
+    const base = phone ? paper.clientWidth : Math.max(ROOM.smallest, Math.min(paper.clientWidth, paper.clientHeight * 1.6));
     board.style.setProperty('--base', Math.round(base) + 'px');
     let grow = 1;
     for (;;) {
-      board.style.width = Math.round(base * grow) + 'px';
+      board.style.width = Math.round(phone ? base : base * grow) + 'px';
       board.style.height = Math.round(base * grow * 0.625) + 'px';
-      if (!place(board) || grow >= ROOM.most) break;
+      if (!place(board, phone) || grow >= ROOM.most) break;
       grow = Math.min(ROOM.most, grow * ROOM.step);
     }
     board.dataset.grow = grow.toFixed(2);
-    const tooBig = board.offsetWidth > paper.clientWidth + 1 || board.offsetHeight > paper.clientHeight + 1;
+    // on a phone the page itself scrolls down, so a tall board is not "too big"
+    const tooBig = !phone && (board.offsetWidth > paper.clientWidth + 1 || board.offsetHeight > paper.clientHeight + 1);
     // shrunk to fit only after the writing has its places
     if (wholeBoard && tooBig) board.style.zoom = Math.min(paper.clientWidth / board.offsetWidth, paper.clientHeight / board.offsetHeight).toFixed(3);
     paper.classList.toggle('is-grown', tooBig && !wholeBoard);
@@ -640,7 +644,7 @@
   }
 
   // Puts the pieces on the board. True when there was not enough room.
-  function place(board) {
+  function place(board, phone) {
     // Pinned pieces (moved by hand on the admin page) come first and never move.
     const blocks = pieces(board).sort((a, b) => (b.dataset.pinned === '1') - (a.dataset.pinned === '1') || a.dataset.y - b.dataset.y || a.dataset.x - b.dataset.x);
     for (const el of blocks) { el.style.marginTop = '0px'; settle(el, board); }
@@ -660,13 +664,14 @@
       }
       // pushed far from its place, off the bottom, or squeezed onto more lines
       const oneLine = parseFloat(getComputedStyle(el).fontSize) * 1.4;
-      if (down > box.height * 0.6 || box.bottom > edge.bottom + 1 || (box.height > oneLine * 1.7 && !el.textContent.includes('\n') && el.offsetWidth > board.clientWidth * 0.8)) crowded = true;
+      // (on a narrow phone a long line is expected to take two lines)
+      if (down > box.height * 0.6 || box.bottom > edge.bottom + 1 || (!phone && box.height > oneLine * 1.7 && !el.textContent.includes('\n') && el.offsetWidth > board.clientWidth * 0.8)) crowded = true;
       placed.push(box);
     }
     return crowded;
   }
   // The board changes size with the window, full screen and A− / A+.
-  if (window.ResizeObserver) new ResizeObserver(() => untangle()).observe($('paper'));
+  if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(untangle)).observe($('paper'));
   document.fonts?.ready.then(untangle);
   // The wipe-in and the yellow mark are one-off: the class goes when the animation ends,
   // so the same word is never animated again by a later redraw.

@@ -53,3 +53,5 @@ The camera page (public/dash.css) matches the setup: meadow behind, the 3D trees
 ## Student page look (3 December 2026)
 
 The website student page (docs/student.html) has the app's world: docs/student-world.css and .js, docs/grove.js (3D trees, drawn with docs/engine.js). It only dresses the page; docs/watch.js does the work. Keep read-aloud and sound controls off it.
+
+On phones (up to 820px) the student board is exactly screen-wide and grows only downward (watch.js untangle); docs/ and server/watch/ copies of watch.js and watch.css stay identical.
