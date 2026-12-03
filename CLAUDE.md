@@ -58,3 +58,7 @@ The website student page (docs/student.html) has the app's world: docs/student-w
 On phones (up to 820px) the student board is exactly screen-wide and grows only downward (watch.js untangle); docs/ and server/watch/ copies of watch.js and watch.css stay identical.
 
 The user found the camera page too cluttered (3 December 2026): only the live card, the board and Turn on/off camera and Choose the board stay on it. Everything else is behind the Settings button (public/js/tidy.js moves the buttons there). Put new extras in Settings.
+
+## Permission wording
+
+The person setting up Board Helper is the teacher (said 3 December 2026). Teacher-facing text asks for the **school’s** permission only, never the teacher’s.
