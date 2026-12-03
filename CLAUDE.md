@@ -15,6 +15,7 @@ The user has removed:
 - Hero “Watch the video” and blue “Try the demo” buttons.
 - Sound-start text and the “Continue without sound” control below Begin.
 - The setup page’s “Five steps before class” winding path and “Connect another camera” cards (removed 3 December 2026: the app has its own tutorial). The page now shows “Have these ready” instead.
+- The six reason cards in a grid under “Why I made it” (3 December 2026): the six reasons are apples on a 3D tree (docs/why-tree.js).
 - Mac-specific marketing and setup wording. Use laptop, PC, or computer.
 
 Keep the hero description and yellow Begin button. Keep the setup page’s illustrated hero, hill and four “Have these ready” cards. Keep scroll reveals one-time so content never disappears when scrolling back up. Keep anchor offsets and mobile menu dismissal fixes.
