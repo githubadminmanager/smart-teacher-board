@@ -289,7 +289,9 @@
     });
     if (balloon) {
       const bob = Math.sin(clock * 0.7) * 9, k = unitsPerPx(26) * balloon.s;
-      list.push({ mesh: BALLOON, model: chain(move(...place(balloon.x + Math.sin(clock * 0.23) * 14, balloon.y + bob, 26)), rotY(clock * 0.25), rotZ(Math.sin(clock * 0.7) * 0.04), size(k)), line: 0.025 });
+      // on the website the sun changes sides with the language, so the balloon does too
+      const bx = dusk() !== null && document.documentElement.dir === 'rtl' ? W - balloon.x : balloon.x;
+      list.push({ mesh: BALLOON, model: chain(move(...place(bx + Math.sin(clock * 0.23) * 14, balloon.y + bob, 26)), rotY(clock * 0.25), rotZ(Math.sin(clock * 0.7) * 0.04), size(k)), line: 0.025 });
     }
     list.push({ mesh: still, model: T.identity(), line: 0.024 });
     if (mill) list.push({ mesh: mill.mesh, model: chain(mill.at, rotZ(-clock * 0.7)), line: 0.016 });

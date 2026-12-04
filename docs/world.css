@@ -229,7 +229,9 @@ button { cursor: pointer; }
 .whys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 40px; text-align: start; }
 .whys.is-tree { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: center; gap: 36px; max-width: 980px; margin-inline: auto; }
 .apple-stand { position: relative; grid-row: 1 / span 12; width: 100%; aspect-ratio: 1; }
-.apple-stand canvas { display: block; width: 100%; height: 100%; }
+.apple-stand canvas { position: absolute; top: 0; left: -40%; width: 180%; height: 200%; pointer-events: none; -webkit-mask-image: linear-gradient(#000 74%, transparent 90%); mask-image: linear-gradient(#000 74%, transparent 90%); }
+/* the card and the closing line stay in front of the hill */
+.whys.is-tree article, .plain > p.why-end { position: relative; z-index: 1; }
 .apple-stand button { position: absolute; width: 13%; aspect-ratio: 1; padding: 0; translate: -50% -50%; background: none; border: 0; border-radius: 30%; cursor: pointer; }
 /* behind the tree: the 3D land, day turning to sunset as you scroll */
 .plain.problem { position: relative; isolation: isolate; padding-bottom: 150px; }
@@ -237,13 +239,14 @@ button { cursor: pointer; }
 .why-view { position: sticky; top: 0; height: 100vh; overflow: hidden; isolation: isolate; background: linear-gradient(#8fd3e8 0%, #bfe8ea 55%, #e9f6e2 100%); }
 .why-view #meadow, .why-view canvas { display: block; width: 100%; height: 100%; }
 /* a clear patch follows the sun (same path as meadow3d.js), so it stays bright and glows */
-.why-dusk { --sun-x: 91%; position: absolute; inset: 0; opacity: var(--dusk, 0); mix-blend-mode: multiply; background: radial-gradient(circle at var(--sun-x) calc(14% + var(--dusk, 0) * 25%), #fff 0 6.5vh, #ffe6a8 11vh, rgba(255, 210, 150, 0) 32vh), linear-gradient(#b0a2e6 0%, #f6b3b0 38%, #ffcc94 66%, #f3c9a8 100%); }
+.why-dusk { --sun-x: 91%; position: absolute; inset: 0; opacity: var(--dusk, 0); mix-blend-mode: multiply; background: radial-gradient(circle at var(--sun-x) calc(14% + var(--dusk, 0) * 25%), #fff 0 6.5vh, #ffe6a8 11vh, rgba(255, 210, 150, 0) 32vh), linear-gradient(#b0a2e6 0%, #f6b3b0 36%, #ffd3a6 56%, #fff4e8 70%, #fff 100%); }
 [dir="rtl"] .why-dusk { --sun-x: 9%; }
 .plain.problem > h2, .plain.problem > p.pop-in:not(.why-end) { text-shadow: 0 1px 12px rgba(255, 255, 255, .8); }
 .plain.problem > p:not(.why-end) { color: var(--ink); }
 .plain > p.why-end { width: fit-content; margin-inline: auto; padding: 16px 24px; background: var(--paper); border: var(--line); border-radius: 22px; box-shadow: 0 5px 0 var(--ink); }
 /* scrolling grows the tree while it stays put (why-tree.js) */
-.grow-track { position: relative; }
+/* full page width, so the wide hill is cut at the screen edge and never makes phones zoom out */
+.grow-track { position: relative; margin-inline: calc(50% - 50vw); padding-inline: 20px; overflow-x: clip; }
 .grow-track .whys.is-tree { position: sticky; }
 .grow-track::after { content: ""; display: block; height: 120vh; }
 .grow-mark { position: absolute; left: 0; width: 1px; height: 1px; }
@@ -266,7 +269,7 @@ button { cursor: pointer; }
 @keyframes why-pop { from { opacity: 0; scale: .9; } }
 @media (max-width: 760px) {
   .whys, .whys.is-tree { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .apple-stand { grid-row: auto; max-width: 420px; margin-inline: auto; }
+  .apple-stand { grid-row: auto; width: min(100%, 420px); justify-self: center; }
   .whys.is-tree article { grid-column: 1; grid-row: 2; min-height: 170px; }
   .whys.is-tree article::before { display: none; }
 }

@@ -16,9 +16,25 @@
   const mesh = (fill) => { const b = new Bundle(); fill(b); return renderer.mesh(b); };
 
   const put = (b, r, x, y, z, hex, sx = 1, sy = 1) => b.add(ball(r, 20, 14), chain(move(x, y, z), size(sx, sy, 1)), hex);
+  // the tree is planted on its own hill, which runs down into the meadow behind
+  const HILL = { w: 6.8, h: 4.5, d: 2.4, y: -4.28, z: -0.4 };
+  const onHill = (x, z) => HILL.y + HILL.h * Math.sqrt(Math.max(0, 1 - (x / HILL.w) ** 2 - ((z - HILL.z) / HILL.d) ** 2));
   const ground = mesh((b) => {
-    put(b, 2.2, 0, -0.08, -0.4, '#7fc474', 1.35, 0.22);
-    [[-1.7, 0.1, '#ffffff'], [-1, -0.05, '#ffd24d'], [1.1, -0.02, '#f6a9c0'], [1.85, 0.12, '#ffffff']].forEach(([x, y, hex]) => put(b, 0.16, x, y + 0.2, 0.9, hex, 1, 0.65));
+    // a stretched ball with true shading (a scaled ball would shade wrongly)
+    const dome = ball(1, 72, 36).map(([p, n]) => {
+      const m = T.unit([n[0] / HILL.w, n[1] / HILL.h, n[2] / HILL.d]);
+      return [[p[0] * HILL.w, p[1] * HILL.h, p[2] * HILL.d], m, m];
+    });
+    const hex = (from, to, t) => '#' + from.map((v, i) => Math.round(v + (to[i] - v) * t).toString(16).padStart(2, '0')).join('');
+    b.add(dome, move(0, HILL.y, HILL.z), (wp) => hex([150, 213, 127], [111, 190, 105], Math.max(0, Math.min(1, (0.2 - wp[1]) / 2.4))));
+    [[-3.1, 1.1, '#ffffff'], [-1.7, 1.5, '#ffd24d'], [-0.8, 1.1, '#f6a9c0'], [1.2, 1.4, '#ffffff'], [2.3, 0.9, '#f6a9c0'], [3.7, 0.8, '#ffd24d'], [-4.5, 0.5, '#ffd24d'], [4.9, 0.3, '#ffffff']]
+      .forEach(([x, z, petal]) => {
+        const y = onHill(x, z);
+        b.add(tube(0.025, 0.025, 0.24, 6), move(x, y + 0.1, z), '#4a9663');
+        put(b, 0.13, x, y + 0.25, z, petal, 1, 0.8);
+      });
+    // roots, so the trunk grips the ground
+    [-1, 1].forEach((side) => put(b, 0.3, side * 0.5, 0.14, 0.25, '#9b6b46', 1.2, 0.45));
   });
   const trunk = mesh((b) => {
     b.add(tube(0.34, 0.55, 3, 20, false), move(0, 1.5, 0), '#a5744c');
@@ -50,6 +66,7 @@
   const SPOTS = [[-0.62, 5.95], [0.62, 5.95], [-1.85, 5.05], [-0.62, 5.05], [0.62, 5.05], [1.85, 5.05],
     [-1.85, 4.12], [-0.62, 4.12], [0.62, 4.12], [1.85, 4.12], [-0.9, 3.18], [0.9, 3.18]];
   const Z = 2.45, EYE = [0, 3.15, 16], FOV = 0.54;
+  const ROOM_X = 1.8, ROOM_Y = 2; // the same numbers as the canvas size in world.css
 
   const cards = [...box.querySelectorAll('article')];
   const stand = document.createElement('div');
@@ -114,7 +131,7 @@
     const wide = canvas.clientWidth;
     if (!wide) return;
     const px = Math.round(wide * Math.min(devicePixelRatio || 1, 1.75));
-    if (canvas.width !== px) canvas.width = canvas.height = px;
+    if (canvas.width !== px) { canvas.width = px; canvas.height = Math.round((px * ROOM_Y) / ROOM_X); }
     const t = calm.matches ? 0 : time / 1000;
     const g = grown;
     // the same scroll turns the sky behind from day to sunset
@@ -140,7 +157,9 @@
       const bob = on && !calm.matches ? Math.abs(Math.sin(t * 3)) * 0.12 : 0;
       list.push({ mesh: kind, model: chain(move(x, y + bob, Z), rotZ(Math.sin(t * (on ? 5 : 1.4) + i) * (on ? 0.16 : 0.07) + (i % 2 ? 0.1 : -0.1)), T.rotY(0.28), T.rotX(0.16), size((on && g > 0.99 ? 1.3 : 1) * pop(ripe))), line: 0.035 });
     });
-    renderer.draw(T.mul(T.perspective(FOV, 1, 1, 60), T.lookAt(EYE, [0, EYE[1], 0])), EYE, list, []);
+    // the canvas is bigger than the square the tree fills, leaving room for the hill
+    const room = chain(move(0, 1 - 1 / ROOM_Y, 0), size(1 / ROOM_X, 1 / ROOM_Y, 1));
+    renderer.draw(T.mul(room, T.mul(T.perspective(FOV, 1, 1, 60), T.lookAt(EYE, [0, EYE[1], 0]))), EYE, list, []);
   }
   // a change of language rewrites the titles: relabel and mirror the apples
   const relabel = new MutationObserver(() => { place(); draw(performance.now()); });
