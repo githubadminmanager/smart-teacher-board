@@ -117,6 +117,10 @@
     if (canvas.width !== px) canvas.width = canvas.height = px;
     const t = calm.matches ? 0 : time / 1000;
     const g = grown;
+    // the same scroll turns the sky behind from day to sunset
+    const evening = still() ? 0.35 : g;
+    const sky = box.closest('section'), land = sky?.querySelector('#meadow');
+    if (land) { land.dataset.dusk = evening.toFixed(3); sky.style.setProperty('--dusk', evening.toFixed(3)); }
     const list = [{ mesh: ground, model: T.identity(), line: 0.04 }];
     const up = out(part(g, 0, 0.34));
     if (up > 0.01) list.push({ mesh: trunk, model: size(0.35 + 0.65 * up, up, 0.35 + 0.65 * up), line: 0.04 });

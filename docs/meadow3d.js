@@ -1,4 +1,5 @@
-// The land behind the camera page and the student page, in real 3D, drawn with the same cartoon
+// The land behind the setup steps, the camera page, the student page and the
+// website's tree, in real 3D, drawn with the same cartoon
 // renderer as the trees: mountains, rolling hills, a windmill, a cottage, little
 // woods, drifting clouds and a balloon. The flat drawing (scene.js) stays as the
 // fallback when 3D is not available.
@@ -165,13 +166,36 @@
     [-0.13, 0.13].forEach((x) => b.add(tube(0.012, 0.012, 0.4, 5, false), chain(move(x * 1.2, -0.36, 0.13), rotZ(x * 1.2)), '#7a5236'));
     return renderer.mesh(b);
   }
-  const CLOUD = cloudMesh(), BALLOON = balloonMesh();
+  // for the top step of the setup
+  function rainbowMesh() {
+    const b = new Bundle();
+    ['#ef7f72', '#f7ae5e', '#ffd96a', '#8fd08c', '#7fc2ea', '#a99be0'].forEach((hex, band) => {
+      const r = 1 - band * 0.045;
+      for (let i = 0; i <= 48; i++) {
+        const a = (i / 48) * Math.PI;
+        b.add(box((r * Math.PI) / 46, 0.047, 0.02), chain(move(Math.cos(a) * r, Math.sin(a) * r, 0), rotZ(a + Math.PI / 2)), hex);
+      }
+    });
+    return renderer.mesh(b);
+  }
+  function sunMesh() {
+    const b = new Bundle();
+    b.add(ball(1, 28, 20), T.identity(), '#ffd34e');
+    return renderer.mesh(b);
+  }
+  const CLOUD = cloudMesh(), BALLOON = balloonMesh(), RAINBOW = rainbowMesh(), SUN = sunMesh();
+  // the setup climbs a step at a time; the website's tree turns day into sunset
+  const inSetup = () => document.body.classList.contains('setup-mode');
+  const step = () => (inSetup() ? window.Scene?.level() || 0 : 0);
+  const dusk = () => (land.dataset.dusk === undefined ? null : Number(land.dataset.dusk));
+  let climb = 0, evening = 0;
 
   // the free space beside the middle column, where there is something to see
   // (on the student page the column is the join card or the class; else the board)
   function beside() {
-    const column = document.body.dataset.relay && document.querySelector('#join:not([hidden]), #screen:not([hidden])');
-    const wide = column ? column.offsetWidth || window.innerWidth : Math.min(852, window.innerWidth - 28);
+    const column = inSetup() ? document.getElementById('guide')
+      : document.body.dataset.relay && document.querySelector('#join:not([hidden]), #screen:not([hidden])');
+    const wide = column ? column.offsetWidth || window.innerWidth : Math.min(dusk() === null ? 852 : 980, window.innerWidth - 28);
     return Math.max(0, Math.round((window.innerWidth - wide) / 2));
   }
   let side = 0;
@@ -210,9 +234,10 @@
     tufts(b, midY, 92, 22, 70, 0.011, '#6fb968');
     if (roomy) {
       // in a narrow margin the windmill is smaller and nearer the middle, clear of the tree
-      const narrow = side < 340, x = side * (narrow ? 0.85 : 0.8);
-      mill = windmill(b, x, midY(x) + 6, 23, Math.min(H * 0.2, side * (narrow ? 0.4 : 0.5)));
-      const hx = W - side * 0.76;
+      // (the setup's trees stand further in, so there it moves up against the card)
+      const narrow = side < 340, x = side * (narrow || inSetup() ? 0.85 : 0.8);
+      mill = windmill(b, x, midY(x) + 6, 23, Math.min(H * 0.2, side * (inSetup() ? 0.3 : narrow ? 0.4 : 0.5)));
+      const hx = W - side * (inSetup() ? 0.82 : 0.76);
       cottage(b, hx, midY(hx) + 14, 23, Math.min(H * 0.115, side * 0.34));
       pine(b, W - side * 0.99, midY(W - side * 0.99) + 14, 22.5, H * 0.1, '#4f9a6e');
       pine(b, side * 0.12, midY(side * 0.12) + 12, 23, H * 0.12, '#4f9a6e');
@@ -241,9 +266,26 @@
   function draw(clock) {
     const list = [];
     const D = 30;
+    // climbing lifts the camera, so near hills sink faster than far mountains
+    const rise = climb * 0.1 * 2 * 24 * TAN;
+    const sky = move(0, rise, 0); // what stays put on screen while the camera climbs
+    const at = (x, y, d) => chain(sky, move(...place(x, y, d)));
+    if (dusk() !== null) {
+      const u = document.documentElement.dir === 'rtl' ? 0.09 : 0.91;
+      // nearer than the mountains (farther things fade to grey), so it stays above their slopes
+      list.push({ mesh: SUN, model: chain(at(u * W, H * (0.14 + 0.25 * evening), 33), size(unitsPerPx(33) * H * 0.06)), line: 0.015 });
+    }
+    // high up: a sea of clouds comes up from below, then a rainbow
+    if (climb > 1.5) {
+      for (let i = 0; i < 9; i++) {
+        const x = (i / 8) * W + Math.sin(clock * 0.3 + i) * 14, y = H * (1.42 - 0.13 * climb + (i % 2) * 0.05);
+        list.push({ mesh: CLOUD, model: chain(at(x, y, 14 + (i % 3) * 0.6), size(unitsPerPx(14) * H * (0.11 + (i % 3) * 0.02))), line: 0.016 });
+      }
+    }
+    if (climb > 3.05) list.push({ mesh: RAINBOW, model: chain(at(W / 2, H * 0.92, 40), size(unitsPerPx(40) * Math.min(W * 0.47, H * 0.8) * Math.min(1, climb - 3))), line: 0 });
     clouds.forEach(([u, v, s, speed], i) => {
       const span = W + 400, x = ((u * W + 200 + clock * speed) % span) - 200;
-      list.push({ mesh: CLOUD, model: chain(move(...place(x, v * H + Math.sin(clock * 0.4 + i) * 3, D + i)), size(unitsPerPx(D + i) * s * H)), line: 0.022 });
+      list.push({ mesh: CLOUD, model: chain(at(x, v * H + Math.sin(clock * 0.4 + i) * 3, D + i), size(unitsPerPx(D + i) * s * H)), line: 0.022 });
     });
     if (balloon) {
       const bob = Math.sin(clock * 0.7) * 9, k = unitsPerPx(26) * balloon.s;
@@ -253,18 +295,25 @@
     if (mill) list.push({ mesh: mill.mesh, model: chain(mill.at, rotZ(-clock * 0.7)), line: 0.016 });
     const lens = T.perspective(FOV, W / H, 1, 90);
     lens[9] = DROP;
-    renderer.draw(T.mul(lens, T.lookAt([0, 0, 0], [0, 0, -1])), [0, 0, 0], list, []);
+    renderer.draw(T.mul(lens, T.lookAt([0, rise, 0], [0, rise, -1])), [0, rise, 0], list, []);
   }
 
-  const seen = () => !document.hidden && !document.body.classList.contains('setup-mode');
+  let onScreen = true;
+  if (window.IntersectionObserver) new IntersectionObserver((e) => { onScreen = e[e.length - 1].isIntersecting; }).observe(land.parentElement === document.body ? document.body : land.parentElement);
+  const seen = () => !document.hidden && onScreen;
   let clock = 0, last = 0, stale = true;
   window.addEventListener('resize', () => { stale = true; });
   function frame(now) {
     requestAnimationFrame(frame);
     if (!seen()) { last = now; return; }
     if (beside() !== side) stale = true;
+    const wantClimb = step(), wantDusk = dusk() || 0;
+    const moving = Math.abs(wantClimb - climb) > 0.002 || Math.abs(wantDusk - evening) > 0.002;
     // a quiet background: about twenty pictures a second leaves the laptop free
-    if (!stale && (calm.matches || now - last < 48)) return;
+    if (!stale && !moving && (calm.matches || now - last < 48)) return;
+    const ease = calm.matches ? 1 : 1 - Math.exp(-Math.min(64, now - last) / 380);
+    climb += (wantClimb - climb) * ease;
+    evening += (wantDusk - evening) * ease;
     clock += Math.min(0.1, (now - last) / 1000 || 0);
     last = now;
     if (stale) { build(); stale = false; }
