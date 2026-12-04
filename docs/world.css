@@ -231,6 +231,20 @@ button { cursor: pointer; }
 .apple-stand { position: relative; grid-row: 1 / span 12; width: 100%; aspect-ratio: 1; }
 .apple-stand canvas { display: block; width: 100%; height: 100%; }
 .apple-stand button { position: absolute; width: 13%; aspect-ratio: 1; padding: 0; translate: -50% -50%; background: none; border: 0; border-radius: 30%; cursor: pointer; }
+/* scrolling grows the tree while it stays put (why-tree.js) */
+.grow-track { position: relative; }
+.grow-track .whys.is-tree { position: sticky; }
+.grow-track::after { content: ""; display: block; height: 120vh; }
+.grow-mark { position: absolute; left: 0; width: 1px; height: 1px; }
+.whys.is-tree article { transition: opacity .35s ease; }
+.whys.is-tree.growing article { opacity: 0; }
+/* while it grows the tree has the middle of the page, then steps aside for the card */
+@media (min-width: 761px) {
+  .whys.is-tree .apple-stand { transition: translate .7s var(--out); }
+  .whys.is-tree.growing .apple-stand { translate: 40% 0; }
+  [dir="rtl"] .whys.is-tree.growing .apple-stand { translate: -40% 0; }
+}
+.paused .grow-track::after { display: none; }
 /* the picked box grows and bounces; only keyboard users get an outline */
 .apple-stand button:focus { outline: none; }
 .apple-stand button:focus-visible { outline: 3px dashed var(--ink); }
@@ -245,4 +259,4 @@ button { cursor: pointer; }
   .whys.is-tree article { grid-column: 1; grid-row: 2; min-height: 170px; }
   .whys.is-tree article::before { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .whys.is-tree article.on { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .whys.is-tree article.on { animation: none; } .grow-track::after { display: none; } .whys.is-tree .apple-stand { transition: none; } }

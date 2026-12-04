@@ -17,6 +17,7 @@ The user has removed:
 - The setup page’s “Five steps before class” winding path and “Connect another camera” cards (removed 3 December 2026: the app has its own tutorial). The page now shows “Have these ready” instead.
 - The six reason cards in a grid under “Why I made it” (3 December 2026): the reasons, and the six feature cards of the old features section (also removed), are boxes on a 3D tree under “Why I made it” (docs/why-tree.js). Apples were tried and replaced by boxes.
 - Mac-specific marketing and setup wording. Use laptop, PC, or computer.
+- Keep the website motion asked for on 4 December 2026: the tree grows out of the ground as the page scrolls, then the boxes grow on it (docs/why-tree.js), and mouse and trackpad scrolling glides slower (docs/world.js). Reduced motion, paused animations and touch screens keep normal behaviour.
 
 Keep the hero description and yellow Begin button. Keep the setup page’s illustrated hero, hill and four “Have these ready” cards. Keep scroll reveals one-time so content never disappears when scrolling back up. Keep anchor offsets and mobile menu dismissal fixes.
 
@@ -70,4 +71,4 @@ The person setting up Board Helper is the teacher (said 3 December 2026). Teache
 
 ## Progress log
 
-Write every added feature into `PROGRESS.md`, in the same commit as the feature (asked for on 3 December 2026).
+Write everything you do into `PROGRESS.md`: features, fixes, removals, installs, settings and side work (asked for on 3 December 2026). For a feature, in the same commit.

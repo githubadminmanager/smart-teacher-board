@@ -1,5 +1,6 @@
 // "Why I made it" as a 3D tree hung with boxes: the reasons on top, what the app
-// does below. Tap a box to read its card. Without 3D the cards are simply listed.
+// does below. The tree grows out of the ground as the page scrolls, then the boxes
+// grow on it. Tap a box to read its card. Without 3D the cards are simply listed.
 (function () {
   'use strict';
   const T = window.Toon;
@@ -14,17 +15,25 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const mesh = (fill) => { const b = new Bundle(); fill(b); return renderer.mesh(b); };
 
-  const tree = mesh((b) => {
-    const put = (r, x, y, z, hex, sx = 1, sy = 1) => b.add(ball(r, 20, 14), chain(move(x, y, z), size(sx, sy, 1)), hex);
-    put(2.2, 0, -0.08, -0.4, '#7fc474', 1.35, 0.22);
+  const put = (b, r, x, y, z, hex, sx = 1, sy = 1) => b.add(ball(r, 20, 14), chain(move(x, y, z), size(sx, sy, 1)), hex);
+  const ground = mesh((b) => {
+    put(b, 2.2, 0, -0.08, -0.4, '#7fc474', 1.35, 0.22);
+    [[-1.7, 0.1, '#ffffff'], [-1, -0.05, '#ffd24d'], [1.1, -0.02, '#f6a9c0'], [1.85, 0.12, '#ffffff']].forEach(([x, y, hex]) => put(b, 0.16, x, y + 0.2, 0.9, hex, 1, 0.65));
+  });
+  const trunk = mesh((b) => {
     b.add(tube(0.34, 0.55, 3, 20, false), move(0, 1.5, 0), '#a5744c');
     [[-0.7, 0.75], [0.7, -0.75]].forEach(([x, a]) => b.add(tube(0.14, 0.24, 1.7, 12), chain(move(x, 2.5, 0), rotZ(a)), '#9b6b46'));
-    [[0, 4.5, 0, 1.75, '#63b370'], [-1.6, 4.1, 0.1, 1.2, '#4a9663'], [1.65, 4.15, 0.1, 1.2, '#4a9663'], [-0.95, 5.3, 0.4, 1.15, '#7cc682'],
-      [1, 5.25, 0.3, 1.2, '#63b370'], [0, 5.9, -0.1, 1.05, '#7cc682'], [-0.7, 3.5, 0.9, 1.05, '#7cc682'], [0.8, 3.55, 0.9, 1.05, '#63b370'], [0, 4.4, 1, 1.15, '#7cc682']]
-      .forEach(([x, y, z, r, hex]) => put(r, x, y, z, hex));
-    [[-1.3, 5.75, 1, 0.28], [0.55, 6.5, 0.6, 0.22], [-2.3, 4.6, 0.8, 0.24], [2.2, 4.9, 0.7, 0.22]].forEach(([x, y, z, r]) => put(r, x, y, z, '#a8dd98'));
-    [[-1.7, 0.1, '#ffffff'], [-1, -0.05, '#ffd24d'], [1.1, -0.02, '#f6a9c0'], [1.85, 0.12, '#ffffff']].forEach(([x, y, hex]) => put(0.16, x, y + 0.2, 0.9, hex, 1, 0.65));
   });
+  // each clump of leaves is its own piece, so the crown can fill out one puff at a time
+  const leaves = [[0, 4.4, 1, 1.15, '#7cc682'], [-0.7, 3.5, 0.9, 1.05, '#7cc682'], [0.8, 3.55, 0.9, 1.05, '#63b370'], [0, 4.5, 0, 1.75, '#63b370'],
+    [-1.6, 4.1, 0.1, 1.2, '#4a9663'], [1.65, 4.15, 0.1, 1.2, '#4a9663'], [-0.95, 5.3, 0.4, 1.15, '#7cc682'], [1, 5.25, 0.3, 1.2, '#63b370'], [0, 5.9, -0.1, 1.05, '#7cc682'],
+    [-1.3, 5.75, 1, 0.28, '#a8dd98'], [0.55, 6.5, 0.6, 0.22, '#a8dd98'], [-2.3, 4.6, 0.8, 0.24, '#a8dd98'], [2.2, 4.9, 0.7, 0.22, '#a8dd98']]
+    .map(([x, y, z, r, hex]) => ({ at: [x, y, z], piece: mesh((b) => put(b, r, 0, 0, 0, hex)) }));
+  // growth runs 0 to 1: trunk, then leaves, then the boxes one after another
+  const part = (g, from, to) => Math.max(0, Math.min(1, (g - from) / (to - from)));
+  const out = (t) => 1 - (1 - t) ** 3;
+  const pop = (t) => 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2; // overshoots a little, then settles
+  const fruit = (g, i) => part(g, 0.58 + i * 0.03, 0.67 + i * 0.03);
   // a rounded box: a ball squeezed toward a cube
   const squeeze = (v, k) => T.unit(v).map((c) => Math.sign(c) * Math.pow(Math.abs(c), k));
   const cube = ball(1, 28, 20).map(([, n]) => {
@@ -40,7 +49,7 @@
   // reading order, top row first (mirrored for Hebrew)
   const SPOTS = [[-0.62, 5.95], [0.62, 5.95], [-1.85, 5.05], [-0.62, 5.05], [0.62, 5.05], [1.85, 5.05],
     [-1.85, 4.12], [-0.62, 4.12], [0.62, 4.12], [1.85, 4.12], [-0.9, 3.18], [0.9, 3.18]];
-  const Z = 2.45, EYE = [0, 3.15, 16], FOV = 0.5;
+  const Z = 2.45, EYE = [0, 3.15, 16], FOV = 0.54;
 
   const cards = [...box.querySelectorAll('article')];
   const stand = document.createElement('div');
@@ -50,11 +59,38 @@
     const button = document.createElement('button');
     button.type = 'button';
     button.addEventListener('click', () => { touched = true; choose(i); });
+    // keyboard users get the whole tree at once
+    button.addEventListener('focus', () => { if (button.matches(':focus-visible')) forced = true; });
     stand.append(button);
     return button;
   });
   box.prepend(stand);
   box.classList.add('is-tree');
+  // a tall track holds the tree still on screen while scrolling grows it
+  const track = document.createElement('div');
+  track.className = 'grow-track';
+  box.before(track);
+  track.append(box);
+  const mark = document.createElement('span');
+  mark.className = 'grow-mark';
+  mark.id = box.id;
+  box.removeAttribute('id');
+  track.append(mark);
+  const still = () => calm.matches || document.documentElement.classList.contains('paused');
+  let grown = 0, forced = false;
+  function target() {
+    if (still() || forced) return 1;
+    const top = track.getBoundingClientRect().top, pin = parseFloat(box.style.top) || 0;
+    // start once the ground is on screen
+    const from = Math.max(pin + 40, innerHeight - stand.offsetHeight), to = pin - (track.offsetHeight - box.offsetHeight) * 0.85;
+    return part(from - top, 0, from - to);
+  }
+  function measure() {
+    const pin = Math.max(84, (innerHeight - box.offsetHeight) / 2);
+    box.style.top = pin + 'px';
+    // links to #features land where the tree is fully grown (96 is the page's scroll padding)
+    mark.style.top = Math.max(0, track.offsetHeight - box.offsetHeight - pin + 96) + 'px';
+  }
 
   const rtl = () => document.documentElement.dir === 'rtl';
   const spot = (i) => { const [x, y] = SPOTS[i]; return [rtl() ? -x : x, y]; };
@@ -80,12 +116,25 @@
     const px = Math.round(wide * Math.min(devicePixelRatio || 1, 1.75));
     if (canvas.width !== px) canvas.width = canvas.height = px;
     const t = calm.matches ? 0 : time / 1000;
-    const list = [{ mesh: tree, model: T.identity(), line: 0.04 }];
+    const g = grown;
+    const list = [{ mesh: ground, model: T.identity(), line: 0.04 }];
+    const up = out(part(g, 0, 0.34));
+    if (up > 0.01) list.push({ mesh: trunk, model: size(0.35 + 0.65 * up, up, 0.35 + 0.65 * up), line: 0.04 });
+    leaves.forEach(({ at: [x, y, z], piece }, i) => {
+      const t = part(g, 0.22 + i * 0.022, 0.38 + i * 0.022);
+      if (t <= 0.02) return;
+      const k = out(t);
+      list.push({ mesh: piece, model: chain(move(x * k, 3 + (y - 3) * k, z * k), size(pop(t))), line: 0.04 });
+    });
+    box.classList.toggle('growing', g < 0.6);
     cards.forEach((card, i) => {
       const kind = BOXES[['blue', 'yellow', 'coral'].find((c) => card.classList.contains(c))];
       const [x, y] = spot(i), on = i === now;
+      const ripe = fruit(g, i);
+      picks[i].style.pointerEvents = ripe > 0.5 ? '' : 'none';
+      if (ripe <= 0.02) return;
       const bob = on && !calm.matches ? Math.abs(Math.sin(t * 3)) * 0.12 : 0;
-      list.push({ mesh: kind, model: chain(move(x, y + bob, Z), rotZ(Math.sin(t * (on ? 5 : 1.4) + i) * (on ? 0.16 : 0.07) + (i % 2 ? 0.1 : -0.1)), T.rotY(0.28), T.rotX(0.16), size(on ? 1.3 : 1)), line: 0.035 });
+      list.push({ mesh: kind, model: chain(move(x, y + bob, Z), rotZ(Math.sin(t * (on ? 5 : 1.4) + i) * (on ? 0.16 : 0.07) + (i % 2 ? 0.1 : -0.1)), T.rotY(0.28), T.rotX(0.16), size((on && g > 0.99 ? 1.3 : 1) * pop(ripe))), line: 0.035 });
     });
     renderer.draw(T.mul(T.perspective(FOV, 1, 1, 60), T.lookAt(EYE, [0, EYE[1], 0])), EYE, list, []);
   }
@@ -94,16 +143,24 @@
   relabel.observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
   cards.forEach((card) => relabel.observe(card.querySelector('h3'), { childList: true, characterData: true, subtree: true }));
   new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; }).observe(box);
-  addEventListener('resize', () => draw(performance.now()));
+  addEventListener('resize', () => { measure(); draw(performance.now()); });
+  new ResizeObserver(() => { measure(); draw(performance.now()); }).observe(box);
   let last = 0;
   (function frame(time) {
     requestAnimationFrame(frame);
-    if (!seen || document.hidden || calm.matches || time - last < 33) return;
+    if (document.hidden) return;
+    const goal = target(), moving = Math.abs(goal - grown) > 0.001;
+    if (still() || !seen) { if (grown !== goal) { grown = goal; draw(time); } last = time; return; }
+    // idle sway runs at 30 frames a second, growing at full rate
+    if (!moving && time - last < 33) return;
+    grown = moving ? grown + (goal - grown) * (1 - Math.exp(-Math.min(50, time - last) / 140)) : goal;
     last = time;
     draw(time);
   }(0));
   // until someone picks an apple, the tree shows them one by one
-  setInterval(() => { if (seen && !touched && !calm.matches && !document.hidden) choose((now + 1) % cards.length); }, 4500);
+  setInterval(() => { if (seen && !touched && grown > 0.99 && !still() && !document.hidden) choose((now + 1) % cards.length); }, 4500);
+  measure();
+  grown = target();
   place();
   choose(0);
 }());

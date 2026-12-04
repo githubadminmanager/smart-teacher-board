@@ -72,6 +72,37 @@
     dirty = true;
   });
 
+  /* ---------- slow, gliding scroll for mouse and trackpad; touch screens keep their own ---------- */
+  if (window.matchMedia('(pointer: fine)').matches) {
+    let goal = null, at = 0, set = 0, then = 0;
+    const stop = () => { goal = null; };
+    const inner = (el) => {
+      for (; el && el !== document.body && el !== root; el = el.parentElement) {
+        if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) return true;
+      }
+      return false;
+    };
+    const glide = (now) => {
+      // the scrollbar, a link or the keyboard moved the page: let go
+      if (goal === null || Math.abs(window.scrollY - set) > 4) { stop(); return; }
+      at += (goal - at) * (1 - Math.exp(-Math.min(50, Math.max(0, now - then)) / 170));
+      then = now;
+      if (Math.abs(goal - at) < 0.6) at = goal;
+      window.scrollTo({ top: at, behavior: 'instant' });
+      set = window.scrollY;
+      if (at === goal) stop(); else requestAnimationFrame(glide);
+    };
+    window.addEventListener('wheel', (e) => {
+      if (e.defaultPrevented || e.ctrlKey || calm() || Math.abs(e.deltaX) > Math.abs(e.deltaY) || inner(e.target)) { stop(); return; }
+      e.preventDefault();
+      const step = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? window.innerHeight : 1) * 0.7;
+      if (goal === null) { at = set = window.scrollY; goal = at; then = performance.now(); requestAnimationFrame(glide); }
+      goal = Math.max(0, Math.min(root.scrollHeight - window.innerHeight, goal + step));
+    }, { passive: false });
+    window.addEventListener('pointerdown', stop);
+    window.addEventListener('keydown', stop);
+  }
+
   /* ---------- reveal once; never hide readable content on the way back ---------- */
   const chapters = [...document.querySelectorAll('.chapter')];
   if (window.IntersectionObserver) {
