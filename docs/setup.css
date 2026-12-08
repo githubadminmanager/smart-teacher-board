@@ -52,3 +52,12 @@ body.setup #story .intro { gap: 18px; padding-bottom: 104px; }
 /* Unavailable download label from the original guide. */
 .btn.soon { background: var(--mist); border-style: dashed; box-shadow: none; color: var(--soft); cursor: default; }
 .btn.soon:hover, .btn.soon:active { transform: none; box-shadow: none; }
+
+/* The planet sinks behind a grass hill, and the cards sit on the meadow down
+   to the night hills of the footer (8 December 2026): no blank ground. */
+.road::before, .road::after, body.setup .plain.endings::before { background:
+    radial-gradient(circle, #fff 0 2.5px, transparent 3.5px) 0 0 / 190px 150px,
+    radial-gradient(circle, var(--yellow) 0 2.5px, transparent 3.5px) 95px 70px / 230px 170px,
+    #c3eaa6; }
+body.setup .plain.endings { position: relative; isolation: isolate; max-width: none; padding: 60px max(20px, calc(50% - 540px)) 120px; }
+body.setup .plain.endings::before { content: ""; position: absolute; z-index: -1; inset: 0; }

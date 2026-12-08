@@ -22,6 +22,8 @@ The user has removed:
 - The teacher correcting the AI’s text was left out on purpose on 4 December 2026. A public download button needs the user’s yes first: it would publish the private code.
 - Keep the website motion asked for on 4 December 2026: the tree grows out of the ground as the page scrolls, then the boxes grow on it (docs/why-tree.js), and mouse and trackpad scrolling glides slower (docs/world.js). Reduced motion, paused animations and touch screens keep normal behaviour.
 
+- Keep the website ending asked for on 8 December 2026: no blank pale ground. The video part is an evening sky after the sunset meadow, both pages end on night hills (footer), and the setup page's cards sit on a grass meadow.
+
 Keep the hero description and yellow Begin button. Keep the setup page’s illustrated hero, hill and four “Have these ready” cards. Keep scroll reveals one-time so content never disappears when scrolling back up. Keep anchor offsets and mobile menu dismissal fixes.
 
 ## Publishing

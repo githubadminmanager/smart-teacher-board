@@ -274,3 +274,35 @@ button { cursor: pointer; }
   .whys.is-tree article::before { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .whys.is-tree article.on { animation: none; } .grow-track::after { display: none; } .whys.is-tree .apple-stand { transition: none; } }
+
+/* ---------- the evening (8 December 2026) ----------
+   The meadow above turns to sunset; below it the sky keeps going into the
+   evening and the page ends on night hills, so it never drops onto a blank ground. */
+.plain.video { position: relative; isolation: isolate; padding-bottom: 190px; }
+.plain.video::before { content: ""; position: absolute; z-index: -1; top: -200px; bottom: 0; left: calc(50% - 50vw); width: 100vw; pointer-events: none;
+  background:
+    radial-gradient(circle at 12% 78%, #fff 0 1.6px, transparent 2.6px),
+    radial-gradient(circle at 27% 88%, #fff 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 44% 72%, #fff 0 1.4px, transparent 2.4px),
+    radial-gradient(circle at 63% 92%, #fff 0 1.8px, transparent 2.8px),
+    radial-gradient(circle at 79% 80%, #fff 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 91% 90%, #fff 0 1.5px, transparent 2.5px),
+    linear-gradient(rgba(255, 228, 194, 0) 0, #ffe4c2 200px, #fbc3b0 40%, #c9b2e8 66%, #8a86d6 86%, #7473c9 100%); }
+/* the evening comes over the bottom of the meadow, so there is no line between them */
+#why { position: relative; z-index: 0; }
+#video { z-index: 1; }
+.plain.video .video-words > h2 { text-shadow: 0 1px 14px rgba(255, 255, 255, .6); }
+.plain.video .video-words > p { color: var(--ink); font-weight: 700; }
+
+/* night hills under everything, on both pages */
+.footer { position: relative; z-index: 2; isolation: isolate; max-width: none; margin: 0; padding: 24px max(20px, calc(50% - 560px)) 30px; color: #fff; background:
+    radial-gradient(circle at 8% 70%, rgba(255,255,255,.9) 0 1.3px, transparent 2.3px),
+    radial-gradient(circle at 36% 86%, rgba(255,255,255,.8) 0 1.1px, transparent 2.1px),
+    radial-gradient(circle at 71% 74%, rgba(255,255,255,.9) 0 1.4px, transparent 2.4px),
+    #57589f; }
+.footer::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: -95px; height: 96px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 96' preserveAspectRatio='none'%3E%3Cpath d='M0 60 C180 8 330 8 520 46 S880 84 1060 34 S1330 4 1440 40 V96 H0Z' fill='%236b6cb8'/%3E%3Cpath d='M0 60 C180 8 330 8 520 46 S880 84 1060 34 S1330 4 1440 40' stroke='%23173247' stroke-width='3' vector-effect='non-scaling-stroke' fill='none'/%3E%3Cpath d='M0 82 C240 44 420 52 640 70 S1060 92 1240 62 S1400 56 1440 66 V96 H0Z' fill='%2357589f'/%3E%3Cpath d='M0 82 C240 44 420 52 640 70 S1060 92 1240 62 S1400 56 1440 66' stroke='%23173247' stroke-width='3' vector-effect='non-scaling-stroke' fill='none'/%3E%3C/svg%3E") center / max(100%, 1100px) 100% no-repeat; }
+.footer-row { max-width: 1120px; margin: 0 auto; }
+.footer .brand { padding: 7px 14px 7px 10px; background: var(--paper); color: var(--ink); border: var(--line); border-radius: 999px; box-shadow: 0 4px 0 var(--ink); }
+.footer .rights { color: #e6e4ff; }
+.footer-links a, .footer .linklike { color: #fff; }
+.footer :focus-visible { outline-color: var(--yellow); }
