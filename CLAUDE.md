@@ -74,6 +74,10 @@ Settings (redesigned 3 December 2026, the user called the loose wrapped buttons 
 
 The person setting up Board Helper is the teacher (said 3 December 2026). Teacher-facing text asks for the **school’s** permission only, never the teacher’s.
 
+## Reading speed (8 December 2026)
+
+Reading uses two speeds: a quick reading without thinking time, then a careful second reading after the board stops changing (`careful` in server/web.rb). On a board with placed writing, new writing is read as a full-width strip (Logic.stripPatch). Pictures get a contrast boost (Logic.boostContrast). An optional own GPU reader (server/own_reader.rb) is set only in `.env`; its address must be https (or local), and its key never goes in the repo or the browser.
+
 ## Progress log
 
 Write everything you do into `PROGRESS.md`: features, fixes, removals, installs, settings and side work (asked for on 3 December 2026). For a feature, in the same commit.
