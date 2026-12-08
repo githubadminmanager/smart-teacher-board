@@ -306,3 +306,23 @@ button { cursor: pointer; }
 .footer .rights { color: #e6e4ff; }
 .footer-links a, .footer .linklike { color: #fff; }
 .footer :focus-visible { outline-color: var(--yellow); }
+
+/* ---------- big screens and projectors (8 December 2026) ----------
+   Sizes are in pixels, so on a big screen the words and cards stayed laptop-sized.
+   They grow with the screen; the 3D backgrounds already fill it and are left alone.
+   Screen-height units grow with zoom too, so those few are divided back by --z. */
+@media (min-width: 1680px) and (min-height: 900px) { :root { --z: 1.15; } }
+@media (min-width: 1900px) and (min-height: 1000px) { :root { --z: 1.3; } }
+@media (min-width: 2200px) and (min-height: 1150px) { :root { --z: 1.5; } }
+@media (min-width: 2500px) and (min-height: 1320px) { :root { --z: 1.7; } }
+@media (min-width: 3200px) and (min-height: 1700px) { :root { --z: 2.1; } }
+@media (min-width: 1680px) and (min-height: 900px) {
+  .nav, .intro-foot, .chapter.side .card, .finish-title, .join-grid, .route,
+  .plain.problem > h2, .plain.problem > p, .whys.is-tree article, .video-words, .video-frame, .footer-row,
+  .road > h2, .ready, .ready-note, body.setup .plain.endings { zoom: var(--z); }
+  .chapter.side .card { top: calc(max(100px, 25svh) / var(--z)); }
+  .video.tall .video-frame { width: min(340px, calc((76vh * 9 / 16 + 30px) / var(--z))); }
+  /* the grid and the footer leave room for the bigger pieces inside them */
+  .plain.video.tall { max-width: calc(1120px * var(--z)); }
+  .footer { padding-inline: max(20px, calc(50% - 560px * var(--z))); }
+}
