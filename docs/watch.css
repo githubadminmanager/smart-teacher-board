@@ -340,3 +340,20 @@ body.reading .side, body.reading #shelf > span { display: none; }
   #stage:not(:fullscreen) > #paper:has(> #board.is-spatial) { aspect-ratio: auto; height: auto; max-height: none; overflow: hidden; container-type: inline-size; }
   #stage:not(:fullscreen) > #paper > #board.is-spatial { margin: 0; }
 }
+
+/* "More" menu in the top bar */
+header .more { position: relative; }
+header .more summary { list-style: none; cursor: pointer; padding: 4px 12px; border: 1.5px solid var(--ink); border-radius: 999px; font-weight: 700; }
+header .more summary::-webkit-details-marker { display: none; }
+header .more summary::after { content: " ▾"; }
+header .more-menu { position: absolute; z-index: 30; inset-inline-end: 0; top: calc(100% + 6px); display: grid; gap: 6px; min-width: 200px; padding: 8px; background: var(--paper); border: 1.5px solid var(--ink); border-radius: 14px; }
+header .more-menu button { width: 100%; text-align: start; }
+header .more-menu button[hidden] { display: none; }
+
+/* AI drawings: each stroke draws in turn, like a hand on the board */
+#chat-log .sketch { display: block; width: 100%; max-width: 460px; margin: 6px 0; background: #fff; border-radius: 10px; }
+.sketch .sk-ink { fill-opacity: 1; stroke-width: .8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: sk-draw .45s cubic-bezier(.23, 1, .32, 1) forwards; }
+.sketch .sk-text { font-family: inherit; font-weight: 700; opacity: 0; animation: sk-show .3s ease-out forwards; }
+@keyframes sk-draw { to { stroke-dashoffset: 0; } }
+@keyframes sk-show { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sketch .sk-ink, .sketch .sk-text { animation: none; stroke-dashoffset: 0; opacity: 1; } }

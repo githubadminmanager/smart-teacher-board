@@ -23,7 +23,7 @@
       questionLabel: 'My question', questionPh: 'For example: how do I solve the first one?', copy: 'Ask my ChatGPT',
       opened: 'ChatGPT is opening with your question. If its message box is empty, paste: the text is copied.', openedNoCopy: 'ChatGPT is opening. If its message box is empty, copy the text below and paste it there.', tooLong: 'The board is long. The text is copied: paste it into ChatGPT.', tooLongNoCopy: 'The board is long. Copy the text below and paste it into ChatGPT.', openChat: 'Open ChatGPT again',
       askNote: 'ChatGPT can be wrong. You need your own account: age 13 or older, and under 18 with a parent’s permission. Do not add names or private details.',
-      prompt: 'I am a school student. Explain step by step in simple words, and help me understand instead of only giving the answer. Answer in the language of my question. The board text may contain mistakes.',
+      prompt: 'I am a school student. Explain step by step in simple words, and help me understand instead of only giving the answer. If a drawing helps, draw a simple labelled diagram. End with one short question to check I understood. Answer in the language of my question. The board text may contain mistakes.',
       pBoard: 'Board text', pHomework: 'Homework', pLesson: 'Lesson', pQuestion: 'My question',
       viewBoard: 'Board', viewList: 'List', pause: 'Pause my screen', resume: 'Back to live',
       pausedMine: 'Your screen is paused. Take your time to copy.', pausedNew: 'Your screen is paused. New writing is waiting.',
@@ -96,7 +96,7 @@
       questionLabel: 'השאלה שלי', questionPh: 'לדוגמה: איך פותרים את הראשון?', copy: 'לשאול את ה־ChatGPT שלי',
       opened: 'ChatGPT נפתח עם השאלה שלך. אם תיבת ההודעה ריקה, מדביקים: הטקסט הועתק.', openedNoCopy: 'ChatGPT נפתח. אם תיבת ההודעה ריקה, מעתיקים את הטקסט שלמטה ומדביקים שם.', tooLong: 'הלוח ארוך. הטקסט הועתק: מדביקים אותו ב־ChatGPT.', tooLongNoCopy: 'הלוח ארוך. מעתיקים את הטקסט שלמטה ומדביקים ב־ChatGPT.', openChat: 'לפתוח שוב את ChatGPT',
       askNote: 'ChatGPT יכול לטעות. צריך חשבון משלך: מגיל 13, ומתחת לגיל 18 באישור הורה. לא להוסיף שמות או פרטים פרטיים.',
-      prompt: 'אני תלמיד/ה בבית ספר. תסבירו שלב אחר שלב במילים פשוטות ותעזרו לי להבין, לא רק לתת תשובה. עונים בשפה של השאלה שלי. בטקסט של הלוח יכולות להיות טעויות.',
+      prompt: 'אני תלמיד/ה בבית ספר. תסבירו שלב אחר שלב במילים פשוטות ותעזרו לי להבין, לא רק לתת תשובה. אם ציור עוזר, תציירו תרשים פשוט עם תוויות. בסוף תשאלו אותי שאלה קצרה כדי לבדוק שהבנתי. עונים בשפה של השאלה שלי. בטקסט של הלוח יכולות להיות טעויות.',
       pBoard: 'טקסט הלוח', pHomework: 'שיעורי בית', pLesson: 'שיעור', pQuestion: 'השאלה שלי',
       viewBoard: 'לוח', viewList: 'רשימה', pause: 'עצירת המסך שלי', resume: 'חזרה לשידור',
       pausedMine: 'המסך שלך עצור. אפשר להעתיק בנחת.', pausedNew: 'המסך שלך עצור. יש כתוב חדש שמחכה.',
@@ -1011,10 +1011,12 @@
   function drawChat() {
     $('board-sent').textContent = t(hasBoard() ? 'sentWith' : 'sentNothing');
     $('chat-log').replaceChildren(...history.map((m) => {
+      if (m.li) return m.li;
       const li = make('li', null, { className: m.role });
-      li.append(make('p', m.text, { dir: 'auto' }));
+      const parts = m.role === 'assistant' && window.Sketch ? Sketch.split(m.text) : [{ text: m.text }];
+      for (const part of parts) li.append(part.shapes ? Sketch.render(part.shapes, document) : make('p', part.text.trim(), { dir: 'auto' }));
       if (m.role === 'assistant') li.append(make('small', t('aiLabel')));
-      return li;
+      return (m.li = li);
     }), ...(asking ? [make('li', t('thinking'), { className: 'assistant' })] : []));
     if ($('chat-log').lastElementChild) $('chat-log').lastElementChild.scrollIntoView({ block: 'nearest' });
   }
@@ -1078,7 +1080,7 @@
     try {
       const board = boardText();
       const { answer } = await api('/api/chat', {
-        model: $('ai-model').value, messages: history.slice(-9), ...(board ? { board: { text: board } } : {})
+        model: $('ai-model').value, messages: history.slice(-9).map(({ role, text }) => ({ role, text })), ...(board ? { board: { text: board } } : {})
       });
       history.push({ role: 'assistant', text: answer });
     } catch (err) {
