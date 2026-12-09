@@ -461,6 +461,23 @@
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
 
+  // Maths and English inside a Hebrew line keep their own left-to-right order.
+  // Without this, "בדיקה: 4 - 10 + 6 = 0" shows as "0 = 6 + 10 - 4".
+  const MATH_RUN = /[0-9A-Za-z(\[√][0-9A-Za-z \t+\-−–=*/^().,:;'"\[\]{}<>≤≥≠≈%·×÷²³¹⁰-⁹⁺⁻₀-₉√∞°πθαβΔ|]*[0-9A-Za-z)\]²³¹⁰-⁹₀-₉%°πθ]/g;
+  const bidiFix = (line) => (/[\u0590-\u05FF]/.test(line) ? line.replace(MATH_RUN, (m) => '\u2066' + m + '\u2069') : line);
+  // A Hebrew line that starts with maths ("x - 3 = 0 או x - 2 = 0") is still a
+  // right-to-left line; one that starts with an English word ("brave - אמיץ") is not.
+  const lineDir = (line) => {
+    const he = line.search(/[\u0590-\u05FF]/);
+    if (he < 0) return 'auto';
+    const latin = line.search(/[A-Za-z0-9]/);
+    if (latin < 0 || he < latin) return 'rtl';
+    MATH_RUN.lastIndex = 0;
+    const first = MATH_RUN.exec(line);
+    MATH_RUN.lastIndex = 0;
+    return first && /[0-9=+<>≤≥≠]/.test(first[0]) ? 'rtl' : 'ltr';
+  };
+
   /* ---------- the board, written like by hand ---------- */
   // New writing wipes in, like a marker passing over it. The whole word is on
   // the page at once, so a slow or hidden tab can never leave half words.
@@ -519,12 +536,14 @@
       const block = spatial ? validBlocks[i] : null;
       let el = nextNodes[i];
       if (!el) {
-        el = nextNodes[i] = make(spatial ? 'div' : 'p', line, { dir: 'auto', ...(spatial ? { className: 'board-block' } : {}) });
+        el = nextNodes[i] = make(spatial ? 'div' : 'p', bidiFix(line), { dir: lineDir(line), ...(spatial ? { className: 'board-block' } : {}) });
         // A brand-new piece gets only the yellow mark, which fades out.
         if (hadBefore) el.classList.add('fresh');
-      } else if (el.textContent !== line) {
-        const grew = el.textContent && line.startsWith(el.textContent);
-        el.textContent = line;
+      } else if ((el.dataset.line || '') !== line) {
+        const had = el.dataset.line || '';
+        const grew = had && line.startsWith(had);
+        el.textContent = bidiFix(line);
+        el.dir = lineDir(line);
         // A line that only grew stays still. Anything else is written in again.
         if (!grew) { el.classList.remove('fresh'); el.classList.remove('written-in'); void el.offsetWidth; el.classList.add('written-in'); }
       }
