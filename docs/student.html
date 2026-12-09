@@ -93,6 +93,7 @@
       </section>
 
       <section id="tab-ask" role="tabpanel" hidden>
+        <div class="tutor-board"><svg id="tutor-svg" viewBox="0 0 100 60" role="img" aria-label=""></svg><button id="tutor-clear" type="button" data-t="boardClear"></button></div>
         <!-- Shown only in the student app, where the student signs in with their own account. -->
         <div id="ai" hidden>
           <div id="ai-start">
@@ -104,7 +105,6 @@
               <label><span data-t="model"></span> <select id="ai-model"></select></label>
               <button id="ai-signout" type="button" data-t="signOut"></button>
             </div>
-            <div class="tutor-board"><svg id="tutor-svg" viewBox="0 0 100 60" role="img" aria-label=""></svg><button id="tutor-clear" type="button" data-t="boardClear"></button></div>
             <ol id="chat-log" aria-live="polite"></ol>
             <p id="board-sent" class="note"></p>
             <form id="chat-form">
@@ -128,6 +128,11 @@
           <textarea id="prompt" rows="6" dir="auto" readonly></textarea>
           <a id="open-chat" class="button" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" data-t="openChat"></a>
         </div>
+        <form id="paste-form">
+          <label for="paste-answer" data-t="pasteLabel"></label>
+          <textarea id="paste-answer" rows="3" dir="auto" required></textarea>
+          <button type="submit" class="main" data-t="pasteDraw"></button>
+        </form>
         <p class="note" data-t="askNote"></p>
         </div>
       </section>
@@ -173,7 +178,7 @@
   </dialog>
   <div id="print-sheet"></div>
   <script src="sketch.js?v=34fab0996a"></script>
-  <script src="watch.js?v=04fcbda48c"></script>
+  <script src="watch.js?v=e5a5a99025"></script>
   <script src="engine.js?v=9b69379d0c"></script>
   <script src="grove.js?v=4d6f08e853"></script>
   <script src="student-world.js?v=c27f7d7579"></script>
