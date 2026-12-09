@@ -57,7 +57,7 @@ Asked for on 3 December 2026: on **Start the lesson** the two giant trees catch 
 
 The setup trees are real 3D (public/js/grove.js, drawn with public/js/toon.js, the website's renderer). The user called the earlier flat trees ugly and colliding: keep decorations out of the card, the top buttons and the cloud guide, and check several screen sizes.
 
-The camera panel has a **temporary Reset progress button** (asked for on 3 December 2026) that replays the setup and tour without deleting the class or its data. Remove it before release.
+The temporary Reset progress button was removed on 9 December 2026 (asked for). Settings rows all share one size and layout; keep it that way.
 
 The camera page (public/dash.css) matches the setup: meadow behind, the 3D trees at the sides, the camera framed as a wooden board, the cloud waiting on the right tree. It stays a one-column page with no homework, lessons, study or chat panels.
 
