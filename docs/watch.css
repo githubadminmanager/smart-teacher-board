@@ -124,7 +124,7 @@ main { display: grid; grid-template-columns: minmax(0, 2.5fr) minmax(270px, 1fr)
 #board {
   flex: 1; min-height: 0; overflow-y: auto; padding: 22px 28px;
   /* handwriting-like faces; each letter falls back to the next one that has it */
-  font-family: "Playpen Sans Hebrew", "Gveret Levin", "Bradley Hand", "Segoe Print", "Corsiva Hebrew", "Comic Sans MS", cursive;
+  font-family: "Board Sup", "Playpen Sans Hebrew", "Gveret Levin", "Bradley Hand", "Segoe Print", "Corsiva Hebrew", "Comic Sans MS", cursive;
   font-size: var(--writing); line-height: 1.65; color: var(--ink-pen);
   background: linear-gradient(125deg, #ffffff 0 42%, var(--glare) 54%, #ffffff 66% 100%);
 }
@@ -361,3 +361,14 @@ header .more-menu button[hidden] { display: none; }
 @keyframes sk-show { to { opacity: 1; } }
 @keyframes sk-erase { from { opacity: 1; } to { opacity: 0; filter: blur(1px); } }
 @media (prefers-reduced-motion: reduce) { .sk-ink, .sk-text { animation-duration: .01s; } }
+
+/* a saved lesson's board, shown on the board */
+#back-live { background: var(--marker); border: 2.5px solid var(--ink); font-weight: 900; padding: 6px 16px; border-radius: 999px; }
+#back-live:hover { background: var(--marker-tint); }
+.saved-board { margin-block: 10px; padding: 10px; border-radius: 14px; border: 1.5px solid #dbe7e3; background: #f6faf9; }
+.saved-board.is-showing { background: var(--marker-tint); border-color: var(--ink); }
+.saved-board > button { font-weight: 800; }
+.saved-board .written { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; margin-block-end: 0; }
+
+/* superscripts and subscripts all from one font, so "2⁻¹" has no gap */
+@font-face { font-family: "Board Sup"; src: local("Arial Unicode MS"), local("Segoe UI"), local("DejaVu Sans"), local("Roboto"); unicode-range: U+00B2-00B3, U+00B9, U+2070-209F; }
