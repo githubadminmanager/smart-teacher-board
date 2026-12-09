@@ -152,8 +152,9 @@ body > header .controls { align-items: center; }
 body > header .controls > *, body > header .more { margin-block: 0; align-self: center; }
 @media (min-width: 821px) {
   body > header { flex-wrap: nowrap; align-items: center; }
-  /* the board starts level with the panel beside it */
-  body > main:has(.lesson-bar #title:not(:empty)) .side,
-  body > main:has(.lesson-bar #lesson:not(:empty)) .side,
-  body > main:has(.lesson-bar #updated:not(:empty)) .side { margin-top: var(--side-drop, 58px); }
+  /* the buttons in the middle, the name at one side and Switch class at the other */
+  body > header { display: grid; grid-template-columns: 1fr auto 1fr; padding-block: 14px 8px; }
+  body > header h1 { justify-self: start; }
+  body > header .controls { justify-self: center; margin-inline: 0; }
+  body > header #new-class { justify-self: end; }
 }

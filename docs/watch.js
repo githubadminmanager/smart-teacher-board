@@ -909,6 +909,21 @@
       poly.setAttribute('points', v.map((n, i) => (i % 2 ? (n + dy).toFixed(2) : n)).join(' '));
     }
   }
+  // Beside the board, the panel starts level with the board itself, however
+  // tall the lesson line above the board is.
+  function alignSide() {
+    const side = document.querySelector('main .side'), live = document.querySelector('main .live');
+    if (!side || !live) return;
+    side.style.marginTop = '';
+    const beside = side.getBoundingClientRect().top < live.getBoundingClientRect().bottom - 10;
+    if (beside) side.style.marginTop = Math.max(0, $('stage').getBoundingClientRect().top - side.getBoundingClientRect().top) + 'px';
+  }
+  if (window.ResizeObserver) {
+    const watchSide = new ResizeObserver(() => requestAnimationFrame(alignSide));
+    for (const el of document.querySelectorAll('main .live, main .lesson-bar, #stage')) watchSide.observe(el);
+  }
+  window.addEventListener('resize', alignSide);
+
   // The board changes size with the window, full screen and A− / A+.
   if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(untangle)).observe($('paper'));
   document.fonts?.ready.then(untangle);
