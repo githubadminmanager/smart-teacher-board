@@ -395,3 +395,6 @@ header .more-menu button[hidden] { display: none; }
 .nb-table { border-collapse: collapse; margin-inline: auto; font-size: var(--letter); line-height: calc(var(--tall) - 1px); }
 /* (the borders take a little room, so a row is exactly its notebook lines tall) */
 .nb-table td { box-sizing: border-box; height: calc(var(--tall) * var(--lines)); border: 1.5px solid #16327a; padding: 0 10px; vertical-align: top; white-space: pre; }
+
+/* Hebrew only for now (9 December 2026): no language button */
+#lang-toggle[hidden], #language[hidden] { display: none !important; }

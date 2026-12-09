@@ -281,7 +281,7 @@
   let lang = 'en';
   try {
     const qLang = new URLSearchParams(window.location.search).get('lang');
-    lang = qLang || localStorage.getItem('bh-door-lang') || ((navigator.language || '').startsWith('he') ? 'he' : 'en');
+    lang = 'he'; // Hebrew only for now (9 December 2026)
   } catch (e) { /* storage blocked */ }
   if (!TEXT[lang]) lang = 'en';
 

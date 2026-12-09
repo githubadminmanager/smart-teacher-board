@@ -162,7 +162,7 @@
   };
 
   let lang = (navigator.language || '').startsWith('he') ? 'he' : 'en';
-  try { lang = localStorage.getItem('watch-lang') || lang; } catch (e) { /* storage blocked */ }
+  lang = 'he'; // Hebrew only for now (9 December 2026)
   const t = (key) => WORDS[lang][key];
 
   let screen = null, shown = '', state = 'waiting';

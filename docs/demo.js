@@ -18,7 +18,7 @@
       board: ['פונקציה ליניארית', 'y = mx + b', 'm הוא השיפוע', 'b הוא המקום שבו הישר חוצה את ציר y', 'דוגמה: y = 3x − 4  ←  (0, −4)', 'לפתוח את ספר המתמטיקה בעמוד 48'] }
   };
   let lang = 'en';
-  try { lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('bh-door-lang') || ((navigator.language || '').startsWith('he') ? 'he' : 'en'); } catch (e) { /* storage blocked */ }
+  try { lang = 'he'; // Hebrew only for now (9 December 2026) } catch (e) { /* storage blocked */ }
   if (!WORDS[lang]) lang = 'en';
   const t = (key) => WORDS[lang][key];
   let timer = null, shown = 0;
