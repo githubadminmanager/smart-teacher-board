@@ -465,7 +465,7 @@
     $('title').dir = viewing ? (lang === 'he' ? 'rtl' : 'ltr') : 'auto';
     $('title').textContent = frozen.title || (frozen.board > 0 ? say('current', frozen.board) : '');
     $('no-writing').textContent = t(frozen.finished ? 'finished' : 'noText');
-    write(frozen.text || '', view === 'board' ? frozen.blocks || [] : [], view === 'board' ? frozen.lines || [] : []);
+    write(view === 'board' ? frozen.text || '' : listText(frozen), view === 'board' ? frozen.blocks || [] : [], view === 'board' ? frozen.lines || [] : []);
     const homework = data.homework || [];
     $('no-homework').hidden = homework.length > 0;
     $('hw-badge').hidden = !homework.length;
@@ -498,7 +498,7 @@
 
   // Maths and English inside a Hebrew line keep their own left-to-right order.
   // Without this, "בדיקה: 4 - 10 + 6 = 0" shows as "0 = 6 + 10 - 4".
-  const MATH_RUN = /[0-9A-Za-z(\[√][0-9A-Za-z \t+\-−–=*/^().,:;'"\[\]{}<>≤≥≠≈%·×÷²³¹⁰-⁹⁺⁻₀-₉√∞°πθαβΔ|]*[0-9A-Za-z)\]²³¹⁰-⁹₀-₉%°πθ]/g;
+  const MATH_RUN = /[0-9A-Za-z(\[√*][0-9A-Za-z \t+\-−–=*/^().,:;'"\[\]{}<>≤≥≠≈%·×÷²³¹⁰-⁹⁺⁻₀-₉√∞°πθαβΔ|]*[0-9A-Za-z)\]²³¹⁰-⁹₀-₉%°πθ]/g;
   // A list number ("1. ") at the start belongs to the line, not to the maths after it.
   const listMark = (line) => (/^\s*\d{1,2}[.)]\s+/.exec(line) || [''])[0];
   const bidiFix = (line) => {
@@ -522,6 +522,75 @@
     MATH_RUN.lastIndex = 0;
     return first && /[0-9=+<>≤≥≠]/.test(first[0]) ? 'rtl' : 'ltr';
   };
+
+  /* ---------- the List view: the board read like a person reads it ---------- */
+  // The board is split into side-by-side parts where a clear gap runs down it
+  // (a column of notes, a table, a second column). Each part is read from the
+  // top, row by row, and a row is one line: a table row stays together. Parts
+  // go in the board's direction, right first on a Hebrew board.
+  // A table (long lines across and down) is one part, and its row lines say
+  // which row each piece is in.
+  function readingRows(blocks, rtl, lines = []) {
+    const items = blocks.filter((b) => b && String(b.text || '').trim()).map((b) => {
+      const text = String(b.text).trim(), size = Number(b.size) || 1;
+      const wide = Math.max(...text.split('\n').map((l) => l.length)) * 0.0095 * size;
+      const x = Number(b.x) || 0;
+      return { text: text.replace(/\s*\n\s*/g, ' '), x, y: Number(b.y) || 0, left: x - wide / 2, right: x + wide / 2, tall: 0.07 * size * text.split('\n').length };
+    });
+    const parts = [];
+    const ends = (l) => { const xs = l.filter((_, i) => i % 2 === 0), ys = l.filter((_, i) => i % 2 === 1); return { l: Math.min(...xs), r: Math.max(...xs), t: Math.min(...ys), b: Math.max(...ys) }; };
+    const long = lines.filter((l) => Array.isArray(l) && l.length >= 4).map(ends);
+    const flat = long.filter((e) => e.r - e.l > 0.15 && e.b - e.t < (e.r - e.l) / 3);
+    const up = long.filter((e) => e.b - e.t > 0.15 && e.r - e.l < (e.b - e.t) / 3);
+    let rest = items;
+    if (flat.length && up.length) {
+      const box = { l: Math.min(...flat.map((e) => e.l)), r: Math.max(...flat.map((e) => e.r)), t: Math.min(...up.map((e) => e.t)), b: Math.max(...up.map((e) => e.b)) };
+      const inTable = items.filter((it) => it.x >= box.l && it.x <= box.r && it.y >= box.t - 0.03 && it.y <= box.b);
+      if (inTable.length) {
+        rest = items.filter((it) => !inTable.includes(it));
+        const cuts = flat.map((e) => (e.t + e.b) / 2).sort((a, b) => a - b);
+        const byRow = new Map();
+        for (const it of inTable) {
+          const k = cuts.filter((c) => c < it.y + 0.02).length;
+          if (!byRow.has(k)) byRow.set(k, []);
+          byRow.get(k).push(it);
+        }
+        parts.push({ left: box.l, right: box.r, rows: [...byRow.keys()].sort((a, b) => a - b).map((k) => byRow.get(k)) });
+      }
+    }
+    const loose = [];
+    for (const it of [...rest].sort((a, b) => a.left - b.left)) {
+      const last = loose[loose.length - 1];
+      if (last && it.left < last.right + 0.08) { last.items.push(it); last.right = Math.max(last.right, it.right); }
+      else loose.push({ right: it.right, items: [it] });
+    }
+    parts.push(...loose);
+    for (const part of parts) if (part.left === undefined) part.left = Math.min(...part.items.map((it) => it.left));
+    parts.sort((a, b) => (rtl ? b.left - a.left : a.left - b.left));
+    const order = (row) => row.sort((a, b) => (rtl ? b.x - a.x : a.x - b.x));
+    return parts.map((part) => {
+      if (part.rows) return part.rows.map(order);
+      const rows = [];
+      for (const it of part.items.sort((a, b) => a.y - b.y)) {
+        const row = rows[rows.length - 1];
+        // the same row: it starts before the row's first piece has ended
+        if (row && it.y < row.y + row.tall * 0.6) row.items.push(it);
+        else rows.push({ y: it.y, tall: it.tall, items: [it] });
+      }
+      return rows.map((row) => order(row.items));
+    });
+  }
+
+  function listText(data) {
+    const blocks = Array.isArray(data.blocks) ? data.blocks : [];
+    if (!blocks.length) return data.text || '';
+    const rtl = /[\u0590-\u05ff]/.test(blocks.map((b) => b.text).join(' '));
+    // Pieces of one row are spaced apart, each kept in its own direction, and a
+    // blank line comes between parts. On a Hebrew board every row starts at the
+    // right (the mark at the start), also a row of only maths.
+    const piece = (t) => (rtl ? '\u2068' + t + '\u2069' : t);
+    return readingRows(blocks, rtl, data.lines || []).map((rows) => rows.map((pieces) => (rtl ? '\u200f' : '') + pieces.map((it) => piece(it.text)).join('   •   ')).join('\n')).join('\n\n');
+  }
 
   /* ---------- the board, written like by hand ---------- */
   // New writing wipes in, like a marker passing over it. The whole word is on
@@ -1648,19 +1717,31 @@
   const nbRtl = (data) => /[\u0590-\u05ff]/.test([data.text, data.title].join(' '));
 
   // The board as a list of pieces in the order a person would read them.
+  // (The same reading as the List view: part by part, a table row as one line.)
   function nbPieces(data, rtl) {
-    const blocks = Array.isArray(data.blocks) && data.blocks.length
-      ? data.blocks.filter((b) => b && String(b.text || '').trim()).map((b) => ({ text: String(b.text).trim(), x: Number(b.x) || 0, y: Number(b.y) || 0, size: Number(b.size) || 1 }))
-      : String(data.text || '').split('\n').map((l) => l.trim()).filter(Boolean).map((text, i) => ({ text, x: 0.5, y: i * 0.08, size: 1 }));
-    blocks.sort((a, b) => (Math.abs(a.y - b.y) < 0.05 ? (rtl ? b.x - a.x : a.x - b.x) : a.y - b.y));
-    return blocks;
+    if (!Array.isArray(data.blocks) || !data.blocks.length) {
+      return String(data.text || '').split('\n').map((l) => l.trim()).filter(Boolean).map((text, i) => ({ text, x: 0.5, y: i * 0.08, size: 1 }));
+    }
+    const sizes = new Map(data.blocks.map((b) => [String(b.text || '').trim().replace(/\s*\n\s*/g, ' '), Number(b.size) || 1]));
+    return readingRows(data.blocks, rtl, data.lines || []).flatMap((rows) => rows.map((row, i) => ({
+      text: row.map((it) => it.text).join('  •  '), x: row[0].x, y: Math.min(...row.map((it) => it.y)),
+      size: Math.max(...row.map((it) => sizes.get(it.text) || 1)), newPart: i === 0
+    })));
   }
+  // A table's own lines are not a drawing in the notebook: its rows are written.
+  const nbStrokes = (data) => {
+    const all = Array.isArray(data.lines) ? data.lines.filter((l) => Array.isArray(l) && l.length >= 4) : [];
+    const ends = (l) => { const xs = l.filter((_, i) => i % 2 === 0), ys = l.filter((_, i) => i % 2 === 1); return [Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)]; };
+    const flat = all.filter((l) => { const [w, h] = ends(l); return w > 0.15 && h < w / 3; });
+    const up = all.filter((l) => { const [w, h] = ends(l); return h > 0.15 && w < h / 3; });
+    return flat.length && up.length ? all.filter((l) => !flat.includes(l) && !up.includes(l) && ends(l)[0] + ends(l)[1] > 0.12) : all;
+  };
 
   function nbRows(data, size, rtl, words) {
     const { perLine } = NB_SIZES[size];
     let pieces = nbPieces(data, rtl);
     // the drawing, and the short labels that belong to it
-    const strokes = Array.isArray(data.lines) ? data.lines.filter((l) => Array.isArray(l) && l.length >= 4) : [];
+    const strokes = nbStrokes(data);
     let drawing = null;
     if (strokes.length) {
       const xs = strokes.flatMap((l) => l.filter((_, i) => i % 2 === 0)), ys = strokes.flatMap((l) => l.filter((_, i) => i % 2 === 1));
@@ -1693,14 +1774,17 @@
     let lastY = null;
     for (const piece of pieces) {
       // a clear space on the board stays a space in the notebook
-      if (lastY !== null && piece.y - lastY > 0.17 && rows[rows.length - 1].kind !== 'blank') rows.push({ kind: 'blank' });
+      if (((lastY !== null && piece.y - lastY > 0.17) || (piece.newPart && rows.length > 2)) && rows[rows.length - 1].kind !== 'blank') rows.push({ kind: 'blank' });
       lastY = piece.kind === 'drawing' ? null : piece.y;
       if (piece.kind === 'drawing') {
         if (rows[rows.length - 1].kind !== 'blank') rows.push({ kind: 'blank' });
         rows.push(piece, { kind: 'blank' });
         continue;
       }
-      rows.push(...nbTextRows(piece.text, perLine));
+      // a row of the board that does not fit one line: each of its pieces on its own line
+      const row = piece.text.split('  •  ').join(' • ');
+      const cells = row.length > perLine ? piece.text.split('  •  ') : [row];
+      for (const cell of cells) rows.push(...nbTextRows(cell, perLine));
     }
     nbHomeworkRows(rows, homework.map((p) => p.text), perLine, words);
     while (rows.length && rows[rows.length - 1].kind === 'blank') rows.pop();
@@ -1824,7 +1908,9 @@
     const date = new Date().toLocaleDateString(lang === 'he' ? 'he-IL' : 'en-GB', { day: 'numeric', month: 'numeric', year: 'numeric' });
     const head = make('p', [nb.subject, date].filter(Boolean).join(' · '), { className: 'nb-date', dir: 'auto' });
     const body = pages[nb.page].map((row) => {
-      const el = make('div', row.kind === 'drawing' || row.kind === 'blank' ? null : row.text, { className: 'nb-row ' + row.kind, dir: row.kind === 'maths' ? 'ltr' : 'auto' });
+      // a row with Hebrew in a Hebrew notebook is written from the right, its maths kept in order
+      const he = sheet.dir === 'rtl' && /[\u0590-\u05ff]/.test(row.text || '');
+      const el = make('div', row.kind === 'drawing' || row.kind === 'blank' ? null : he ? bidiFix(row.text) : row.text, { className: 'nb-row ' + row.kind, dir: row.kind === 'maths' ? 'ltr' : he ? 'rtl' : 'auto' });
       if (row.kind === 'drawing') { el.style.setProperty('--rows', row.rows); el.append(nbDrawing(row)); }
       if (now >= 0) el.classList.add(row.index === now ? 'now' : row.index < now ? 'done' : 'later');
       return el;
