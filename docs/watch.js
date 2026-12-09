@@ -645,18 +645,88 @@
     el.style.top = (top * 100).toFixed(2) + '%';
   }
 
-  // Board lines (a table, a graph) in board pixels.
+  // Board lines (a table, a graph) in board pixels. Short ones (arrows,
+  // underlines) belong next to their writing, so they are left out.
   function lineSegments(board) {
     const W = board.clientWidth, H = board.clientHeight, segs = [];
     for (const poly of board.querySelectorAll('.board-lines polyline')) {
       const p = (poly.getAttribute('points') || '').split(/[\s,]+/).map(Number);
+      const xs = p.filter((_, i) => i % 2 === 0), ys = p.filter((_, i) => i % 2 === 1);
+      if (Math.hypot((Math.max(...xs) - Math.min(...xs)) / 100 * W, (Math.max(...ys) - Math.min(...ys)) / 100 * H) < Math.min(W, H) * 0.2) continue;
       for (let i = 0; i + 3 < p.length; i += 2) segs.push([p[i] / 100 * W, p[i + 1] / 100 * H, p[i + 2] / 100 * W, p[i + 3] / 100 * H]);
     }
     return segs;
   }
 
-  // Handwriting on the board is smaller than typed text, so a piece that a table
-  // line would cut through is made a little smaller, until the line misses it.
+  // The long straight lines of a table, in board pixels: walls between columns
+  // (upright) and between rows (flat). Arrows and underlines are too short.
+  function tableWalls(board) {
+    const W = board.clientWidth, H = board.clientHeight, up = [], flat = [];
+    for (const poly of board.querySelectorAll('.board-lines polyline')) {
+      const v = (poly.getAttribute('points') || '').split(/[\s,]+/).map(Number);
+      const pts = [];
+      for (let i = 0; i + 1 < v.length; i += 2) pts.push([v[i] / 100 * W, v[i + 1] / 100 * H]);
+      if (pts.length < 2) continue;
+      const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+      const wide = Math.max(...xs) - Math.min(...xs), tall = Math.max(...ys) - Math.min(...ys);
+      if (tall > wide * 3 && tall > H * 0.12) up.push(pts.sort((a, b) => a[1] - b[1]));
+      else if (wide > tall * 3 && wide > W * 0.15) flat.push(pts.sort((a, b) => a[0] - b[0]));
+    }
+    return { up, flat };
+  }
+  // Where a wall is at a height (upright) or across (flat), or null past its ends.
+  // (A little past the ends counts: a table's top line is often drawn short.)
+  function wallAt(pts, at, k, near) {
+    const j = 1 - k;
+    if (at < pts[0][j] - near || at > pts[pts.length - 1][j] + near) return null;
+    if (at <= pts[0][j]) return pts[0][k];
+    if (at >= pts[pts.length - 1][j]) return pts[pts.length - 1][k];
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i];
+      if (at <= b[j]) return a[k] + (b[k] - a[k]) * ((at - a[j]) / ((b[j] - a[j]) || 1));
+    }
+    return null;
+  }
+  // A piece of writing in a table stays inside its cell, as it was written: it is
+  // made smaller until it fits between the walls, then moved off them.
+  function fitCell(el, board, walls) {
+    el.dataset.fit = '1';
+    if (!el.dataset.font || (!walls.up.length && !walls.flat.length)) return;
+    const pad = 4, W = board.clientWidth, H = board.clientHeight;
+    const cell = () => {
+      const L = el.offsetLeft, T = el.offsetTop, cx = L + el.offsetWidth / 2, cy = T + el.offsetHeight / 2;
+      let left = 0, right = W, top = 0, bottom = H;
+      for (const w of walls.up) {
+        const x = wallAt(w, cy, 0, el.offsetHeight / 2 + H * 0.03);
+        if (x === null) continue;
+        if (x < cx) left = Math.max(left, x); else right = Math.min(right, x);
+      }
+      for (const w of walls.flat) {
+        const y = wallAt(w, cx, 1, W * 0.02);
+        if (y === null) continue;
+        if (y < cy) top = Math.max(top, y); else bottom = Math.min(bottom, y);
+      }
+      return { left, right, top, bottom };
+    };
+    let c = cell(), fit = 1;
+    const room = Math.min((c.right - c.left - pad * 2) / el.offsetWidth, (c.bottom - c.top - pad * 2) / el.offsetHeight);
+    if (room < 1) {
+      fit = Math.max(0.5, room);
+      el.dataset.fit = fit.toFixed(2);
+      el.style.fontSize = `max(11px, calc(${el.dataset.font} * ${el.dataset.fit}))`;
+      settle(el, board);
+      c = cell();
+    }
+    const w = el.offsetWidth, h = el.offsetHeight;
+    const L = Math.min(Math.max(el.offsetLeft, c.left + pad), Math.max(c.left + pad, c.right - pad - w));
+    const T = Math.min(Math.max(el.offsetTop, c.top + pad), Math.max(c.top + pad, c.bottom - pad - h));
+    el.style.left = (L / W * 100).toFixed(2) + '%';
+    el.style.top = (T / H * 100).toFixed(2) + '%';
+  }
+
+  // Handwriting on the board is smaller than typed text, so a piece that a
+  // line (of a graph or a drawing) would cut through is made a little smaller,
+  // until the line misses it.
   function offLines(el, board, segs) {
     if (!segs.length || !el.dataset.font) return;
     const cuts = () => {
@@ -674,9 +744,9 @@
         return x > L + pad && x < R - pad;
       });
     };
-    el.style.fontSize = `calc(${el.dataset.font})`;
+    const fit = Number(el.dataset.fit) || 1;
     for (let f = 0.9; f >= 0.55 && cuts(); f -= 0.07) {
-      el.style.fontSize = `max(12px, calc(${el.dataset.font} * ${f.toFixed(2)}))`;
+      el.style.fontSize = `max(11px, calc(${el.dataset.font} * ${(f * fit).toFixed(2)}))`;
       settle(el, board);
     }
   }
@@ -713,7 +783,7 @@
   // scrolled. The writing keeps its size. If two still touch, the lower one
   // moves down just far enough to be readable.
   // table: the narrowest board where writing has the same size as on a laptop (16px / 0.033)
-  const ROOM = { smallest: 680, most: 3, step: 1.15, table: 485 };
+  const ROOM = { smallest: 485, most: 3, step: 1.15, table: 485 };
   function untangle() {
     const board = $('board'), paper = $('paper');
     board.style.zoom = '';
@@ -763,8 +833,14 @@
   function place(board, phone) {
     // Pinned pieces (moved by hand on the admin page) come first and never move.
     const blocks = pieces(board).sort((a, b) => (b.dataset.pinned === '1') - (a.dataset.pinned === '1') || a.dataset.y - b.dataset.y || a.dataset.x - b.dataset.x);
-    const segs = lineSegments(board);
-    for (const el of blocks) { el.style.marginTop = '0px'; settle(el, board); offLines(el, board, segs); }
+    const segs = lineSegments(board), walls = tableWalls(board);
+    for (const el of blocks) {
+      el.style.marginTop = '0px';
+      if (el.dataset.font) el.style.fontSize = `calc(${el.dataset.font})`;
+      settle(el, board);
+      fitCell(el, board, walls);
+      offLines(el, board, segs);
+    }
     const placed = [];
     let crowded = false;
     const edge = board.getBoundingClientRect();
