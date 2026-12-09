@@ -331,7 +331,8 @@
   $('note-search').addEventListener('input', () => { search = $('note-search').value.trim(); $('quiz-box').hidden = true; drawLessons(); });
 
   /* ---------- the whole board at once ---------- */
-  let wholeBoard = false;
+  // The whole board fits the screen by default, like looking at the real one.
+  let wholeBoard = true;
   $('whole').addEventListener('click', () => { wholeBoard = !wholeBoard; untangle(); });
 
   /* ---------- saved lessons, in a folder for each subject ---------- */
@@ -537,7 +538,8 @@
         el.dataset.y = y;
         el.dataset.size = size;
         // The size follows the width of the board, as it does on the real one.
-        el.style.fontSize = `calc(max(16px, var(--base, 680px) * 0.033) * ${size} * var(--size))`;
+        el.dataset.font = `max(16px, var(--base, 680px) * 0.033) * ${size} * var(--size)`;
+        el.style.fontSize = `calc(${el.dataset.font})`;
       }
     }
     // Elements no longer written go; the others are not re-ordered, so a word that
@@ -576,6 +578,42 @@
     const top = Math.max(0.01, Math.min(Number(el.dataset.y), 0.99 - tall));
     el.style.left = (left * 100).toFixed(2) + '%';
     el.style.top = (top * 100).toFixed(2) + '%';
+  }
+
+  // Board lines (a table, a graph) in board pixels.
+  function lineSegments(board) {
+    const W = board.clientWidth, H = board.clientHeight, segs = [];
+    for (const poly of board.querySelectorAll('.board-lines polyline')) {
+      const p = (poly.getAttribute('points') || '').split(/[\s,]+/).map(Number);
+      for (let i = 0; i + 3 < p.length; i += 2) segs.push([p[i] / 100 * W, p[i + 1] / 100 * H, p[i + 2] / 100 * W, p[i + 3] / 100 * H]);
+    }
+    return segs;
+  }
+
+  // Handwriting on the board is smaller than typed text, so a piece that a table
+  // line would cut through is made a little smaller, until the line misses it.
+  function offLines(el, board, segs) {
+    if (!segs.length || !el.dataset.font) return;
+    const cuts = () => {
+      const L = el.offsetLeft, T = el.offsetTop, R = L + el.offsetWidth, B = T + el.offsetHeight, pad = 3;
+      return segs.some(([x1, y1, x2, y2]) => {
+        if (Math.abs(x2 - x1) >= Math.abs(y2 - y1)) {
+          if (Math.max(x1, x2) < L + pad || Math.min(x1, x2) > R - pad) return false;
+          const xm = Math.min(Math.max((L + R) / 2, Math.min(x1, x2)), Math.max(x1, x2));
+          const y = y1 + (y2 - y1) * ((xm - x1) / ((x2 - x1) || 1));
+          return y > T + pad && y < B - pad;
+        }
+        if (Math.max(y1, y2) < T + pad || Math.min(y1, y2) > B - pad) return false;
+        const ym = Math.min(Math.max((T + B) / 2, Math.min(y1, y2)), Math.max(y1, y2));
+        const x = x1 + (x2 - x1) * ((ym - y1) / ((y2 - y1) || 1));
+        return x > L + pad && x < R - pad;
+      });
+    };
+    el.style.fontSize = `calc(${el.dataset.font})`;
+    for (let f = 0.9; f >= 0.55 && cuts(); f -= 0.07) {
+      el.style.fontSize = `calc(${el.dataset.font} * ${f.toFixed(2)})`;
+      settle(el, board);
+    }
   }
 
   // The pieces of writing on the board (the drawing is not one of them).
@@ -649,7 +687,8 @@
   function place(board, phone) {
     // Pinned pieces (moved by hand on the admin page) come first and never move.
     const blocks = pieces(board).sort((a, b) => (b.dataset.pinned === '1') - (a.dataset.pinned === '1') || a.dataset.y - b.dataset.y || a.dataset.x - b.dataset.x);
-    for (const el of blocks) { el.style.marginTop = '0px'; settle(el, board); }
+    const segs = lineSegments(board);
+    for (const el of blocks) { el.style.marginTop = '0px'; settle(el, board); offLines(el, board, segs); }
     const placed = [];
     let crowded = false;
     const edge = board.getBoundingClientRect();
@@ -667,7 +706,8 @@
       // pushed far from its place, off the bottom, or squeezed onto more lines
       const oneLine = parseFloat(getComputedStyle(el).fontSize) * 1.4;
       // (on a narrow phone a long line is expected to take two lines)
-      if (down > box.height * 0.6 || box.bottom > edge.bottom + 1 || (!phone && box.height > oneLine * 1.7 && !el.textContent.includes('\n') && el.offsetWidth > board.clientWidth * 0.8)) crowded = true;
+      // any push moves writing off its line on the board (across table lines), so the board grows instead
+      if (down > 2 || box.bottom > edge.bottom + 1 || (!phone && box.height > oneLine * 1.7 && !el.textContent.includes('\n') && el.offsetWidth > board.clientWidth * 0.8)) crowded = true;
       placed.push(box);
     }
     return crowded;
