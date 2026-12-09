@@ -65,6 +65,7 @@
       nbWriteMaths: 'Write this on its own line, from left to right.',
       nbSameThing: 'It goes on: keep writing on the next line.',
       nbWriteDrawing: 'Keep {n} lines free and copy this drawing.',
+      nbWriteTable: 'Draw the table over {n} lines and fill in its cells.',
       nbWriteHomeworkTitle: 'Write “Homework” and draw a box under it for what comes next.',
       nbDrawingLabel: 'The drawing from the board',
       nbByApp: 'The title is the topic the AI found. The page is fitted by the app. Check it with the board: it can have mistakes.',
@@ -138,6 +139,7 @@
       nbWriteMaths: 'כותבים את זה בשורה נפרדת, משמאל לימין.',
       nbSameThing: 'זה ממשיך: כותבים בשורה הבאה.',
       nbWriteDrawing: 'משאירים {n} שורות ומעתיקים את הציור.',
+      nbWriteTable: 'מציירים את הטבלה על {n} שורות וממלאים את התאים.',
       nbWriteHomeworkTitle: 'כותבים ״שיעורי בית״ ומסמנים מסגרת למה שבא אחר כך.',
       nbDrawingLabel: 'הציור מהלוח',
       nbByApp: 'הכותרת היא הנושא שה-AI מצא. את העמוד מסדרת האפליקציה. בודקים מול הלוח, יכולות להיות טעויות.',
@@ -465,13 +467,10 @@
     $('title').dir = viewing ? (lang === 'he' ? 'rtl' : 'ltr') : 'auto';
     $('title').textContent = frozen.title || (frozen.board > 0 ? say('current', frozen.board) : '');
     $('no-writing').textContent = t(frozen.finished ? 'finished' : 'noText');
-    const listed = view !== 'board' && Array.isArray(frozen.blocks) && frozen.blocks.length;
-    if (listed) listBoard(frozen);
+    if (view === 'list') nbInline(frozen);
     else {
-      $('board').classList.remove('is-list');
-      $('board').removeAttribute('dir');
-      if (view !== 'board') $('board').replaceChildren();
-      write(frozen.text || '', view === 'board' ? frozen.blocks || [] : [], view === 'board' ? frozen.lines || [] : []);
+      nbInlineOff();
+      write(frozen.text || '', frozen.blocks || [], frozen.lines || []);
     }
     const homework = data.homework || [];
     $('no-homework').hidden = homework.length > 0;
@@ -589,40 +588,6 @@
       }
       return rows.map((row) => order(row.items));
     });
-  }
-
-  // The List view as it is copied into a notebook: a table is drawn as a real
-  // table (its columns from the board's lines, each cell with its own lines),
-  // the rest row by row. Built again only when the writing changed (draw).
-  function listBoard(data) {
-    const board = $('board');
-    const blocks = Array.isArray(data.blocks) ? data.blocks.filter((b) => b && String(b.text || '').trim()) : [];
-    const rtl = /[\u0590-\u05ff]/.test(blocks.map((b) => b.text).join(' '));
-    board.classList.remove('is-spatial');
-    board.classList.add('is-list');
-    // a Hebrew board starts at the right, also when a wide table scrolls sideways
-    board.dir = rtl ? 'rtl' : 'auto';
-    const out = [];
-    for (const rows of readingRows(blocks, rtl, data.lines || [])) {
-      if (out.length) out.push(make('p', '', { className: 'list-gap' }));
-      if (rows.cols) {
-        const table = make('table', null, { className: 'list-table', dir: rtl ? 'rtl' : 'ltr' });
-        for (const row of rows) {
-          const cells = Array.from({ length: rows.cols }, () => []);
-          for (const it of row) cells[Math.min(rows.cols - 1, it.col)].push(it.raw);
-          if (rtl) cells.reverse();
-          const tr = make('tr');
-          for (const texts of cells) tr.append(make('td', fixText(texts.join('\n')), { dir: rtl ? 'rtl' : 'auto' }));
-          table.append(tr);
-        }
-        out.push(table);
-      } else {
-        for (const row of rows) out.push(make('p', (rtl ? '\u200f' : '') + row.map((it) => (rtl ? '\u2068' + fixText(it.text) + '\u2069' : it.text)).join('\u2003\u2003'), { dir: rtl ? 'rtl' : 'auto' }));
-      }
-    }
-    board.replaceChildren(...out);
-    $('no-writing').hidden = out.length > 0;
-    untangle();
   }
 
   /* ---------- the board, written like by hand ---------- */
@@ -1756,8 +1721,16 @@
       return String(data.text || '').split('\n').map((l) => l.trim()).filter(Boolean).map((text, i) => ({ text, x: 0.5, y: i * 0.08, size: 1 }));
     }
     const sizes = new Map(data.blocks.map((b) => [String(b.text || '').trim().replace(/\s*\n\s*/g, ' '), Number(b.size) || 1]));
-    return readingRows(data.blocks, rtl, data.lines || []).flatMap((rows) => rows.map((row, i) => ({
-      text: row.map((it) => it.text).join('  •  '), x: row[0].x, y: Math.min(...row.map((it) => it.y)),
+    return readingRows(data.blocks, rtl, data.lines || []).flatMap((rows) => rows.cols ? [{
+      kind: 'table', text: '', size: 1, newPart: true, x: rows[0][0].x, y: Math.min(...rows.flat().map((it) => it.y)),
+      grid: rows.map((row) => {
+        const cells = Array.from({ length: rows.cols }, () => []);
+        for (const it of row) cells[Math.min(rows.cols - 1, it.col)].push(it.raw);
+        return (rtl ? cells.reverse() : cells).map((c) => c.join('\n'));
+      })
+    }] : rows.map((row, i) => ({
+      // a row of only maths is written left to right, as on the board
+      text: (rtl && !/[\u0590-\u05ff]/.test(row.map((it) => it.text).join('')) ? [...row].reverse() : row).map((it) => it.text).join('  •  '), x: row[0].x, y: Math.min(...row.map((it) => it.y)),
       size: Math.max(...row.map((it) => sizes.get(it.text) || 1)), newPart: i === 0
     })));
   }
@@ -1779,7 +1752,7 @@
     if (strokes.length) {
       const xs = strokes.flatMap((l) => l.filter((_, i) => i % 2 === 0)), ys = strokes.flatMap((l) => l.filter((_, i) => i % 2 === 1));
       const area = { left: Math.max(0, Math.min(...xs) - 0.07), right: Math.min(1, Math.max(...xs) + 0.07), top: Math.max(0, Math.min(...ys) - 0.07), bottom: Math.min(1, Math.max(...ys) + 0.07) };
-      const labels = pieces.filter((p) => p.text.length <= 14 && p.x >= area.left && p.x <= area.right && p.y >= area.top && p.y <= area.bottom);
+      const labels = pieces.filter((p) => !p.kind && p.text.length <= 14 && p.x >= area.left && p.x <= area.right && p.y >= area.top && p.y <= area.bottom);
       pieces = pieces.filter((p) => !labels.includes(p));
       drawing = { kind: 'drawing', rows: Math.max(6, Math.min(10, Math.round((area.bottom - area.top) * 16))), area, strokes, labels, y: area.top };
     }
@@ -1812,6 +1785,14 @@
       if (piece.kind === 'drawing') {
         if (rows[rows.length - 1].kind !== 'blank') rows.push({ kind: 'blank' });
         rows.push(piece, { kind: 'blank' });
+        continue;
+      }
+      if (piece.kind === 'table') {
+        // each table row is as tall as its tallest cell, in notebook lines
+        const heights = piece.grid.map((cells) => Math.max(1, ...cells.map((c) => (c ? c.split('\n').length : 1))));
+        if (rows[rows.length - 1].kind !== 'blank') rows.push({ kind: 'blank' });
+        rows.push({ kind: 'table', grid: piece.grid, heights, rows: heights.reduce((a, b) => a + b, 0) }, { kind: 'blank' });
+        lastY = null;
         continue;
       }
       // a row of the board that does not fit one line: each of its pieces on its own line
@@ -1923,6 +1904,7 @@
     const before = nb.step === 0 ? '' : skipped ? t('nbSkip') + ' ' : '';
     if (row.kind === 'title') return before + t(row.index > 0 || nb.step > 0 ? 'nbMoreTitle' : 'nbWriteTitle');
     if (row.kind === 'drawing') return before + t('nbWriteDrawing').replace('{n}', row.rows);
+    if (row.kind === 'table') return before + t('nbWriteTable').replace('{n}', row.rows);
     if (row.kind === 'homework-title') return before + t('nbWriteHomeworkTitle');
     if (row.more) return t('nbSameThing');
     return before + t(row.kind === 'maths' ? 'nbWriteMaths' : 'nbWriteLine');
@@ -1943,8 +1925,22 @@
     const body = pages[nb.page].map((row) => {
       // a row with Hebrew in a Hebrew notebook is written from the right, its maths kept in order
       const he = sheet.dir === 'rtl' && /[\u0590-\u05ff]/.test(row.text || '');
-      const el = make('div', row.kind === 'drawing' || row.kind === 'blank' ? null : he ? bidiFix(row.text) : row.text, { className: 'nb-row ' + row.kind, dir: row.kind === 'maths' ? 'ltr' : he ? 'rtl' : 'auto' });
+      const el = make('div', row.kind === 'drawing' || row.kind === 'blank' || row.kind === 'table' ? null : he ? bidiFix(row.text) : row.text, { className: 'nb-row ' + row.kind, dir: row.kind === 'maths' ? 'ltr' : he || row.kind === 'table' ? sheet.dir : 'auto' });
       if (row.kind === 'drawing') { el.style.setProperty('--rows', row.rows); el.append(nbDrawing(row)); }
+      if (row.kind === 'table') {
+        el.style.setProperty('--rows', row.rows);
+        const table = make('table', null, { className: 'nb-table' });
+        row.grid.forEach((cells, r) => {
+          const tr = make('tr');
+          for (const cell of cells) {
+            const td = make('td', fixText(cell), { dir: 'auto' });
+            td.style.setProperty('--lines', row.heights[r]);
+            tr.append(td);
+          }
+          table.append(tr);
+        });
+        el.append(table);
+      }
       if (now >= 0) el.classList.add(row.index === now ? 'now' : row.index < now ? 'done' : 'later');
       return el;
     });
@@ -1952,7 +1948,7 @@
     for (let i = 0; i < filler; i++) body.push(make('div', null, { className: 'nb-row blank' }));
     sheet.replaceChildren(head, ...body);
     // handwriting widths differ: a line that is too wide gets slightly smaller
-    for (const el of sheet.querySelectorAll('.nb-row:not(.drawing):not(.blank)')) {
+    for (const el of sheet.querySelectorAll('.nb-row:not(.drawing):not(.blank):not(.table)')) {
       el.style.fontSize = '';
       if (el.scrollWidth > el.clientWidth + 1) el.style.fontSize = 'calc(var(--letter) * ' + Math.max(0.6, el.clientWidth / el.scrollWidth - 0.02).toFixed(2) + ')';
     }
@@ -1975,6 +1971,36 @@
   }
 
   const nbCurrent = () => paused || known;
+  // The List view is the notebook itself, in place of the board. It follows new
+  // writing, except while "line by line" is being followed (then it is offered).
+  function nbInline(data) {
+    const box = $('notebook');
+    const has = !!(data.text || (data.lines || []).length);
+    if (box.parentNode !== $('stage')) $('stage').append(box);
+    box.classList.add('inline');
+    $('no-writing').hidden = has;
+    if (!has) { if (box.open) box.close(); nb.key = ''; return; }
+    if (!box.open) box.show();
+    const key = JSON.stringify([data.text, data.blocks, data.lines, data.title]);
+    if (key === nb.key) return;
+    if (nb.step >= 0 && nb.data) { $('nb-update').hidden = false; return; }
+    const page = nb.data ? nb.page : 0;
+    nb.key = key;
+    nb.data = JSON.parse(JSON.stringify(data));
+    $('nb-update').hidden = true;
+    $('nb-copied').hidden = true;
+    $('nb-error').textContent = '';
+    nbBuild();
+    nb.page = page;
+    nbDraw();
+  }
+  function nbInlineOff() {
+    const box = $('notebook');
+    if (!box.classList.contains('inline')) return;
+    if (box.open) box.close();
+    box.classList.remove('inline');
+    nb.key = '';
+  }
   function nbOpen() {
     const data = nbCurrent();
     if (!data.text && !(data.lines || []).length) return;
@@ -1988,7 +2014,7 @@
   }
   // New writing on the board is offered, never forced onto the open page.
   function nbWatch() {
-    if (!$('notebook').open || !nb.data) return;
+    if (!$('notebook').open || !nb.data || $('notebook').classList.contains('inline')) return;
     const data = nbCurrent();
     $('nb-update').hidden = !data.text || data.text === nb.data.text;
   }
@@ -1999,8 +2025,12 @@
     if (key === 'size') nbBuild(); else nbDraw();
   };
   $('notebook-open').addEventListener('click', nbOpen);
-  $('nb-close').addEventListener('click', () => $('notebook').close());
-  $('nb-update').addEventListener('click', () => { $('notebook').close(); nbOpen(); });
+  // Inline, Close goes back to the board.
+  $('nb-close').addEventListener('click', () => { if ($('notebook').classList.contains('inline')) setView('board'); else $('notebook').close(); });
+  $('nb-update').addEventListener('click', () => {
+    if ($('notebook').classList.contains('inline')) { nb.step = -1; nb.key = ''; shown = ''; draw(); return; }
+    $('notebook').close(); nbOpen();
+  });
   $('nb-small').addEventListener('click', () => nbPick('size', 'small'));
   $('nb-big').addEventListener('click', () => nbPick('size', 'big'));
   $('nb-lined').addEventListener('click', () => nbPick('paper', 'lines'));
