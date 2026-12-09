@@ -547,7 +547,8 @@
     const places = validBlocks.map((b) => ({
       x: Math.max(0, Math.min(1, Number(b.x) || 0)),
       y: Math.max(0, Math.min(1, Number(b.y) || 0)),
-      size: Math.max(0.35, Math.min(2.5, Number(b.size) || 1))
+      size: Math.max(0.35, Math.min(2.5, Number(b.size) || 1)),
+      angle: Math.max(-90, Math.min(90, Number(b.angle) || 0))
     }));
     const wordsOf = (line) => line.toLowerCase().split(/\s+/).filter(Boolean);
     const pairs = [];
@@ -597,7 +598,10 @@
       if (block && block.pinned) el.dataset.pinned = '1';
       else delete el.dataset.pinned;
       if (spatial) {
-        const { x, y, size } = places[i];
+        const { x, y, size, angle } = places[i];
+        // writing that is tilted on the board is tilted here too
+        el.style.rotate = angle ? angle + 'deg' : '';
+        el.dataset.angle = angle;
         el.dataset.x = x;
         el.dataset.y = y;
         el.dataset.size = size;
@@ -691,7 +695,7 @@
   // made smaller until it fits between the walls, then moved off them.
   function fitCell(el, board, walls) {
     el.dataset.fit = '1';
-    if (!el.dataset.font || (!walls.up.length && !walls.flat.length)) return;
+    if (!el.dataset.font || Number(el.dataset.angle) || (!walls.up.length && !walls.flat.length)) return;
     const pad = 4, W = board.clientWidth, H = board.clientHeight;
     const cell = () => {
       const L = el.offsetLeft, T = el.offsetTop, cx = L + el.offsetWidth / 2, cy = T + el.offsetHeight / 2;
