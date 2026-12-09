@@ -144,3 +144,16 @@ body > header .more-menu button { width: 100%; justify-content: flex-start; text
 body > header .more-menu button[hidden] { display: none; }
 @media (max-width: 700px) { body > header .controls { overflow: visible; } body > header .more-menu { inset-inline-end: auto; inset-inline-start: 0; } }
 body > header { position: relative; z-index: 40; }
+
+/* Top bar (9 December 2026, asked for): no language toggle, class name or Live
+   pill; the rest on one line, all at the same height. A lost connection still shows. */
+body > header #language, body > header #class-badge, body > header #status:not(.lost) { display: none !important; }
+body > header .controls { align-items: center; }
+body > header .controls > *, body > header .more { margin-block: 0; align-self: center; }
+@media (min-width: 821px) {
+  body > header { flex-wrap: nowrap; align-items: center; }
+  /* the board starts level with the panel beside it */
+  body > main:has(.lesson-bar #title:not(:empty)) .side,
+  body > main:has(.lesson-bar #lesson:not(:empty)) .side,
+  body > main:has(.lesson-bar #updated:not(:empty)) .side { margin-top: var(--side-drop, 58px); }
+}
