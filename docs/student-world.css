@@ -132,3 +132,15 @@ body > main .tabs button[aria-selected="true"] { background: var(--sun); border-
 @media (min-width: 2200px) and (min-height: 1150px) { body > header, #join { zoom: 1.5; } }
 @media (min-width: 2500px) and (min-height: 1320px) { body > header, #join { zoom: 1.7; } }
 @media (min-width: 3200px) and (min-height: 1700px) { body > header, #join { zoom: 2.1; } }
+
+/* "More" menu: keeps the top bar short; the rarely used buttons live inside */
+body > header .more { position: relative; }
+body > header .more summary { list-style: none; cursor: pointer; min-height: 40px; padding: 4px 14px; display: inline-flex; align-items: center; font: inherit; font-weight: 800; border: 2.5px solid var(--outline); border-radius: 999px; background: #fbfcfc; box-shadow: 0 4px 0 var(--outline); }
+body > header .more summary::-webkit-details-marker { display: none; }
+body > header .more summary::after { content: "▾"; margin-inline-start: 6px; }
+body > header .more[open] summary { background: #fff1b8; }
+body > header .more-menu { position: absolute; z-index: 30; inset-inline-end: 0; top: calc(100% + 8px); display: grid; gap: 6px; min-width: 210px; padding: 8px; background: #fffdf6; border: 3px solid var(--outline); border-radius: 18px; box-shadow: 0 5px 0 var(--outline); }
+body > header .more-menu button { width: 100%; justify-content: flex-start; text-align: start; }
+body > header .more-menu button[hidden] { display: none; }
+@media (max-width: 700px) { body > header .controls { overflow: visible; } body > header .more-menu { inset-inline-end: auto; inset-inline-start: 0; } }
+body > header { position: relative; z-index: 40; }

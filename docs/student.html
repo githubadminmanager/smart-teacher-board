@@ -6,7 +6,7 @@
   <title>Board Helper</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="watch.css?v=0b04f6f94e">
-  <link rel="stylesheet" href="student-world.css?v=6987ed9d30">
+  <link rel="stylesheet" href="student-world.css?v=35fe9f3919">
 </head>
 <body data-relay="true" data-relay-base="https://board-helper-class-relay.carefulwoodpecker8.chatgpt.site">
   <header>
@@ -18,13 +18,15 @@
       </div>
       <button id="smaller" type="button" data-t-label="smaller" dir="ltr">A−</button>
       <button id="bigger" type="button" data-t-label="bigger" dir="ltr">A+</button>
+      <button id="pause" type="button" aria-pressed="false"></button>
+      <details id="more" class="more"><summary data-t="more"></summary><div class="more-menu">
       <button id="notebook-open" type="button"><span aria-hidden="true">📓</span> <span data-t="nbOpen"></span></button>
       <button id="whole" type="button" aria-pressed="false" hidden></button>
-      <button id="pause" type="button" aria-pressed="false"></button>
       <button id="copy-board" type="button" data-t="copyBoard"></button>
       <button id="view-toggle" type="button" hidden></button>
       <button id="notes" type="button" data-t="saveNotes"></button>
       <button id="full" type="button" data-t="fullScreen" hidden></button>
+      </div></details>
     </div>
     <span id="class-badge" class="class-badge" dir="auto" hidden></span>
     <span id="status" role="status" hidden></span>
@@ -169,7 +171,7 @@
     </div>
   </dialog>
   <div id="print-sheet"></div>
-  <script src="watch.js?v=8b2239230c"></script>
+  <script src="watch.js?v=ea048bf86f"></script>
   <script src="engine.js?v=9b69379d0c"></script>
   <script src="grove.js?v=4d6f08e853"></script>
   <script src="student-world.js?v=c27f7d7579"></script>
