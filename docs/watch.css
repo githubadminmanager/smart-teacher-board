@@ -375,3 +375,10 @@ header .more-menu button[hidden] { display: none; }
 
 /* the version, so an old cached page can be told from the latest (see CLAUDE.md) */
 .bh-version { position: fixed; bottom: 6px; left: 50%; translate: -50% 0; margin: 0; padding: 3px 8px; border-radius: 999px; background: rgba(255, 255, 255, .8); color: #173247; font: 700 12px/1.2 system-ui, sans-serif; z-index: 60; pointer-events: none; }
+
+/* the List view: a table is drawn as a table, as it is copied into a notebook */
+#board.is-list .list-table { border-collapse: collapse; margin-block: 4px; max-width: 100%; }
+#board.is-list { overflow-x: auto; }
+#board.is-list .list-table td { border: 2px solid var(--ink-pen); padding: 6px 14px; vertical-align: top; white-space: pre; line-height: 1.35; }
+#board.is-list .list-gap { min-height: 1em; }
+#board.is-list .list-table[dir="rtl"] { margin-left: auto; }

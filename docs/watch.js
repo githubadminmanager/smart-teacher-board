@@ -465,7 +465,14 @@
     $('title').dir = viewing ? (lang === 'he' ? 'rtl' : 'ltr') : 'auto';
     $('title').textContent = frozen.title || (frozen.board > 0 ? say('current', frozen.board) : '');
     $('no-writing').textContent = t(frozen.finished ? 'finished' : 'noText');
-    write(view === 'board' ? frozen.text || '' : listText(frozen), view === 'board' ? frozen.blocks || [] : [], view === 'board' ? frozen.lines || [] : []);
+    const listed = view !== 'board' && Array.isArray(frozen.blocks) && frozen.blocks.length;
+    if (listed) listBoard(frozen);
+    else {
+      $('board').classList.remove('is-list');
+      $('board').removeAttribute('dir');
+      if (view !== 'board') $('board').replaceChildren();
+      write(frozen.text || '', view === 'board' ? frozen.blocks || [] : [], view === 'board' ? frozen.lines || [] : []);
+    }
     const homework = data.homework || [];
     $('no-homework').hidden = homework.length > 0;
     $('hw-badge').hidden = !homework.length;
@@ -535,7 +542,7 @@
       const text = String(b.text).trim(), size = Number(b.size) || 1;
       const wide = Math.max(...text.split('\n').map((l) => l.length)) * 0.0095 * size;
       const x = Number(b.x) || 0;
-      return { text: text.replace(/\s*\n\s*/g, ' '), x, y: Number(b.y) || 0, left: x - wide / 2, right: x + wide / 2, tall: 0.07 * size * text.split('\n').length };
+      return { text: text.replace(/\s*\n\s*/g, ' '), raw: text, x, y: Number(b.y) || 0, left: x - wide / 2, right: x + wide / 2, tall: 0.07 * size * text.split('\n').length };
     });
     const parts = [];
     const ends = (l) => { const xs = l.filter((_, i) => i % 2 === 0), ys = l.filter((_, i) => i % 2 === 1); return { l: Math.min(...xs), r: Math.max(...xs), t: Math.min(...ys), b: Math.max(...ys) }; };
@@ -555,7 +562,10 @@
           if (!byRow.has(k)) byRow.set(k, []);
           byRow.get(k).push(it);
         }
-        parts.push({ left: box.l, right: box.r, rows: [...byRow.keys()].sort((a, b) => a - b).map((k) => byRow.get(k)) });
+        // the column of each piece: how many upright table lines are left of it
+        const walls = up.map((e) => (e.l + e.r) / 2).sort((a, b) => a - b);
+        for (const it of inTable) it.col = walls.filter((w) => w < it.x).length;
+        parts.push({ left: box.l, right: box.r, cols: walls.length + 1, rows: [...byRow.keys()].sort((a, b) => a - b).map((k) => byRow.get(k)) });
       }
     }
     const loose = [];
@@ -569,7 +579,7 @@
     parts.sort((a, b) => (rtl ? b.left - a.left : a.left - b.left));
     const order = (row) => row.sort((a, b) => (rtl ? b.x - a.x : a.x - b.x));
     return parts.map((part) => {
-      if (part.rows) return part.rows.map(order);
+      if (part.rows) return Object.assign(part.rows.map(order), { cols: part.cols });
       const rows = [];
       for (const it of part.items.sort((a, b) => a.y - b.y)) {
         const row = rows[rows.length - 1];
@@ -581,15 +591,38 @@
     });
   }
 
-  function listText(data) {
-    const blocks = Array.isArray(data.blocks) ? data.blocks : [];
-    if (!blocks.length) return data.text || '';
+  // The List view as it is copied into a notebook: a table is drawn as a real
+  // table (its columns from the board's lines, each cell with its own lines),
+  // the rest row by row. Built again only when the writing changed (draw).
+  function listBoard(data) {
+    const board = $('board');
+    const blocks = Array.isArray(data.blocks) ? data.blocks.filter((b) => b && String(b.text || '').trim()) : [];
     const rtl = /[\u0590-\u05ff]/.test(blocks.map((b) => b.text).join(' '));
-    // Pieces of one row are spaced apart, each kept in its own direction, and a
-    // blank line comes between parts. On a Hebrew board every row starts at the
-    // right (the mark at the start), also a row of only maths.
-    const piece = (t) => (rtl ? '\u2068' + t + '\u2069' : t);
-    return readingRows(blocks, rtl, data.lines || []).map((rows) => rows.map((pieces) => (rtl ? '\u200f' : '') + pieces.map((it) => piece(it.text)).join('   •   ')).join('\n')).join('\n\n');
+    board.classList.remove('is-spatial');
+    board.classList.add('is-list');
+    // a Hebrew board starts at the right, also when a wide table scrolls sideways
+    board.dir = rtl ? 'rtl' : 'auto';
+    const out = [];
+    for (const rows of readingRows(blocks, rtl, data.lines || [])) {
+      if (out.length) out.push(make('p', '', { className: 'list-gap' }));
+      if (rows.cols) {
+        const table = make('table', null, { className: 'list-table', dir: rtl ? 'rtl' : 'ltr' });
+        for (const row of rows) {
+          const cells = Array.from({ length: rows.cols }, () => []);
+          for (const it of row) cells[Math.min(rows.cols - 1, it.col)].push(it.raw);
+          if (rtl) cells.reverse();
+          const tr = make('tr');
+          for (const texts of cells) tr.append(make('td', fixText(texts.join('\n')), { dir: rtl ? 'rtl' : 'auto' }));
+          table.append(tr);
+        }
+        out.push(table);
+      } else {
+        for (const row of rows) out.push(make('p', (rtl ? '\u200f' : '') + row.map((it) => (rtl ? '\u2068' + fixText(it.text) + '\u2069' : it.text)).join('\u2003\u2003'), { dir: rtl ? 'rtl' : 'auto' }));
+      }
+    }
+    board.replaceChildren(...out);
+    $('no-writing').hidden = out.length > 0;
+    untangle();
   }
 
   /* ---------- the board, written like by hand ---------- */
