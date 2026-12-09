@@ -81,3 +81,7 @@ Reading uses two speeds: a quick reading without thinking time, then a careful s
 ## Progress log
 
 Write everything you do into `PROGRESS.md`: features, fixes, removals, installs, settings and side work (asked for on 3 December 2026). For a feature, in the same commit.
+
+## Version number (asked for on 9 December 2026)
+
+Every page (website homepage, setup, demo, student page, teacher app, student app) shows a small version at the bottom centre (`<p class="bh-version">`), so the user can tell an old cached page from the latest. It started at v1. Raise it by 0.1 (v1.1, v1.2, ...) on every publish, the same number on every page.

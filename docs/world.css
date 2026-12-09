@@ -326,3 +326,6 @@ button { cursor: pointer; }
   .plain.video.tall { max-width: calc(1120px * var(--z)); }
   .footer { padding-inline: max(20px, calc(50% - 560px * var(--z))); }
 }
+
+/* the version, so an old cached page can be told from the latest (see CLAUDE.md) */
+.bh-version { position: fixed; bottom: 6px; left: 50%; translate: -50% 0; margin: 0; padding: 3px 8px; border-radius: 999px; background: rgba(255, 255, 255, .8); color: #173247; font: 700 12px/1.2 system-ui, sans-serif; z-index: 60; pointer-events: none; }
