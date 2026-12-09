@@ -1665,7 +1665,17 @@
   // reading order on ruled lines, room for a drawing, and the homework boxed at
   // the end. "Show me line by line" then says what to write next. The title is
   // the topic the AI gave when it read the board; the fitting is done here.
-  const NB_SIZES = { small: { perLine: 34, perPage: 20 }, big: { perLine: 46, perPage: 26 } };
+  // The List view uses a big notebook: lined paper, or squared paper with one
+  // letter to a square (more fits on a page).
+  const NB_SIZES = { small: { perLine: 34, perPage: 20 }, big: { perLine: 46, perPage: 26 }, lines: { perLine: 46, perPage: 26 }, squares: { perLine: 56, perPage: 34 } };
+  // Squared paper for maths and science, from the subject or from a board that is mostly maths.
+  const SQUARED_SUBJECTS = /מתמטיק|חשבון|גאומטרי|גיאומטרי|הנדסה|אלגברה|פיזיק|פיסיק|כימי|math|algebra|geometr|calculus|physics|chemistry/i;
+  function nbPaper(data) {
+    if (SQUARED_SUBJECTS.test([data.title, data.lesson, data.subject].join(' '))) return 'squares';
+    const pieces = (Array.isArray(data.blocks) && data.blocks.length ? data.blocks.map((b) => b.text) : String(data.text || '').split('\n')).filter((x) => String(x || '').trim());
+    const maths = pieces.filter((x) => /[=<>√²³^]|\d\s*[+\-×÷*/]\s*[\dxy(]|\([^)]*,[^)]*\)/.test(x)).length;
+    return pieces.length && maths / pieces.length >= 0.3 ? 'squares' : 'lines';
+  }
   const HOMEWORK_WORDS = /homework|\bh\.?w\.?\b|שיעורי[ -]?בית|ש["״]ב/i;
   const plainText = (s) => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
   const isMaths = (s) => !/[֐-׿]/.test(s) && /[=<>≤≥∫∑√±→⇒]|\d\s*[+−×÷*/^-]\s*[\dxy(]/.test(s) && (s.match(/[A-Za-z]{4,}/g) || []).length < 2;
@@ -1861,6 +1871,7 @@
   const writable = () => nb.rows.map((r, i) => (r.kind === 'blank' ? -1 : i)).filter((i) => i >= 0);
 
   function nbBuild() {
+    nb.paper = nb.size = nbPaper(nb.data);
     const made = nbRows(nb.data, nb.size, nbRtl(nb.data), nbWords());
     nb.rows = made.rows;
     nb.subject = made.subject;
