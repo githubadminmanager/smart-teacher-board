@@ -1030,7 +1030,7 @@
     const on = aiState.signedIn && aiState.planEnabled;
     $('ai-start').hidden = on;
     $('ai-chat').hidden = !on;
-    $('ai-again').hidden = !on || agreed;
+    if ($('ai-again')) $('ai-again').hidden = !on || agreed;
     if (aiState.signedIn && !aiState.planEnabled) $('ai-error').textContent = t('aiNoPlan');
     if (!on) return;
     try {
