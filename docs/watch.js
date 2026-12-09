@@ -758,6 +758,24 @@
   // The pieces of writing on the board (the drawing is not one of them).
   const pieces = (board) => [...board.children].filter((el) => !el.classList.contains('board-lines'));
 
+  // A hand on a board wobbles: a line that is almost straight is drawn straight,
+  // and one that is almost level or upright is made exactly so. Real curves,
+  // waves and shapes stay as they are. Points are 0..1 of a 16:10 board.
+  function tidyLine(line) {
+    const pts = [];
+    for (let i = 0; i + 1 < line.length; i += 2) pts.push([line[i] * 1.6, line[i + 1]]);
+    if (pts.length < 2) return line;
+    const a = pts[0], b = pts[pts.length - 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (len < 0.02) return line;
+    const off = (p) => Math.abs((b[0] - a[0]) * (a[1] - p[1]) - (a[0] - p[0]) * (b[1] - a[1])) / len;
+    if (pts.some((p) => off(p) > len * 0.04)) return line;
+    let [x1, y1] = a, [x2, y2] = b;
+    const tilt = Math.abs(Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI) % 180;
+    if (len > 0.08 && (tilt < 7 || tilt > 173)) y1 = y2 = (y1 + y2) / 2;
+    else if (len > 0.08 && Math.abs(tilt - 90) < 7) x1 = x2 = (x1 + x2) / 2;
+    return [x1 / 1.6, y1, x2 / 1.6, y2];
+  }
+
   // The lines of graphs and diagrams, under the words. Redrawn only when changed.
   const SVG = 'http://www.w3.org/2000/svg';
   function drawLines(board, lines) {
@@ -772,7 +790,7 @@
     drawing.setAttribute('preserveAspectRatio', 'none');
     drawing.setAttribute('aria-hidden', 'true');
     drawing.dataset.key = key;
-    for (const line of lines) {
+    for (const line of lines.map(tidyLine)) {
       const stroke = document.createElementNS(SVG, 'polyline');
       const points = [];
       for (let i = 0; i + 1 < line.length; i += 2) points.push(line[i] * 100 + ',' + line[i + 1] * 100);
@@ -866,7 +884,30 @@
       if (down > 2 || box.bottom > edge.bottom + 1 || (!phone && box.height > oneLine * 1.7 && !el.textContent.includes('\n') && el.offsetWidth > board.clientWidth * 0.8)) crowded = true;
       placed.push(box);
     }
+    underlines(board, blocks);
     return crowded;
+  }
+
+  // A short, flat line through the lower part of a piece of writing is its
+  // underline: it goes just below the writing, never through it.
+  function underlines(board, blocks) {
+    const edge = board.getBoundingClientRect(), W = edge.width, H = edge.height;
+    if (!W || !H) return;
+    for (const poly of board.querySelectorAll('.board-lines polyline')) {
+      if (!poly.dataset.from) poly.dataset.from = poly.getAttribute('points') || '';
+      const v = poly.dataset.from.split(/[\s,]+/).map(Number);
+      const xs = v.filter((_, i) => i % 2 === 0).map((x) => x / 100 * W), ys = v.filter((_, i) => i % 2 === 1).map((y) => y / 100 * H);
+      const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys), bottom = Math.max(...ys);
+      if (right - left < 10 || right - left > W * 0.3 || bottom - top > (right - left) * 0.3) continue;
+      const mid = (top + bottom) / 2;
+      const over = blocks.map((el) => el.getBoundingClientRect()).find((r) => {
+        const L = r.left - edge.left, R = r.right - edge.left, T = r.top - edge.top, B = r.bottom - edge.top;
+        return Math.min(R, right) - Math.max(L, left) > (right - left) * 0.5 && mid > T + (B - T) * 0.4 && mid < B + (B - T) * 0.3;
+      });
+      if (!over) { poly.setAttribute('points', poly.dataset.from); continue; }
+      const dy = (over.bottom - edge.top - 2 - top) / H * 100;
+      poly.setAttribute('points', v.map((n, i) => (i % 2 ? (n + dy).toFixed(2) : n)).join(' '));
+    }
   }
   // The board changes size with the window, full screen and A− / A+.
   if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(untangle)).observe($('paper'));
