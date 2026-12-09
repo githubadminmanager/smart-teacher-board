@@ -154,6 +154,9 @@
   };
   const $ = (id) => document.getElementById(id);
   const CHATGPT = 'https://chatgpt.com/';
+  // Joining with a name, being removed, how old the board is, and the class's own AI tutor (9 December 2026).
+  Object.assign(WORDS.en, { yourName: 'Your first name', nameNeeded: 'Type your first name, so your teacher knows who is watching.', removedOut: 'Your teacher removed you from this class.', staleOff: 'The teacher is not sharing now. This is the board saved {t}.', agoNow: 'a moment ago', agoMin: '{n} min ago', agoHour: '{n} h ago', agoDay: '{n} days ago', tutorNote: 'The AI can be wrong. Check with your teacher. Do not type private details.', tutorLimit: 'You asked a lot today. You can ask again tomorrow.', tutorBusy: 'The tutor did not answer. Try again in a moment.', chipExplain: 'Explain the board to me', chipPractice: 'Give me a similar exercise', chipHomework: 'Help me start the homework', noNotebook: 'No notebook for this lesson' });
+  Object.assign(WORDS.he, { yourName: 'השם הפרטי שלך', nameNeeded: 'כותבים שם פרטי, כדי שהמורה ידע מי צופה.', removedOut: 'המורה הוציא אותך מהכיתה.', staleOff: 'המורה לא משדר עכשיו. זה הלוח שנשמר {t}.', agoNow: 'לפני רגע', agoMin: 'לפני {n} דק׳', agoHour: 'לפני {n} שע׳', agoDay: 'לפני {n} ימים', tutorNote: 'ה־AI יכול לטעות. בודקים עם המורה. לא כותבים פרטים אישיים.', tutorLimit: 'שאלת הרבה היום. אפשר לשאול שוב מחר.', tutorBusy: 'המורה הממוחשב לא ענה. נסו שוב עוד רגע.', chipExplain: 'תסביר לי את הלוח', chipPractice: 'תן לי תרגיל דומה', chipHomework: 'תעזור לי להתחיל את שיעורי הבית', noNotebook: 'אין מחברת לשיעור הזה' });
   const make = (tag, text, props = {}) => {
     const el = document.createElement(tag);
     if (text != null) el.textContent = text;
@@ -199,8 +202,18 @@
 
   const say = (key, n) => t(key).replace('{n}', n);
 
+  // The relay's clock, so "how long ago" is right even when this device's clock is not.
+  let relayNow = 0, relayNowAt = 0;
+  function ago(ms) {
+    const min = Math.floor(ms / 60000);
+    return min < 1 ? t('agoNow') : min < 60 ? say('agoMin', min) : min < 1440 ? say('agoHour', Math.floor(min / 60)) : say('agoDay', Math.floor(min / 1440));
+  }
   function drawUpdated() {
     if (viewing) { $('updated').textContent = ''; return; }
+    if (relayBase && screen && !screen.live && screen.updatedAt && relayNow) {
+      $('updated').textContent = t('staleOff').replace('{t}', ago(relayNow + (Date.now() - relayNowAt) - screen.updatedAt));
+      return;
+    }
     const changed = screen && screen.live && !screen.finished ? screen.changed : 0;
     const minutes = Math.floor((Date.now() - changed) / 60000);
     $('updated').textContent = !changed ? '' : minutes < 1 ? t('updatedNow') : say('updatedAgo', minutes);
@@ -270,15 +283,19 @@
   });
 
   // The buttons above the board: pause, copy, and the board / list switch.
+  // A lesson like PE has nothing to copy into a notebook: the List view is hidden there.
+  const noNotebook = () => /חינוך גופני|ספורט|כושר|התעמלות|physical education|\bP\.?E\.?\b|sport/i.test([known.lesson, known.title].filter(Boolean).join(' '));
+  const listView = () => view === 'list' && !noNotebook();
   function drawControls() {
     const frozen = paused || known;
+    $('view-list').hidden = noNotebook();
     $('pause').textContent = t(paused ? 'resume' : 'pause');
     $('pause').setAttribute('aria-pressed', String(!!paused));
     $('copy-board').disabled = !frozen.text;
     $('notebook-open').disabled = !frozen.text && !(frozen.lines || []).length;
-    $('view-board').setAttribute('aria-pressed', String(view === 'board'));
-    $('view-list').setAttribute('aria-pressed', String(view === 'list'));
-    $('stage').classList.toggle('list-view', view === 'list');
+    $('view-board').setAttribute('aria-pressed', String(!listView()));
+    $('view-list').setAttribute('aria-pressed', String(listView()));
+    $('stage').classList.toggle('list-view', listView());
   }
 
   // The banner says why the board is not moving: paused here, or held by the teacher.
@@ -449,7 +466,7 @@
     nbWatch();
     kitDraw();
     // A new picture alone must not redraw the lists.
-    const signature = lang + kitWide() + JSON.stringify({ ...data, ink: undefined }) + '|' + view + '|' + (paused ? 'paused' : 'live') + '|' + held + JSON.stringify(viewing);
+    const signature = lang + kitWide() + JSON.stringify({ ...data, ink: undefined }) + '|' + listView() + '|' + (paused ? 'paused' : 'live') + '|' + held + JSON.stringify(viewing);
     if (signature === shown) return;
     shown = signature;
     $('lesson').textContent = viewing ? '' : data.lesson || '';
@@ -467,7 +484,7 @@
     $('title').dir = viewing ? (lang === 'he' ? 'rtl' : 'ltr') : 'auto';
     $('title').textContent = frozen.title || (frozen.board > 0 ? say('current', frozen.board) : '');
     $('no-writing').textContent = t(frozen.finished ? 'finished' : 'noText');
-    if (view === 'list') nbInline(frozen);
+    if (listView()) nbInline(frozen);
     else {
       nbInlineOff();
       write(frozen.text || '', frozen.blocks || [], frozen.lines || []);
@@ -1076,12 +1093,16 @@
     while (mine === session) {
       try {
         const res = relayBase
-          ? await fetch(relayBase + '/api/rooms/' + encodeURIComponent(homeSecret) + (homeMark ? '?h=' + encodeURIComponent(homeMark) : ''), { credentials: 'omit', signal: AbortSignal.timeout(10000) })
+          ? await fetch(roomUrl(homeSecret, homeMark), { credentials: 'omit', signal: AbortSignal.timeout(10000) })
           : await fetch('/screen' + (homeMark ? '?h=' + homeMark : ''), { headers: { 'X-Board-Helper': '1' }, signal: AbortSignal.timeout(10000) });
-        if (res.status === 403 || res.status === 404) { signedOut(); return; }
+        if (res.status === 403 || res.status === 404) {
+          if (relayBase && (await res.json().catch(() => ({}))).error === 'removed') removedOut(); else signedOut();
+          return;
+        }
         if (!res.ok) throw new Error('unreachable');
         const data = await res.json();
         if (mine !== session) return;
+        if (data.now) { relayNow = data.now; relayNowAt = Date.now(); }
         if (!data.same) {
           if (data.mark) homeMark = data.mark;
           screen = data;
@@ -1109,9 +1130,28 @@
   // A class code brings the sharing number along after the #, so nobody types it.
   let fromCode = (/^#(\d{6})$/.exec(window.location.hash) || [])[1] || '';
   // One internet invite admits students directly from any network.
-  const relayBase = (document.body.dataset.relayBase || '').replace(/\/+$/, '');
+  // On this computer only, a test relay can stand in: localStorage 'bh-relay-dev' = 'http://localhost:5173'.
+  const devRelay = (() => { try { const dev = localStorage.getItem('bh-relay-dev') || ''; return window.location.hostname === 'localhost' && /^http:\/\/localhost:\d+$/.test(dev) ? dev : ''; } catch (_) { return ''; } })();
+  const relayBase = (devRelay || document.body.dataset.relayBase || '').replace(/\/+$/, '');
   const hosted = document.body.dataset.relay === 'true' || !!relayBase;
   const atHome = hosted || window.location.hostname.endsWith('.trycloudflare.com');
+  // A random id for this browser and the first name the student typed: the teacher sees who watches.
+  const viewerId = (() => {
+    try {
+      let v = localStorage.getItem('bh-viewer') || '';
+      if (!/^[a-z0-9]{16}$/.test(v)) { v = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join(''); localStorage.setItem('bh-viewer', v); }
+      return v;
+    } catch (_) { return ''; }
+  })();
+  let studentName = '', nameAsked = false;
+  try { studentName = localStorage.getItem('bh-student-name') || ''; } catch (_) { /* storage blocked */ }
+  const roomUrl = (code, mark) => relayBase + '/api/rooms/' + encodeURIComponent(code) + '?' + [viewerId ? 'v=' + viewerId : '', viewerId && studentName ? 'n=' + encodeURIComponent(studentName) : '', mark ? 'h=' + encodeURIComponent(mark) : ''].filter(Boolean).join('&');
+  function removedOut() {
+    homeSecret = '';
+    try { localStorage.removeItem('watch-home'); sessionStorage.removeItem('watch-home'); } catch (_) {}
+    signedOut();
+    $('join-error').textContent = t('removedOut');
+  }
   function normRelayCode(raw) {
     let clean = String(raw || '').trim().replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\s]/g, '');
     const hashPos = clean.indexOf('#');
@@ -1173,6 +1213,10 @@
     $('code').inputMode = 'text';
     $('join-button').hidden = false;
     $('join-button').textContent = relayBase ? t('watch') : t('askJoin');
+    if ($('name-row')) {
+      $('name-row').hidden = !relayBase || !!studentName;
+      $('student-name').required = !!relayBase && !studentName;
+    }
   }
 
   async function askToJoin() {
@@ -1182,10 +1226,18 @@
     if (relayBase) {
       const code = normRelayCode(raw);
       if (!code) { signedOut(); $('join-error').textContent = t('wrong'); return; }
+      if (!studentName) {
+        const typed = $('student-name').value.trim().replace(/\s+/g, ' ').slice(0, 30);
+        // the first time only asks; an empty name sent on purpose gets the message
+        if (!typed) { homeSecret = code; signedOut(); $('join-error').textContent = nameAsked ? t('nameNeeded') : ''; nameAsked = true; $('student-name').focus(); return; }
+        studentName = typed;
+        try { localStorage.setItem('bh-student-name', typed); } catch (_) { /* storage blocked */ }
+      }
       asked = true;
       $('join-button').disabled = true;
       try {
-        const res = await fetch(relayBase + '/api/rooms/' + encodeURIComponent(code), { credentials: 'omit', signal: AbortSignal.timeout(10000) });
+        const res = await fetch(roomUrl(code), { credentials: 'omit', signal: AbortSignal.timeout(10000) });
+        if (res.status === 403 && (await res.clone().json().catch(() => ({}))).error === 'removed') { removedOut(); return; }
         if (!res.ok) {
           homeSecret = '';
           try { localStorage.removeItem('watch-home'); sessionStorage.removeItem('watch-home'); } catch (_) {}
@@ -1194,6 +1246,7 @@
           return;
         }
         const data = await res.json();
+        if (data.now) { relayNow = data.now; relayNowAt = Date.now(); }
         homeSecret = code;
         homeMark = data.mark || '';
         screen = data;
@@ -1314,7 +1367,7 @@
   const history = []; // { role, text }, kept only while the page is open
   // The tutor's whiteboard stays between answers; the AI draws, erases and clears it.
   const tutor = window.Sketch && $('tutor-svg') ? Sketch.board($('tutor-svg'), document) : null;
-  if (tutor) $('tutor-clear').addEventListener('click', () => tutor.clear());
+  if (tutor) $('tutor-clear').addEventListener('click', () => { tutor.clear(); setTimeout(drawChat, 600); });
   let aiState = { signedIn: false, planEnabled: false };
   let asking = false, agreed = false;
 
@@ -1328,15 +1381,74 @@
     if (!res.ok) throw Object.assign(new Error(data.error), { code: data.error, status: res.status });
     return data;
   }
-  const aiError = (e) => t({ no_plan: 'aiNoPlan', not_eligible: 'aiNoPlan', limit: 'aiLimit' }[e.code] || 'aiFail');
+  const aiError = (e) => t(relayTutor ? (e.code === 'limit' ? 'tutorLimit' : e.code === 'removed' ? 'removedOut' : 'tutorBusy') : { no_plan: 'aiNoPlan', not_eligible: 'aiNoPlan', limit: 'aiLimit' }[e.code] || 'aiFail');
+
+  /* ---------- the class's own AI tutor, on the class site (no student account) ---------- */
+  let relayTutor = false;
+  async function startRelayTutor() {
+    try { relayTutor = !!(await (await fetch(relayBase + '/api/tutor', { credentials: 'omit', signal: AbortSignal.timeout(10000) })).json()).on; }
+    catch (_) { relayTutor = false; }
+    if (!relayTutor) return;
+    // the tutor here is the class's own AI, not the student's ChatGPT
+    Object.assign(WORDS.en, { thinking: 'Thinking…', sentWith: 'The tutor sees this lesson’s board.', sentNothing: 'No board yet. You can ask anything.' });
+    Object.assign(WORDS.he, { thinking: 'חושב…', sentWith: 'המורה הממוחשב רואה את הלוח של השיעור.', sentNothing: 'עוד אין לוח. אפשר לשאול כל שאלה.' });
+    const chips = $('tutor-chips');
+    if (chips) {
+      chips.hidden = false;
+      chips.replaceChildren(...['chipExplain', 'chipPractice', 'chipHomework'].map((key) => {
+        const b = make('button', t(key), { type: 'button' });
+        b.addEventListener('click', () => { $('chat-input').value = t(key); $('chat-form').requestSubmit(); });
+        return b;
+      }));
+    }
+    $('ai').hidden = false;
+    $('ai-start').hidden = true;
+    $('ai-chat').hidden = false;
+    $('copy-way').hidden = true;
+    for (const el of document.querySelectorAll('#ai .ai-top')) el.hidden = true;
+    const note = document.querySelector('#ai .note[data-t="aiNote"]');
+    if (note) { note.dataset.t = 'tutorNote'; note.textContent = t('tutorNote'); }
+    drawChat();
+  }
+  async function askRelay(messages, board) {
+    const res = await fetch(relayBase + '/api/tutor', {
+      method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: homeSecret, v: viewerId, messages, board }), signal: AbortSignal.timeout(90000)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw Object.assign(new Error(data.error), { code: data.error, status: res.status });
+    return data;
+  }
+  // **bold**, `code` and paragraphs from the AI, without ever using its text as HTML.
+  function richText(text) {
+    return String(text).trim().split(/\n{2,}/).map((para) => {
+      const p = make('p', null, { dir: 'auto' });
+      para.split('\n').forEach((line, i) => {
+        if (i) p.append(document.createElement('br'));
+        for (const bit of line.split(/(\*\*[^*]+\*\*|`[^`]+`)/)) {
+          if (/^\*\*[^*]+\*\*$/.test(bit)) p.append(make('strong', bit.slice(2, -2)));
+          else if (/^`[^`]+`$/.test(bit)) p.append(make('code', bit.slice(1, -1), { dir: 'ltr' }));
+          else if (bit) p.append(bit.replace(/^#{1,4}\s+/, ''));
+        }
+      });
+      return p;
+    });
+  }
 
   function drawChat() {
     $('board-sent').textContent = t(hasBoard() ? 'sentWith' : 'sentNothing');
+    // With the class tutor: the drawing board shows once something is drawn, and the
+    // quick questions only before the first question.
+    if (relayTutor) {
+      const board = $('tutor-svg').closest('.tutor-board');
+      if (board) board.hidden = !$('tutor-svg').querySelector('path, line, text, circle, rect, polyline');
+      if ($('tutor-chips')) $('tutor-chips').hidden = history.length > 0;
+    }
     $('chat-log').replaceChildren(...history.map((m) => {
       if (m.li) return m.li;
       const li = make('li', null, { className: m.role });
       const parts = m.role === 'assistant' && window.Sketch ? Sketch.split(m.text) : [{ text: m.text }];
-      for (const part of parts) if (part.text) li.append(make('p', part.text.trim(), { dir: 'auto' }));
+      for (const part of parts) if (part.text && part.text.trim()) li.append(...(m.role === 'assistant' ? richText(part.text) : [make('p', part.text.trim(), { dir: 'auto' })]));
       if (parts.some((part) => part.ops)) li.append(make('small', t('onBoard'), { className: 'on-board' }));
       if (m.role === 'assistant') li.append(make('small', t('aiLabel')));
       return (m.li = li);
@@ -1366,6 +1478,7 @@
       $('copy-way').hidden = false;
       $('address-row').hidden = true;
       $('address').required = false;
+      startRelayTutor();
       return;
     }
     try { studentApp = (await api('/student/info')).student === true; } catch (e) { studentApp = false; }
@@ -1403,8 +1516,9 @@
     drawChat();
     try {
       const board = boardText();
-      const { answer } = await api('/api/chat', {
-        model: $('ai-model').value, messages: history.slice(-9).map(({ role, text }) => ({ role, text })), ...(board ? { board: { text: board } } : {})
+      const messages = history.slice(-9).map(({ role, text }) => ({ role, text }));
+      const { answer } = relayTutor ? await askRelay(messages, board) : await api('/api/chat', {
+        model: $('ai-model').value, messages, ...(board ? { board: { text: board } } : {})
       });
       history.push({ role: 'assistant', text: answer });
       if (tutor) tutor.apply(Sketch.split(answer).flatMap((part) => part.ops || []));

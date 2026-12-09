@@ -19,6 +19,7 @@ The user has removed:
 - Mac-specific marketing and setup wording. Use laptop, PC, or computer.
 - On the website student page top bar (9 December 2026): the language toggle (English/עברית), the Live pill and the class name/code badge. The rest stays on one line at one height, and the board's top lines up with the side panel. A lost connection still shows.
 - English, for now (9 December 2026): every page (homepage, setup, demo, student page, teacher app, student app) is Hebrew only and has no language button. The English text stays in the code for later.
+- The owner's admin testing mode (🛠 button and password in "My classes") and the "Test with a photo" tool (9 December 2026, removed for release). The "new join code" link in "My classes": codes are made in the share window ("New code: everyone leaves") or on the class site.
 - The "Copy to my notebook" item in the student page's More menu (9 December 2026): the List view (רשימה) is now that notebook, in the board's place, tables drawn as tables.
 - The setup steps keep the 3D land behind them (public/js/meadow3d.js: the camera climbs a step at a time, a sea of clouds and a rainbow at the top; the flat drawing is only the fallback). The website tree section keeps the same land behind it, turning from day to sunset as you scroll (asked for on 4 December 2026). The tree is planted on its own hill that runs into the meadow: the user said a tree on a floating disc made no sense.
 - The camera restarts by itself and keeps the board box (4 December 2026), but a remembered box is never read until the teacher presses “Yes, start”: the camera may have moved. The class dialog and share dialog show a QR code made in the app (public/js/qr.js); never use an outside QR service.
@@ -59,7 +60,7 @@ The setup trees are real 3D (public/js/grove.js, drawn with public/js/toon.js, t
 
 The temporary Reset progress button was removed on 9 December 2026 (asked for). Settings rows all share one size and layout; keep it that way.
 
-The camera page (public/dash.css) matches the setup: meadow behind, the 3D trees at the sides, the camera framed as a wooden board, the cloud waiting on the right tree. It stays a one-column page with no homework, lessons, study or chat panels.
+The camera page (public/dash.css) matches the setup: meadow behind, the 3D trees at the sides, the camera framed as a wooden board. After the tour the cloud waits as a small help button in the bottom corner on the page's end side (9 December 2026: the user said the cloud sitting on the right tree made no sense; do not put it back on the tree). It stays a one-column page with no homework, lessons, study or chat panels.
 
 The land behind the camera page is real 3D (public/js/meadow3d.js, asked for on 3 December 2026 because the flat drawing looked ugly next to the 3D trees). The windmill and cottage sit between the side trees and the board; keep them from overlapping.
 
@@ -88,3 +89,13 @@ Write everything you do into `PROGRESS.md`: features, fixes, removals, installs,
 ## Version number (asked for on 9 December 2026)
 
 Every page (website homepage, setup, demo, student page, teacher app, student app) shows a small version at the bottom centre (`<p class="bh-version">`), so the user can tell an old cached page from the latest. It started at v1. Raise it by 0.1 (v1.1, v1.2, ...) on every publish, the same number on every page.
+
+## Teacher accounts, students and the AI tutor (9 December 2026, asked for by the user)
+
+- **Teachers have accounts; students do not.** A teacher signs in with ChatGPT on the class relay's `/teacher` page (Sign in with ChatGPT is built into the relay's hosting). Classes are made only there: at most 10 per teacher and 20 new a day (relay `MAX_CLASSES`, `MAX_NEW_A_DAY`). `POST /api/rooms` without sign-in is closed. The teacher app's share button opens `/teacher` in a small window; the teacher picks or opens a class and the app gets the code and a fresh write key by `postMessage` (or `#bh-class=` in the address when the window cannot talk back). Connecting on another laptop retires the old key; the app then asks to choose the class again.
+- **Students** join with the class link and a first name (no account, no password). They get a random browser id. The teacher's share window lists who is watching now and can remove one student; "New code: everyone leaves" makes a new class code. Keep both.
+- **How old the board is:** when the teacher is not sharing, the student page says so above the board with the time the board was saved.
+- **AI tutor:** the student page's Ask AI answers inside the page through the relay (`/api/tutor`), with quick questions and the drawing board (shown once something is drawn). The model is any OpenAI-style server set by relay secrets `TUTOR_URL` (ending in /v1), `TUTOR_MODEL`, `TUTOR_KEY`, optional `TUTOR_REASONING=none`: a model on the user's own GPU (vLLM/Ollama) or an API key. Limits: 40 questions per student a day, 600 per class. Without `TUTOR_URL` the page keeps the open-my-ChatGPT way. Answers are cleaned of LaTeX on the relay.
+- **No notebook for PE:** the List (notebook) view is hidden for lessons like חינוך גופני/ספורט.
+- **Student top bar:** one solid toolbar (name, board buttons, More). Switch class is inside More. Keep the Live pill, language toggle and class badge out of it.
+- The relay lives in `~/Documents/Codex/2026-12-02/board-helper-relay` and is deployed by the user through Codex/Sites (not from here). Its tests: `python3 tests/teacher-accounts.py`, `python3 tests/relay-integration.py`, `node tests/plain-maths.mjs`.

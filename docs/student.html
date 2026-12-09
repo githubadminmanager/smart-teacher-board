@@ -26,11 +26,11 @@
       <button id="view-toggle" type="button" hidden></button>
       <button id="notes" type="button" data-t="saveNotes"></button>
       <button id="full" type="button" data-t="fullScreen" hidden></button>
+      <button id="new-class" type="button" data-t="newClass" hidden></button>
       </div></details>
     </div>
     <span id="class-badge" class="class-badge" dir="auto" hidden></span>
     <span id="status" role="status" hidden></span>
-    <button id="new-class" type="button" class="button" data-t="newClass" hidden></button>
     <button id="language" hidden type="button" data-t="otherLang"></button>
   </header>
 
@@ -38,6 +38,8 @@
     <h2 data-t="joinTitle"></h2>
     <label id="address-row" hidden><span data-t="addressLabel"></span>
       <input id="address" class="small" inputmode="url" autocomplete="off" dir="ltr" placeholder="192.168.x.x"></label>
+    <label id="name-row" hidden><span data-t="yourName"></span>
+      <input id="student-name" autocomplete="given-name" maxlength="30" dir="auto"></label>
     <label id="code-label" for="code" data-t="codeLabel"></label>
     <input id="code" inputmode="numeric" autocomplete="off" maxlength="6" dir="ltr" required>
     <button id="join-button" type="submit" class="main" data-t="watch"></button>
@@ -107,6 +109,7 @@
               <button id="ai-signout" type="button" data-t="signOut"></button>
             </div>
             <ol id="chat-log" aria-live="polite"></ol>
+            <div id="tutor-chips" class="tutor-chips" hidden></div>
             <p id="board-sent" class="note"></p>
             <form id="chat-form">
               <label for="chat-input" data-t="questionLabel"></label>
@@ -184,6 +187,6 @@
   <script src="grove.js?v=4d6f08e853"></script>
   <script src="student-world.js?v=c27f7d7579"></script>
   <script src="meadow3d.js?v=574a5131e2"></script>
-<p class="bh-version" dir="ltr" aria-label="Version v2.1">v2.1</p>
+<p class="bh-version" dir="ltr" aria-label="Version v2.2">v2.2</p>
 </body>
 </html>
