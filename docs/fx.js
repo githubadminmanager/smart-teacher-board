@@ -118,16 +118,19 @@
   follow(document.querySelector('.side .tabs'), '[role="tab"]', { skip: (el) => el.getAttribute('aria-selected') === 'true' });
 
   // A soft light that follows the mouse over a card (idea from Magic UI's "Magic Card") and, on cards
-  // with nothing to press, a small tilt toward it (idea from Motion Primitives' "Tilt").
+  // with nothing to press, a small tilt toward it (idea from Motion Primitives' "Tilt" & Aceternity UI's 3D Card).
   function glow(card, tilt) {
     card.classList.add('glow');
+    if (tilt && !still) card.classList.add('glow-tilt');
     card.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse') return;
       const r = card.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
       card.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
       card.style.setProperty('--my', (y * 100).toFixed(1) + '%');
-      if (tilt && !still) card.style.transform = 'perspective(900px) rotateX(' + ((0.5 - y) * tilt).toFixed(2) + 'deg) rotateY(' + ((x - 0.5) * tilt).toFixed(2) + 'deg)';
+      if (tilt && !still && !document.documentElement.classList.contains('paused')) {
+        card.style.transform = 'perspective(900px) rotateX(' + ((0.5 - y) * tilt).toFixed(2) + 'deg) rotateY(' + ((x - 0.5) * tilt).toFixed(2) + 'deg)';
+      }
     });
     card.addEventListener('pointerleave', () => {
       const from = card.style.transform;
@@ -138,6 +141,40 @@
   }
   if (mouse) {
     document.querySelectorAll('.chapter.side .card, .ready-card').forEach((el) => glow(el, 8));
+    document.querySelectorAll('.whys .tile-card').forEach((el) => glow(el, 5));
     document.querySelectorAll('.join-grid .card, .endings .card, #join').forEach((el) => glow(el, 0));
+  }
+
+  // Animated border gleam around primary join cards (Magic UI Border Beam / Motion Primitives Border Trail).
+  if (!still) {
+    document.querySelectorAll('.join-card, #join').forEach((card) => {
+      const beam = document.createElement('span');
+      beam.className = 'border-beam';
+      beam.setAttribute('aria-hidden', 'true');
+      card.append(beam);
+    });
+  }
+
+  // Top scroll progress ribbon on marketing pages (Magic UI Scroll Progress, RTL-aware).
+  if (document.body.classList.contains('home') || document.body.classList.contains('setup')) {
+    const track = document.createElement('div');
+    track.className = 'scroll-progress';
+    track.setAttribute('aria-hidden', 'true');
+    const bar = document.createElement('span');
+    bar.className = 'scroll-bar';
+    track.append(bar);
+    document.body.prepend(track);
+    let ticking = false;
+    const sync = () => {
+      ticking = false;
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const p = Math.max(0, Math.min(1, window.scrollY / max));
+      bar.style.setProperty('--p', p.toFixed(4));
+      track.classList.toggle('is-visible', window.scrollY > 14);
+    };
+    const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(sync); } };
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue, { passive: true });
+    sync();
   }
 })();

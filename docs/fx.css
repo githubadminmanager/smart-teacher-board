@@ -34,7 +34,69 @@
 
 /* A soft light under the mouse on cards (fx.js glow). */
 :where(.glow) { position: relative; isolation: isolate; }
-.glow::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .25s ease;
-  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgb(255 210 77 / .45), transparent 70%); }
+.glow::after { content: ""; position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .25s ease;
+  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgb(255 210 77 / .36), transparent 70%); }
+.glow > :not(.border-beam) { position: relative; z-index: 1; }
 @media (hover: hover) and (pointer: fine) { .glow:hover::after { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .follow-pill { transition: opacity .1s linear; } }
+
+/* 3D inner-layer depth on tilted cards (idea from Aceternity UI's 3D Card Effect):
+   icons, badges and titles float slightly above the card surface as it leans toward the mouse. */
+@media (hover: hover) and (pointer: fine) {
+  .glow-tilt { transform-style: preserve-3d; }
+  .glow-tilt .ready-icon, .glow-tilt h2, .glow-tilt h3, .glow-tilt .why-kind {
+    transition: transform .3s cubic-bezier(.23, 1, .32, 1), rotate .5s cubic-bezier(.34, 1.56, .64, 1);
+  }
+  .glow-tilt:hover .ready-icon { transform: translateZ(24px) scale(1.06); }
+  .glow-tilt:hover h2, .glow-tilt:hover h3 { transform: translateZ(14px); }
+  .glow-tilt:hover .why-kind { transform: translateZ(12px); }
+}
+
+/* Top scroll progress bar (idea from Magic UI's Scroll Progress, RTL-aware).
+   Stays hidden on the clean opening sky, then tracks progress across the page. */
+.scroll-progress { position: fixed; top: 0; inset-inline: 0; z-index: 70; height: 5px; pointer-events: none; opacity: 0; transition: opacity .25s ease; background: rgb(23 50 71 / .12); }
+.scroll-progress.is-visible { opacity: 1; }
+.scroll-progress .scroll-bar { display: block; width: 100%; height: 100%; transform-origin: left center; transform: scaleX(var(--p, 0)); background: linear-gradient(90deg, var(--yellow, #ffd24d), var(--coral, #f08a6c) 52%, var(--blue, #1f4fbf)); border-bottom: 1.5px solid var(--ink, #173247); will-change: transform; }
+[dir="rtl"] .scroll-progress .scroll-bar { transform-origin: right center; background: linear-gradient(270deg, var(--yellow, #ffd24d), var(--coral, #f08a6c) 52%, var(--blue, #1f4fbf)); }
+
+/* Animated border gleam (idea from Magic UI's Border Beam & Motion Primitives' Border Trail):
+   masked strictly to the 3px outer outline so the cartoon border stays crisp. */
+.border-beam {
+  position: absolute; inset: -3px; z-index: 2; border-radius: inherit; padding: 3px; pointer-events: none; overflow: hidden;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+.border-beam::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 220%; aspect-ratio: 1; translate: -50% -50%;
+  background: conic-gradient(from 0deg, transparent 0 72%, var(--yellow, #ffd24d) 82%, #fff8d6 89%, var(--blue, #1f4fbf) 95%, transparent 100%);
+  animation: beam-spin 6.5s linear infinite;
+}
+@keyframes beam-spin { to { rotate: 360deg; } }
+
+/* Soft blur-to-sharp heading reveal (idea from Motion Primitives' Text Effect & Animista text-focus-in).
+   Runs once when scrolled into view, never hides already-revealed headings. */
+.reveals .plain > h2.pop-in, .reveals .road > h2.pop-in, .reveals .video-words > h2.pop-in {
+  filter: blur(7px);
+  transition: opacity .35s ease, translate .45s cubic-bezier(.23, 1, .32, 1), filter .48s cubic-bezier(.23, 1, .32, 1);
+}
+.reveals .plain > h2.pop-in.is-here, .reveals .road > h2.pop-in.is-here, .reveals .video-words > h2.pop-in.is-here {
+  filter: blur(0);
+}
+
+/* Pure-CSS elastic jello wobble (idea from Animista's jello-horizontal) for interactive cartoon tiles and mark. */
+@keyframes jello-h {
+  0%, 100% { transform: scale3d(1, 1, 1); }
+  30% { transform: scale3d(1.16, .86, 1) translateY(-4px); }
+  45% { transform: scale3d(.88, 1.14, 1) translateY(-6px); }
+  60% { transform: scale3d(1.08, .94, 1) translateY(-2px); }
+  75% { transform: scale3d(.97, 1.03, 1); }
+}
+
+.paused .border-beam, .paused .shimmer::before { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .follow-pill { transition: opacity .1s linear; }
+  .border-beam { display: none; }
+  .glow-tilt { transform-style: flat; }
+  .reveals .plain > h2.pop-in, .reveals .road > h2.pop-in, .reveals .video-words > h2.pop-in { filter: none; }
+}

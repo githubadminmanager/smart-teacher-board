@@ -8,8 +8,8 @@ body.setup .tagline { max-width: 44ch; }
 .road { position: relative; padding: 70px 20px 10px; background: var(--mist); }
 .road > h2 { font-size: clamp(2rem, 4.8vw, 3.2rem); line-height: 1.12; text-align: center; text-wrap: balance; }
 .ready { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; max-width: 1120px; margin: 46px auto 0; list-style: none; text-align: start; }
-.ready-card { padding: 26px 24px 28px; background: var(--paper); border: var(--line); border-radius: 26px; box-shadow: 0 9px 0 var(--ink); }
-.ready-icon { display: grid; place-items: center; width: 58px; height: 58px; margin-bottom: 18px; border: var(--line); border-radius: 18px; rotate: -7deg; transition: rotate .5s var(--spring); }
+.ready-card { padding: 26px 24px 28px; background: linear-gradient(180deg, #ffffff 0%, var(--paper) 100%); border: var(--line); border-radius: 26px; box-shadow: 0 9px 0 var(--ink), 0 16px 28px rgb(23 50 71 / .12), inset 0 2px 0 rgb(255 255 255 / .9); }
+.ready-icon { display: grid; place-items: center; width: 58px; height: 58px; margin-bottom: 18px; border: var(--line); border-radius: 18px; box-shadow: 0 4px 0 var(--ink), inset 0 2px 0 rgb(255 255 255 / .36); rotate: -7deg; transition: rotate .5s var(--spring), transform .3s var(--out); }
 .ready-icon svg { width: 30px; height: 30px; }
 .ready-card.blue .ready-icon { background: var(--blue); color: #fff; }
 .ready-card.yellow .ready-icon { background: var(--yellow); }
@@ -19,7 +19,7 @@ body.setup .tagline { max-width: 44ch; }
 .ready .pop-in:nth-child(2) { transition-delay: .09s; }
 .ready .pop-in:nth-child(3) { transition-delay: .18s; }
 .ready .pop-in:nth-child(4) { transition-delay: .27s; }
-.ready-note { max-width: 46ch; margin: 40px auto 0; text-align: center; font-size: 1.2rem; font-weight: 800; text-wrap: balance; }
+.ready-note { width: fit-content; max-width: min(46ch, 100%); margin: 40px auto 0; padding: 12px 22px; background: linear-gradient(180deg, #fff, #fffdf4); border: var(--line); border-radius: 20px; box-shadow: 0 5px 0 var(--ink), 0 12px 24px rgb(23 50 71 / .1); text-align: center; font-size: 1.12rem; font-weight: 800; text-wrap: balance; }
 @media (hover: hover) and (pointer: fine) { .ready-card:hover .ready-icon { rotate: 12deg; } }
 @media (max-width: 959px) { .ready { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 559px) { .ready { grid-template-columns: minmax(0, 1fr); } }
@@ -49,9 +49,9 @@ body.setup #story .intro { gap: 18px; padding-bottom: 104px; }
   body.setup .tagline { display: block; }
 }
 
-/* Unavailable download label from the original guide. */
-.btn.soon { background: var(--mist); border-style: dashed; box-shadow: none; color: var(--soft); cursor: default; }
-.btn.soon:hover, .btn.soon:active { transform: none; box-shadow: none; }
+/* Unavailable download label from the original guide, styled as a muted cartoon badge-button (shadcn/ui). */
+.btn.soon { background: rgb(251 252 252 / .86); border-style: dashed; border-color: rgb(23 50 71 / .55); box-shadow: 0 5px 0 rgb(23 50 71 / .22), inset 0 2px 0 rgb(255 255 255 / .8); color: var(--soft); cursor: default; }
+.btn.soon:hover, .btn.soon:active { transform: none; box-shadow: 0 5px 0 rgb(23 50 71 / .22), inset 0 2px 0 rgb(255 255 255 / .8); }
 
 /* The planet sinks behind a grass hill, and the cards sit on the meadow down
    to the night hills of the footer (8 December 2026): no blank ground. */
