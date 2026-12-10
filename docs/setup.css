@@ -3,7 +3,8 @@
 body.setup #story .intro { min-height: 94vh; min-height: 94svh; }
 body.setup #tiles { font-size: clamp(2.6rem, min(10vw, 11.5vh), 6.6rem); }
 body.setup .tagline { max-width: 44ch; }
-.hero-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; padding: 0 4px 8px; }
+.hero-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; padding: 0 4px 4px; }
+.setup-open-note { padding: 4px 14px; background: rgb(251 252 252 / .88); border: 2px solid rgb(23 50 71 / .25); border-radius: 999px; font-size: .88rem; font-weight: 700; color: var(--soft); }
 
 .road { position: relative; padding: 70px 20px 10px; background: var(--mist); }
 .road > h2 { font-size: clamp(2rem, 4.8vw, 3.2rem); line-height: 1.12; text-align: center; text-wrap: balance; }

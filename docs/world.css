@@ -123,6 +123,8 @@ button { cursor: pointer; }
 .hint { font-size: .88rem; }
 #error { margin: 0; color: var(--red); font-weight: 800; }
 #error:empty { display: none; }
+.demo-try { display: inline-flex; align-items: center; justify-content: center; margin-top: 14px; padding: 8px 14px; background: #f2f7f5; border: 2px dashed rgb(23 50 71 / .45); border-radius: 14px; color: var(--blue); font-size: .95rem; font-weight: 800; text-decoration: none; transition: background-color .18s ease, border-color .18s ease, transform .18s var(--spring); }
+@media (hover: hover) and (pointer: fine) { .demo-try:hover { background: #fff6cc; border-color: var(--ink); transform: translateY(-2px); } }
 /* Interactive cartoon checklist with crisp checkmarks (idea from 21st.dev checklists & shadcn/ui). */
 .checks { display: grid; gap: 12px; margin: 18px 0 22px; list-style: none; }
 .checks li { position: relative; padding-inline-start: 34px; }
@@ -175,9 +177,9 @@ button { cursor: pointer; }
   .trio, .join-grid { grid-template-columns: minmax(0, 1fr); }
   .finish { padding: 92px 18px 96px; }
 }
-/* A phone held upright: the world above, the words below. */
+/* A phone held upright: the world above, the words below, snappier scroll pacing. */
 @media (max-aspect-ratio: 4/5) {
-  .chapter.side { align-items: flex-end; justify-content: center; padding: 80px 16px 66px; }
+  .chapter.side { min-height: 92svh; align-items: flex-end; justify-content: center; padding: 80px 16px 66px; }
   .chapter.side .card { top: auto; bottom: 70px; padding: 20px 22px 22px; }
   .chapter.side .card p { font-size: .98rem; }
 }
@@ -293,8 +295,16 @@ button { cursor: pointer; }
 .why-kind { display: inline-flex; align-items: center; margin-bottom: 10px; padding: 3px 12px; background: #fff5cc; color: var(--ink); border: 2px solid var(--ink); border-radius: 999px; box-shadow: 0 2px 0 var(--ink); font-size: .82rem; font-weight: 800; letter-spacing: .01em; }
 .tile-card.blue .why-kind { background: #e3eeff; }
 .tile-card.coral .why-kind { background: #ffe7df; }
+/* 1/12 navigator & tap hint inside the active 3D tree card */
+.why-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; padding-top: 14px; border-top: 2px dashed rgb(23 50 71 / .18); }
+.why-step { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; background: var(--paper); border: 2.5px solid var(--ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ink); font-size: 1.05rem; font-weight: 900; transition: transform .16s var(--spring), box-shadow .16s ease, background-color .16s ease; }
+@media (hover: hover) and (pointer: fine) { .why-step:hover { background: var(--yellow); transform: translateY(-2px); box-shadow: 0 5px 0 var(--ink); } }
+.why-step:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.why-count { font-size: .92rem; font-weight: 800; font-variant-numeric: tabular-nums; padding: 4px 10px; background: var(--mist); border-radius: 999px; }
+.why-tip { margin-inline-start: auto; font-size: .84rem; font-weight: 700; color: var(--soft); }
 @keyframes why-pop { from { opacity: 0; scale: .9; } }
 @media (max-width: 760px) {
+  .grow-track::after { height: 75vh; }
   .whys, .whys.is-tree { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .apple-stand { grid-row: auto; width: min(100%, 420px); justify-self: center; }
   .whys.is-tree article { grid-column: 1; grid-row: 2; min-height: 170px; }

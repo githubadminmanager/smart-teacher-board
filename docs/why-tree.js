@@ -111,11 +111,40 @@
 
   const rtl = () => document.documentElement.dir === 'rtl';
   const spot = (i) => { const [x, y] = SPOTS[i]; return [rtl() ? -x : x, y]; };
+  // Add a clean 1/12 navigator and tap hint inside the active tree card so all 12 boxes are easy to discover.
+  const nav = document.createElement('div');
+  nav.className = 'why-nav';
+  const prevBtn = document.createElement('button');
+  prevBtn.type = 'button';
+  prevBtn.className = 'why-step';
+  const counter = document.createElement('span');
+  counter.className = 'why-count';
+  counter.dir = 'ltr';
+  const nextBtn = document.createElement('button');
+  nextBtn.type = 'button';
+  nextBtn.className = 'why-step';
+  const hint = document.createElement('span');
+  hint.className = 'why-tip';
+  nav.append(prevBtn, counter, nextBtn, hint);
+  const syncNavText = () => {
+    const he = document.documentElement.lang === 'he';
+    prevBtn.textContent = he ? '→' : '←';
+    nextBtn.textContent = he ? '←' : '→';
+    prevBtn.setAttribute('aria-label', he ? 'הקודם' : 'Previous');
+    nextBtn.setAttribute('aria-label', he ? 'הבא' : 'Next');
+    hint.textContent = he ? 'לוחצים על קובייה בעץ' : 'Tap any box on the tree';
+  };
+  prevBtn.addEventListener('click', () => { touched = true; choose((now + cards.length - 1) % cards.length); });
+  nextBtn.addEventListener('click', () => { touched = true; choose((now + 1) % cards.length); });
+
   let now = 0, touched = false, seen = false;
   function choose(i) {
     now = i;
     cards.forEach((card, n) => card.classList.toggle('on', n === i));
     picks.forEach((button, n) => button.setAttribute('aria-pressed', String(n === i)));
+    counter.textContent = (i + 1) + ' / ' + cards.length;
+    syncNavText();
+    cards[i].append(nav);
     draw(performance.now());
   }
   function place() {
@@ -162,7 +191,7 @@
     renderer.draw(T.mul(room, T.mul(T.perspective(FOV, 1, 1, 60), T.lookAt(EYE, [0, EYE[1], 0]))), EYE, list, []);
   }
   // a change of language rewrites the titles: relabel and mirror the apples
-  const relabel = new MutationObserver(() => { place(); draw(performance.now()); });
+  const relabel = new MutationObserver(() => { place(); syncNavText(); draw(performance.now()); });
   relabel.observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
   cards.forEach((card) => relabel.observe(card.querySelector('h3'), { childList: true, characterData: true, subtree: true }));
   new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; }).observe(box);

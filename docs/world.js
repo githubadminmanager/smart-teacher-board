@@ -436,10 +436,11 @@
     g.fillStyle = '#12704a';
     g.beginPath(); g.arc(30, 26, 9, 0, 7); g.fill();
     g.fillStyle = '#173247';
-    g.direction = 'ltr';
-    g.textAlign = 'left';
+    const he = root.lang === 'he';
+    g.direction = he ? 'rtl' : 'ltr';
+    g.textAlign = he ? 'right' : 'left';
     g.font = '700 26px system-ui,sans-serif';
-    g.fillText('Board Helper', 50, 35);
+    g.fillText(he ? 'עוזר הלוח' : 'Board Helper', he ? 484 : 50, 35);
     const sheet = makeCanvas(1024, 640);
     writeBoard(sheet, amount);
     g.drawImage(sheet, 26, 68, 460, 238);
