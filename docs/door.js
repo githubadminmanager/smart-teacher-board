@@ -54,10 +54,15 @@
     if (/^https:\/\//i.test(clean)) {
       const allowed = [
         siteBase+'/student.html#',
+        'https://boardhelper-il.vercel.app/student#',
+        'https://boardhelper-il.vercel.app/student.html#',
         relayBase+'/student.html#',
         relayBase+'/student#',
         relayBase+'/#'
       ];
+      if (root.location && /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(root.location.origin)) {
+        allowed.push(root.location.origin + '/student#', root.location.origin + '/student.html#');
+      }
       const prefix = allowed.find(part => clean.toLowerCase().startsWith(part.toLowerCase()));
       if (!prefix) return null;
       const code=clean.slice(prefix.length).toUpperCase();
