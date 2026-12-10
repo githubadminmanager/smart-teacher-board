@@ -1,17 +1,52 @@
 /* Pricing & Account SaaS pages in Board Helper's cartoon RTL design system */
 body.saas {
-  background: linear-gradient(180deg, #8fd6d8 0%, #c9ece8 28%, #eef7e6 68%, #d7ecc6 100%);
+  display: flex;
+  flex-direction: column;
   min-height: 100dvh;
+  background: linear-gradient(180deg, #8fd3e8 0%, #bfe8ea 55%, #e9f6e2 100%);
+  position: relative;
+  isolation: isolate;
+}
+body.saas #meadow {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: linear-gradient(#8fd3e8 0%, #bfe8ea 55%, #e9f6e2 100%);
+}
+body.saas #meadow canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+body.saas .footer {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
 }
 .saas-wrap {
+  position: relative;
+  z-index: 2;
+  flex: 1 0 auto;
+  width: 100%;
   max-width: 1140px;
   margin: 0 auto;
-  padding: 108px 20px 88px;
+  padding: 112px 20px 72px;
+}
+@keyframes saas-rise {
+  from { opacity: 0; transform: translateY(20px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes saas-float {
+  from { transform: translateY(0) rotate(-1.2deg); }
+  to { transform: translateY(-4px) rotate(1.2deg); }
 }
 .saas-hero {
   text-align: center;
   max-width: 720px;
   margin: 0 auto 34px;
+  animation: saas-rise .5s cubic-bezier(.22, 1, .36, 1) both;
 }
 .saas-badge {
   display: inline-flex;
@@ -25,6 +60,7 @@ body.saas {
   box-shadow: 0 4px 0 var(--ink);
   font-size: .9rem;
   font-weight: 900;
+  animation: saas-float 3.2s ease-in-out infinite alternate;
 }
 .saas-hero h1 {
   font-size: clamp(2rem, 5vw, 3.2rem);
@@ -119,10 +155,14 @@ body.saas {
   border-radius: 26px;
   box-shadow: 0 9px 0 var(--ink), 0 16px 28px rgb(23 50 71 / .12);
   text-align: start;
-  transition: transform .22s cubic-bezier(.34, 1.56, .64, 1);
+  animation: saas-rise .52s cubic-bezier(.22, 1, .36, 1) both;
+  transition: transform .22s cubic-bezier(.34, 1.56, .64, 1), box-shadow .22s ease;
 }
+.plan-card:nth-child(2) { animation-delay: .07s; }
+.plan-card:nth-child(3) { animation-delay: .14s; }
+.plan-card:nth-child(4) { animation-delay: .21s; }
 @media (hover: hover) and (pointer: fine) {
-  .plan-card:hover { transform: translateY(-4px); }
+  .plan-card:hover { transform: translateY(-6px); box-shadow: 0 13px 0 var(--ink), 0 22px 34px rgb(23 50 71 / .18); }
 }
 .plan-card.popular {
   background: linear-gradient(180deg, #fff8d9 0%, #ffffff 55%, #eef7ff 100%);
@@ -139,6 +179,7 @@ body.saas {
   font-size: .82rem;
   font-weight: 900;
   box-shadow: 0 3px 0 var(--ink);
+  animation: saas-float 2.8s ease-in-out infinite alternate;
 }
 .plan-card h2 {
   font-size: 1.38rem;
@@ -235,14 +276,29 @@ body.saas {
 
 /* Account & Auth cards */
 .auth-shell {
+  position: relative;
   max-width: 500px;
-  margin: 0 auto;
+  margin: 18px auto 0;
   padding: 28px 26px;
   background: linear-gradient(180deg, #fffdf7 0%, #ffffff 100%);
   border: 3px solid var(--ink);
   border-radius: 28px;
-  box-shadow: 0 10px 0 var(--ink), 0 18px 34px rgb(23 50 71 / .14);
+  box-shadow: 0 10px 0 var(--ink), 0 18px 34px rgb(23 50 71 / .16);
   text-align: start;
+  animation: saas-rise .48s cubic-bezier(.22, 1, .36, 1) both;
+}
+.dash-card {
+  padding: 26px 24px;
+  background: linear-gradient(180deg, #fffdf7 0%, #ffffff 100%);
+  border: 3px solid var(--ink);
+  border-radius: 26px;
+  box-shadow: 0 9px 0 var(--ink);
+  text-align: start;
+  animation: saas-rise .5s cubic-bezier(.22, 1, .36, 1) both;
+}
+.dash-card:nth-child(2) { animation-delay: .1s; }
+@media (prefers-reduced-motion: reduce) {
+  .saas-hero, .saas-badge, .plan-card, .plan-ribbon, .auth-shell, .dash-card { animation: none !important; }
 }
 .auth-tabs {
   display: grid;

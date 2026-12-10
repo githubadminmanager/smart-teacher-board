@@ -141,13 +141,13 @@
   }
   if (mouse) {
     document.querySelectorAll('.chapter.side .card, .ready-card').forEach((el) => glow(el, 8));
-    document.querySelectorAll('.whys .tile-card').forEach((el) => glow(el, 5));
-    document.querySelectorAll('.join-grid .card, .endings .card, #join').forEach((el) => glow(el, 0));
+    document.querySelectorAll('.whys .tile-card, .plan-card, .trust-item').forEach((el) => glow(el, 5));
+    document.querySelectorAll('.join-grid .card, .endings .card, #join, .auth-shell, .dash-card').forEach((el) => glow(el, 0));
   }
 
-  // Animated border gleam around primary join cards (Magic UI Border Beam / Motion Primitives Border Trail).
+  // Animated border gleam around primary join, pro-plan, and account cards (Magic UI Border Beam / Motion Primitives Border Trail).
   if (!still) {
-    document.querySelectorAll('.join-card, #join').forEach((card) => {
+    document.querySelectorAll('.join-card, #join, .plan-card.popular, .auth-shell').forEach((card) => {
       const beam = document.createElement('span');
       beam.className = 'border-beam';
       beam.setAttribute('aria-hidden', 'true');
@@ -155,8 +155,8 @@
     });
   }
 
-  // Top scroll progress ribbon on marketing pages (Magic UI Scroll Progress, RTL-aware).
-  if (document.body.classList.contains('home') || document.body.classList.contains('setup')) {
+  // Top scroll progress ribbon on marketing and SaaS pages (Magic UI Scroll Progress, RTL-aware).
+  if (document.body.classList.contains('home') || document.body.classList.contains('setup') || document.body.classList.contains('saas')) {
     const track = document.createElement('div');
     track.className = 'scroll-progress';
     track.setAttribute('aria-hidden', 'true');
