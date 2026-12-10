@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#8fd6d8">
+  <meta name="description" content="התחברות, יצירת חשבון מורה וניהול מנוי וחיובים בעוזר הלוח.">
+  <title>החשבון שלי - עוזר הלוח</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="world.css">
+  <link rel="stylesheet" href="saas.css">
+</head>
+<body class="saas" data-page="account">
+  <header class="nav-wrap">
+    <nav class="nav" aria-label="ניווט ראשי">
+      <a class="brand" href="index.html" aria-label="עוזר הלוח"><span class="mark" aria-hidden="true"></span><span>עוזר הלוח</span></a>
+      <div id="nav-links" class="nav-links">
+        <a href="index.html">דף הבית</a>
+        <a href="setup.html">התקנה לכיתה</a>
+        <a href="pricing.html">מחירים</a>
+        <a href="account.html" aria-current="page">החשבון שלי</a>
+      </div>
+      <div class="nav-actions">
+        <a class="btn btn-blue small nav-join" href="index.html#join-class">הצטרפות לכיתה</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="saas-wrap">
+    <div id="account-banner" class="saas-banner ok" hidden></div>
+
+    <!-- Signed-out view: Login / Register -->
+    <section id="auth-view" class="auth-shell" hidden>
+      <div class="auth-tabs" role="tablist">
+        <button type="button" role="tab" id="tab-login" aria-selected="true">התחברות</button>
+        <button type="button" role="tab" id="tab-register" aria-selected="false">יצירת חשבון</button>
+      </div>
+
+      <form id="login-form">
+        <div class="field">
+          <label for="l-email">דוא״ל</label>
+          <input id="l-email" type="email" dir="ltr" autocomplete="email" required placeholder="teacher@school.org.il">
+        </div>
+        <div class="field">
+          <label for="l-pass">סיסמה</label>
+          <input id="l-pass" type="password" dir="ltr" autocomplete="current-password" required minlength="8">
+        </div>
+        <button type="submit" class="btn btn-blue wide" id="login-btn">התחברות לחשבון</button>
+        <p id="login-err" class="form-msg" role="alert"></p>
+      </form>
+
+      <form id="register-form" hidden>
+        <div class="field">
+          <label for="r-name">שם מלא</label>
+          <input id="r-name" required maxlength="60" autocomplete="name" placeholder="למשל: יעל כהן">
+        </div>
+        <div class="field">
+          <label for="r-email">דוא״ל</label>
+          <input id="r-email" type="email" dir="ltr" autocomplete="email" required placeholder="teacher@school.org.il">
+        </div>
+        <div class="field">
+          <label for="r-pass">סיסמה (לפחות 8 תווים)</label>
+          <input id="r-pass" type="password" dir="ltr" autocomplete="new-password" required minlength="8" maxlength="128">
+        </div>
+        <div class="field">
+          <label for="r-role">סוג חשבון</label>
+          <select id="r-role">
+            <option value="teacher">מורה (14 ימי ניסיון מלאים בחינם)</option>
+            <option value="student">תלמיד/ה (חינם תמיד)</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-yellow wide" id="register-btn">יצירת חשבון והתחלה</button>
+        <p id="register-err" class="form-msg" role="alert"></p>
+        <p class="legal-foot-note">
+          פתיחת חשבון מהווה הסכמה ל<a href="terms.html">תנאי השימוש</a> ול<a href="privacy.html">מדיניות הפרטיות</a>.
+        </p>
+      </form>
+    </section>
+
+    <!-- Signed-in view: Account & Billing Dashboard -->
+    <section id="dash-view" hidden>
+      <div class="saas-hero dash-hero">
+        <h1 id="dash-hello">שלום!</h1>
+        <p id="dash-email" dir="ltr"></p>
+      </div>
+
+      <div class="dash-grid">
+        <article class="dash-card">
+          <h2>המסלול והמנוי שלך</h2>
+          <span id="dash-pill" class="plan-pill active">טוען…</span>
+          <p id="dash-plan-desc" class="dash-desc"></p>
+          <div id="dash-meter-wrap" hidden>
+            <div class="meter-bar"><div id="dash-meter-fill" class="meter-fill"></div></div>
+            <small id="dash-meter-label" class="dash-meter-label"></small>
+          </div>
+          <div class="dash-actions">
+            <a class="btn btn-blue" href="/teacher" id="btn-open-teacher">פתיחת אפליקציית המורה</a>
+            <a class="btn btn-yellow" href="pricing.html" id="btn-upgrade">שדרוג / שינוי מסלול</a>
+            <button type="button" class="btn" id="btn-portal" hidden>ניהול חיובים וחשבוניות</button>
+          </div>
+          <div id="sandbox-tools" class="sandbox-box" hidden>
+            <p><strong>בדיקת נעילה ושחרור מיידי (מצב הדגמה):</strong> אפשר לדמות סיום מכסה כדי לראות איך המערכת נועלת את קריאת הלוח — ואז לשלם ב־/pricing ולראות שהיא נפתחת באותה שנייה.</p>
+            <button type="button" class="btn" id="btn-sim-lock">🔒 הדמיית חשבון נעול</button>
+          </div>
+        </article>
+
+        <article class="dash-card">
+          <h2>פרטי החשבון ואבטחה</h2>
+          <form id="profile-form">
+            <div class="field">
+              <label for="p-name">שם תצוגה</label>
+              <input id="p-name" maxlength="60" required>
+            </div>
+            <div class="field">
+              <label for="p-cur">סיסמה נוכחית (רק לשינוי סיסמה)</label>
+              <input id="p-cur" type="password" dir="ltr" autocomplete="current-password">
+            </div>
+            <div class="field">
+              <label for="p-new">סיסמה חדשה (לפחות 8 תווים)</label>
+              <input id="p-new" type="password" dir="ltr" autocomplete="new-password" minlength="8">
+            </div>
+            <p id="profile-msg" class="form-msg" role="status"></p>
+            <div class="dash-actions">
+              <button type="submit" class="btn btn-blue" id="profile-save">שמירת שינויים</button>
+              <button type="button" class="btn" id="btn-logout">התנתקות</button>
+            </div>
+          </form>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-row">
+      <span class="brand"><span class="mark" aria-hidden="true"></span><span>עוזר הלוח</span></span>
+      <span class="rights">© 2026 עוזר הלוח. כל הזכויות שמורות.</span>
+      <div class="footer-links">
+        <a href="index.html">דף הבית</a>
+        <a href="setup.html">התקנה לכיתה</a>
+        <a href="pricing.html">מחירים</a>
+        <a href="privacy.html">מדיניות פרטיות</a>
+        <a href="terms.html">תנאי שימוש</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="saas.js"></script>
+<p class="bh-version" dir="ltr" aria-label="Version v4.1">v4.1</p>
+</body>
+</html>

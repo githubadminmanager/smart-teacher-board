@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#8fd6d8">
+  <meta name="description" content="מסלולים ומחירים לעוזר הלוח: חינם תמיד לתלמידים, 14 ימי ניסיון חינם למורים, מורה Pro ורישיון בית ספר.">
+  <title>מחירים ומסלולים - עוזר הלוח</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="world.css">
+  <link rel="stylesheet" href="saas.css">
+</head>
+<body class="saas" data-page="pricing">
+  <header class="nav-wrap">
+    <nav class="nav" aria-label="ניווט ראשי">
+      <a class="brand" href="index.html" aria-label="עוזר הלוח"><span class="mark" aria-hidden="true"></span><span>עוזר הלוח</span></a>
+      <div id="nav-links" class="nav-links">
+        <a href="index.html">דף הבית</a>
+        <a href="setup.html">התקנה לכיתה</a>
+        <a href="pricing.html" aria-current="page">מחירים</a>
+        <a href="account.html" id="nav-account">החשבון שלי</a>
+      </div>
+      <div class="nav-actions">
+        <a class="btn btn-blue small nav-join" href="index.html#join-class">הצטרפות לכיתה</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="saas-wrap">
+    <section class="saas-hero">
+      <span class="saas-badge">שקוף ופשוט · חינם תמיד לתלמידים</span>
+      <h1>מסלולים ומחירים לעוזר הלוח</h1>
+      <p>תלמידים מצטרפים תמיד בחינם ובלי חשבון. מורים מתחילים עם 14 ימי ניסיון מלאים — ומשדרגים רק כשצריך, עם פתיחה מיידית ברגע התשלום.</p>
+      <div class="billing-switch" role="group" aria-label="תדירות חיוב">
+        <button type="button" id="bill-monthly" aria-pressed="true">חיוב חודשי</button>
+        <button type="button" id="bill-yearly" aria-pressed="false">חיוב שנתי <span class="save-tag">חוסכים 28%</span></button>
+      </div>
+    </section>
+
+    <div id="pricing-banner" class="saas-banner warn" hidden></div>
+
+    <section class="plan-grid" aria-label="טבלת מסלולים">
+      <article class="plan-card">
+        <h2>תלמידים</h2>
+        <p class="plan-sub">לכל תלמיד ותלמידה — בכיתה ומהבית.</p>
+        <div class="plan-price"><strong>₪0</strong><span>לנצח</span></div>
+        <p class="plan-note">ללא כרטיס אשראי וללא הרשמה</p>
+        <ul class="plan-list">
+          <li>צפייה בלוח הכיתה בשידור חי</li>
+          <li>שיעורי בית ותזכורות ספירה לאחור למבחנים</li>
+          <li>תיקיות סיכומים לפי מקצוע</li>
+          <li>תצוגת מחברת שורות ומשבצות</li>
+          <li>כרטיסיות לימוד ומבחני תרגול להדפסה</li>
+        </ul>
+        <div class="plan-actions">
+          <a class="btn btn-yellow" href="index.html#join-class">הצטרפות לכיתה</a>
+        </div>
+      </article>
+
+      <article class="plan-card">
+        <h2>מורה Starter</h2>
+        <p class="plan-sub">להתחיל לנסות בכיתה בחינם.</p>
+        <div class="plan-price"><strong>₪0</strong><span>לחודש</span></div>
+        <p class="plan-note">כולל 14 ימי ניסיון מלאים ללא הגבלה</p>
+        <ul class="plan-list">
+          <li>14 ימים ראשונים עם כל יכולות Pro</li>
+          <li>לאחר הניסיון: עד 25 קריאות לוח AI בחודש</li>
+          <li>שיתוף קוד כיתה ו־QR חי מהדפדפן</li>
+          <li>שמירת שיעורים ושיעורי בית</li>
+          <li>שדרוג בלחיצה כשהמכסה מסתיימת</li>
+        </ul>
+        <div class="plan-actions">
+          <a class="btn" id="btn-starter" href="account.html?mode=register">פתיחת חשבון חינם</a>
+        </div>
+      </article>
+
+      <article class="plan-card popular">
+        <span class="plan-ribbon">הכי פופולרי</span>
+        <h2>מורה Pro</h2>
+        <p class="plan-sub">למורים שרוצים שקט מלא בכל שיעור.</p>
+        <div class="plan-price"><strong id="pro-price">₪29</strong><span id="pro-unit">לחודש</span></div>
+        <p class="plan-note" id="pro-note">ביטול בכל עת · פתיחה מיידית</p>
+        <ul class="plan-list">
+          <li>קריאת לוח ב־AI ללא הגבלה כל השנה</li>
+          <li>כיתות, מקצועות וסיכומים ללא הגבלה</li>
+          <li>מורה פרטי AI + יוצר מבחנים חי לתלמידים</li>
+          <li>זיהוי אוטומטי של מבחנים ושיעורי בית</li>
+          <li>תמיכה מהירה וניהול חשבוניות עצמאי</li>
+        </ul>
+        <div class="plan-actions">
+          <button type="button" class="btn btn-blue" id="btn-pro" data-checkout="pro">שדרוג ל־מורה Pro</button>
+        </div>
+      </article>
+
+      <article class="plan-card">
+        <h2>בית ספר</h2>
+        <p class="plan-sub">לכל צוות המורים והכיתות במוסד.</p>
+        <div class="plan-price"><strong>₪390</strong><span>לחודש</span></div>
+        <p class="plan-note">אפשרות לתשלום שנתי בחשבונית מס</p>
+        <ul class="plan-list">
+          <li>מורים וכיתות ללא הגבלה בכל בית הספר</li>
+          <li>קריאת לוח ומורה AI ללא הגבלה</li>
+          <li>תשלום בכרטיס או בהזמנת רכש / חשבונית</li>
+          <li>הדרכת פתיחה לצוות המורים</li>
+          <li>תמיכה טכנית מועדפת</li>
+        </ul>
+        <div class="plan-actions">
+          <button type="button" class="btn btn-yellow" id="btn-school-pay" data-checkout="school_monthly">רכישת רישיון בית ספר</button>
+          <button type="button" class="btn" id="btn-school-quote">בקשת הצעת מחיר / חשבונית</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="trust-strip" aria-label="ביטחון ושקיפות">
+      <div class="trust-item">
+        <h3>⚡ פתיחה מיידית ברגע התשלום</h3>
+        <p>ננעלתם בגלל סיום המכסה? ברגע שהתשלום מאושר ב־Stripe החשבון נפתח אוטומטית באותה שנייה.</p>
+      </div>
+      <div class="trust-item">
+        <h3>🔒 סליקה מאובטחת ב־Stripe</h3>
+        <p>פרטי כרטיס האשראי לעולם לא עוברים או נשמרים בשרתים שלנו — הכול מנוהל ישירות דרך Stripe.</p>
+      </div>
+      <div class="trust-item">
+        <h3>🧾 ביטול בכל עת בלחיצה</h3>
+        <p>אין התחייבות ואין אותיות קטנות. אפשר להוריד חשבוניות או לבטל מנוי ישירות מדף החשבון.</p>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="sandbox-dialog" class="saas-dialog" aria-labelledby="sandbox-title">
+    <span class="saas-badge">מצב הדגמת תשלום (Stripe Test Preview)</span>
+    <h2 id="sandbox-title">אישור שדרוג מסלול</h2>
+    <p id="sandbox-desc"></p>
+    <p class="saas-subnote">מפתחות Stripe טרם הוגדרו בסביבה, ולכן ניתן לבדוק כאן את חוויית התשלום והפתיחה המיידית בחינם ובלי חיוב אמיתי. ברגע שיוזן <code>STRIPE_SECRET_KEY</code>, הכפתור יעבור אוטומטית לסליקת Stripe אמיתית.</p>
+    <p id="sandbox-err" class="form-msg" role="alert"></p>
+    <div class="dialog-row">
+      <button type="button" class="btn btn-blue" id="sandbox-confirm">אישור תשלום מדומה ופתיחת המנוי מיד</button>
+      <button type="button" class="btn" id="sandbox-cancel">ביטול</button>
+    </div>
+  </dialog>
+
+  <dialog id="quote-dialog" class="saas-dialog" aria-labelledby="quote-title">
+    <h2 id="quote-title">בקשת רישיון לבית ספר</h2>
+    <p class="saas-subnote">השאירו פרטי קשר ונחזור אליכם עם הצעת מחיר מסודרת ואפשרות לתשלום בחשבונית מס.</p>
+    <form id="quote-form">
+      <div class="field"><label for="q-school">שם בית הספר</label><input id="q-school" required maxlength="100" placeholder="למשל: תיכון הדגמה"></div>
+      <div class="field"><label for="q-contact">איש/אשת קשר</label><input id="q-contact" required maxlength="80" placeholder="שם מלא ותפקיד"></div>
+      <div class="field"><label for="q-email">דוא״ל לחזרה</label><input id="q-email" type="email" dir="ltr" required placeholder="name@school.org.il"></div>
+      <div class="field"><label for="q-teachers">מספר מורים משוער</label><input id="q-teachers" type="number" min="1" max="500" value="20" dir="ltr"></div>
+      <p id="quote-msg" class="form-msg" role="status"></p>
+      <div class="dialog-row">
+        <button type="submit" class="btn btn-blue" id="quote-submit">שליחת בקשה</button>
+        <button type="button" class="btn" id="quote-close">סגירה</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="footer">
+    <div class="footer-row">
+      <span class="brand"><span class="mark" aria-hidden="true"></span><span>עוזר הלוח</span></span>
+      <span class="rights">© 2026 עוזר הלוח. כל הזכויות שמורות.</span>
+      <div class="footer-links">
+        <a href="index.html">דף הבית</a>
+        <a href="setup.html">התקנה לכיתה</a>
+        <a href="account.html">החשבון שלי</a>
+        <a href="privacy.html">מדיניות פרטיות</a>
+        <a href="terms.html">תנאי שימוש</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="saas.js"></script>
+<p class="bh-version" dir="ltr" aria-label="Version v4.1">v4.1</p>
+</body>
+</html>
