@@ -264,6 +264,7 @@
   $('view-list').addEventListener('click', () => setView('list'));
   document.addEventListener('click', (e) => { const m = $('more'); if (m && m.open && !m.contains(e.target)) m.open = false; });
   $('more').addEventListener('click', (e) => { if (e.target.closest('.more-menu button')) setTimeout(() => { $('more').open = false; }, 0); });
+  document.addEventListener('keydown', (e) => { const m = $('more'); if (e.key === 'Escape' && m && m.open) { m.open = false; m.querySelector('summary').focus(); } });
   $('pause').addEventListener('click', () => {
     if (paused) { paused = null; shown = ''; } else { paused = { ...known }; }
     draw();
