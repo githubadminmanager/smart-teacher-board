@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#8fd6d8">
+  <meta name="description" content="השורה האחרונה: משחק של עוזר הלוח. יושבים בסוף הכיתה ומנסים לקרוא את הלוח לפני שהוא נמחק.">
+  <title>השורה האחרונה: משחק של עוזר הלוח</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:title" content="השורה האחרונה: תצליחו לקרוא את הלוח?">
+  <meta property="og:description" content="יושבים בסוף הכיתה, הלוח מטושטש, ראשים מסתירים והמורה עומדת באמצע. תצליחו לקרוא לפני שהלוח נמחק?">
+  <meta property="og:image" content="https://githubadminmanager.github.io/smart-teacher-board/share.jpg">
+  <meta property="og:url" content="https://githubadminmanager.github.io/smart-teacher-board/game.html">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="world.css?v=7248d69957">
+  <link rel="stylesheet" href="game.css?v=b9047cc8b2">
+</head>
+<body class="game-page">
+  <a class="skip" href="#game">דלגו למשחק</a>
+
+  <header class="nav-wrap">
+    <nav class="nav" aria-label="ניווט ראשי">
+      <a class="brand" href="index.html" aria-label="עוזר הלוח, לדף הבית"><span class="mark" aria-hidden="true"></span><span>עוזר הלוח</span></a>
+      <div class="nav-actions">
+        <button id="sound-toggle" type="button" class="round sound" aria-pressed="false" aria-label="מוזיקה וצלילים">
+          <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        </button>
+        <a class="btn btn-blue small" href="index.html">לדף הבית</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="game" class="g-main">
+    <div class="g-hud" aria-label="מצב המשחק">
+      <div class="g-hearts" id="hearts" role="img" aria-label="3 לבבות"></div>
+      <div class="g-chip"><span class="g-chip-label">סיבוב</span> <b id="round">1</b></div>
+      <div class="g-chip g-score"><span class="g-chip-label">ניקוד</span> <b id="score" dir="ltr">0</b></div>
+      <div class="g-chip g-streak" id="streak-chip" hidden>🔥 <b id="streak" dir="ltr">×2</b></div>
+      <div class="g-chip g-best"><span class="g-chip-label">שיא</span> <b id="best" dir="ltr">0</b></div>
+      <button id="pause" class="round g-pause" type="button" aria-label="הפסקה" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <div class="g-play" id="play">
+      <div class="g-box" id="box">
+        <div class="g-stage" id="stage" aria-hidden="true"></div>
+        <p class="g-toast" id="toast" aria-live="assertive"></p>
+      </div>
+
+      <div class="g-panel">
+        <div class="g-timer" id="timer" role="presentation"><span class="g-timer-fill" id="timer-fill"></span><span class="g-timer-icon" aria-hidden="true">🧽</span></div>
+        <p class="g-question" id="question" aria-live="polite">&nbsp;</p>
+        <div class="g-controls">
+          <button id="squint" class="g-power g-squint" type="button" disabled aria-describedby="squint-help">
+            <span class="g-power-icon" aria-hidden="true">👀</span><span>לפזול</span>
+            <span class="g-meter" aria-hidden="true"><i id="squint-fill"></i></span>
+          </button>
+          <div class="g-options" id="options" role="group" aria-label="תשובות"></div>
+          <button id="phone" class="g-power g-phone-btn" type="button" disabled>
+            <span class="g-power-icon" aria-hidden="true">📱</span><span>עוזר הלוח</span>
+            <span class="g-pips" id="pips" aria-hidden="true"></span>
+          </button>
+        </div>
+        <p class="g-keys" id="squint-help">עכבר או גרירה: להציץ בין הראשים · רווח (להחזיק): לפזול · H: עוזר הלוח · 1–4: תשובה</p>
+      </div>
+
+      <section class="g-screen" id="start" aria-labelledby="start-title">
+        <div class="g-card">
+          <p class="g-kicker">משחק של עוזר הלוח</p>
+          <h1 id="start-title" class="g-title">השורה האחרונה</h1>
+          <p class="g-lead">יושבים בסוף הכיתה. הלוח רחוק ומטושטש, ראשים מסתירים, והמורה עומדת בדיוק באמצע. תצליחו לקרוא לפני שהלוח נמחק?</p>
+          <ul class="g-tips">
+            <li><span aria-hidden="true">↔️</span><span>זוזו עם העכבר או האצבע כדי להציץ בין הראשים</span></li>
+            <li><span aria-hidden="true">👀</span><span>החזיקו <b>לפזול</b> כדי לראות חד יותר (עד שנגמר הכוח)</span></li>
+            <li><span aria-hidden="true">📱</span><span><b>עוזר הלוח</b> מביא את הלוח לטלפון, אבל רק כמה פעמים</span></li>
+          </ul>
+          <button id="go" class="btn btn-yellow big g-go" type="button">יאללה, משחקים!</button>
+          <p class="g-small" id="start-best"></p>
+        </div>
+      </section>
+
+      <section class="g-screen" id="paused" aria-labelledby="paused-title" hidden>
+        <div class="g-card g-card-small">
+          <h2 id="paused-title" class="g-title g-title-small">הפסקה ☕</h2>
+          <p class="g-lead">הלוח מחכה לכם.</p>
+          <button id="resume" class="btn btn-yellow g-go" type="button">ממשיכים</button>
+        </div>
+      </section>
+
+      <section class="g-screen" id="over" aria-labelledby="over-title" hidden>
+        <div class="g-card">
+          <p class="g-kicker" id="over-kicker">נגמרו הלבבות</p>
+          <h2 id="over-title" class="g-title g-title-small"></h2>
+          <p class="g-final" dir="ltr"><b id="final">0</b></p>
+          <p class="g-newbest" id="newbest" hidden>🏆 שיא חדש!</p>
+          <dl class="g-stats">
+            <div><dt>סיבובים</dt><dd id="st-rounds">0</dd></div>
+            <div><dt>קראתם נכון</dt><dd id="st-right">0</dd></div>
+            <div><dt>רצף הכי ארוך</dt><dd id="st-streak">0</dd></div>
+          </dl>
+          <p class="g-lead g-tie">בכיתה אמיתית לא צריך לפזול: עם עוזר הלוח, הלוח מגיע אליכם לטלפון.</p>
+          <div class="g-over-buttons">
+            <button id="again" class="btn btn-yellow g-go" type="button">עוד פעם!</button>
+            <button id="copy" class="btn g-copy" type="button">העתקת התוצאה</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="sound.js?v=243c38c1ea"></script>
+  <script src="game.js?v=33a30bda3e"></script>
+<p class="bh-version" dir="ltr" aria-label="Version v3.5">v3.5</p>
+</body>
+</html>

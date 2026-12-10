@@ -100,3 +100,7 @@ Every page (website homepage, setup, demo, student page, teacher app, student ap
 - **No notebook for PE:** the List (notebook) view is hidden for lessons like חינוך גופני/ספורט.
 - **Student top bar:** one solid toolbar (name, board buttons, More). Switch class is inside More. Keep the Live pill, language toggle and class badge out of it.
 - The relay lives in `~/Documents/Codex/2026-12-02/board-helper-relay` and is deployed by the user through Codex/Sites (not from here). Its tests: `python3 tests/teacher-accounts.py`, `python3 tests/relay-integration.py`, `node tests/plain-maths.mjs`.
+
+## The game page (10 December 2026, asked for by the user)
+
+`docs/game.html` (game.js, game.css) is a game, "השורה האחרונה": read the board from the back row before it is erased (blur, heads, the teacher, glare), with Squint and a few Board Helper phone looks. It is linked as "משחק" in the homepage menu and the homepage and setup footers. Keep it Hebrew, plain JS, in the site's cartoon style, and keep it free of the removed items above (no read-aloud, no "לא הבנתי").
