@@ -332,3 +332,18 @@ button { cursor: pointer; }
 
 /* Hebrew only for now (9 December 2026): no language button */
 #lang-toggle[hidden], #language[hidden] { display: none !important; }
+
+/* ---------- A hand-drawn note pointing at Join (10 December 2026, idea from the 21st.dev doodle callouts) ----------
+   Only on the first screen of the homepage, on wide screens; it draws itself in, and leaves once you scroll. */
+.join-spot { position: relative; display: inline-flex; }
+.join-hint { position: absolute; top: calc(100% + 2px); left: 50%; display: none; flex-direction: row; direction: ltr; align-items: flex-start; gap: 2px; width: max-content; color: #173247; pointer-events: none; transition: opacity .3s ease, translate .3s ease; }
+.join-hint svg { width: 52px; height: 42px; flex: none; }
+.join-hint span { unicode-bidi: plaintext; margin-top: 26px; font-family: "Playpen Sans Hebrew", "Gveret Levin", "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive; font-size: 1.02rem; font-weight: 700; rotate: -4deg; }
+.join-hint path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: hint-draw .9s ease-out .9s forwards; }
+.join-hint path.head { animation-delay: 1.7s; animation-duration: .3s; }
+.join-hint span { opacity: 0; animation: hint-show .4s ease-out 1.9s forwards; }
+@keyframes hint-draw { to { stroke-dashoffset: 0; } }
+@keyframes hint-show { to { opacity: 1; } }
+@media (min-width: 900px) { body:has(#story) .join-hint { display: flex; } }
+.nav-wrap.is-scrolled .join-hint { opacity: 0; translate: 0 -8px; }
+@media (prefers-reduced-motion: reduce) { .join-hint path, .join-hint span { animation: none; stroke-dashoffset: 0; opacity: 1; } }

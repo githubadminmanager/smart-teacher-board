@@ -1218,6 +1218,54 @@
       $('name-row').hidden = !relayBase || !!studentName;
       $('student-name').required = !!relayBase && !studentName;
     }
+    if (hosted) codeCells();
+  }
+
+  // The join code as eight boxes (10 December 2026, idea from the 21st.dev code inputs).
+  // The real input stays on top, see-through: typing, pasting a link and screen readers
+  // work as before; the boxes only show what was typed. A wrong code shakes them.
+  function codeCells() {
+    let box = $('code-cells');
+    if (!box) {
+      box = make('div', null, { id: 'code-cells', className: 'code-cells' });
+      box.setAttribute('aria-hidden', 'true');
+      box.setAttribute('dir', 'ltr');
+      box.append(make('span', 'BH', { className: 'cell-bh' }), make('span', '-', { className: 'cell-dash' }));
+      for (let i = 0; i < 8; i++) {
+        if (i === 4) box.append(make('span', '-', { className: 'cell-dash' }));
+        box.append(make('span', null, { className: 'cell' }));
+      }
+      const wrap = make('div', null, { className: 'code-wrap' });
+      $('code').before(wrap);
+      wrap.append(box, $('code'));
+      $('join').classList.add('with-cells');
+      for (const ev of ['input', 'focus', 'blur']) $('code').addEventListener(ev, fillCells);
+      new MutationObserver(() => {
+        if ($('join-error').textContent !== t('wrong')) return;
+        box.classList.remove('shake');
+        void box.offsetWidth; // restart the animation
+        box.classList.add('shake');
+      }).observe($('join-error'), { childList: true, characterData: true, subtree: true });
+    }
+    box.parentElement.hidden = $('code').hidden;
+    fillCells();
+  }
+  function fillCells() {
+    const box = $('code-cells');
+    if (!box) return;
+    let v = $('code').value.toUpperCase();
+    if (v.includes('#')) v = v.slice(v.indexOf('#') + 1);
+    const prefixed = /^\s*BH-/.test(v);
+    v = v.replace(/[^0-9A-Z]/g, '');
+    if (prefixed || v.length >= 10) v = v.replace(/^BH/, '');
+    v = v.slice(0, 8);
+    const focused = document.activeElement === $('code');
+    [...box.querySelectorAll('.cell')].forEach((cell, i) => {
+      if (cell.textContent !== (v[i] || '')) cell.textContent = v[i] || '';
+      cell.classList.toggle('filled', !!v[i]);
+      cell.classList.toggle('next', focused && i === Math.min(v.length, 7));
+    });
+    box.classList.toggle('done', !!normRelayCode($('code').value));
   }
 
   async function askToJoin() {
@@ -1453,8 +1501,18 @@
       if (parts.some((part) => part.ops)) li.append(make('small', t('onBoard'), { className: 'on-board' }));
       if (m.role === 'assistant') li.append(make('small', t('aiLabel')));
       return (m.li = li);
-    }), ...(asking ? [make('li', t('thinking'), { className: 'assistant' })] : []));
+    }), ...(asking ? [typingDots()] : []));
     if ($('chat-log').lastElementChild) $('chat-log').lastElementChild.scrollIntoView({ block: 'nearest' });
+  }
+
+  // Three bouncing dots while the answer comes (10 December 2026, idea from 21st.dev); the words stay for screen readers.
+  function typingDots() {
+    const li = make('li', null, { className: 'assistant typing' });
+    const dots = make('span', null, { className: 'dots' });
+    dots.setAttribute('aria-hidden', 'true');
+    dots.append(make('i'), make('i'), make('i'));
+    li.append(dots, make('span', t('thinking'), { className: 'visually-hidden' }));
+    return li;
   }
 
   async function refreshAI() {
@@ -1542,6 +1600,24 @@
       }
     });
   }
+
+  // A highlight that slides to the chosen tab or view instead of jumping (10 December 2026,
+  // idea from the 21st.dev animated tabs). It follows aria-selected / aria-pressed, so every
+  // place that changes them moves it.
+  function slider(bar, on) {
+    if (!bar || !window.ResizeObserver) return;
+    const move = () => {
+      const pick = bar.querySelector(on);
+      if (!pick || !pick.offsetWidth) return;
+      for (const [k, v] of [['x', pick.offsetLeft], ['y', pick.offsetTop], ['w', pick.offsetWidth], ['h', pick.offsetHeight]]) bar.style.setProperty('--pill-' + k, v + 'px');
+      if (!bar.classList.contains('pill')) { bar.classList.add('pill'); requestAnimationFrame(() => requestAnimationFrame(() => bar.classList.add('pill-ready'))); }
+    };
+    new MutationObserver(move).observe(bar, { attributes: true, subtree: true, attributeFilter: ['aria-selected', 'aria-pressed'] });
+    new ResizeObserver(move).observe(bar);
+    move();
+  }
+  slider(document.querySelector('.side .tabs'), '[aria-selected="true"]');
+  slider(document.querySelector('header .controls .switch'), '[aria-pressed="true"]');
 
   let size = 1;
   try { size = Number(localStorage.getItem('watch-size')) || 1; } catch (e) { /* storage blocked */ }
