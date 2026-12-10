@@ -155,8 +155,8 @@
   const $ = (id) => document.getElementById(id);
   const CHATGPT = 'https://chatgpt.com/';
   // Joining with a name, being removed, how old the board is, and the class's own AI tutor (9 December 2026).
-  Object.assign(WORDS.en, { yourName: 'Your first name', nameNeeded: 'Type your first name, so your teacher knows who is watching.', removedOut: 'Your teacher removed you from this class.', staleOff: 'The teacher is not sharing now. This is the board saved {t}.', agoNow: 'a moment ago', agoMin: '{n} min ago', agoHour: '{n} h ago', agoDay: '{n} days ago', tutorNote: 'The AI can be wrong. Check with your teacher. Do not type private details.', tutorLimit: 'You asked a lot today. You can ask again tomorrow.', tutorBusy: 'The tutor did not answer. Try again in a moment.', chipExplain: 'Explain the board to me', chipPractice: 'Give me a similar exercise', chipHomework: 'Help me start the homework', noNotebook: 'No notebook for this lesson' });
-  Object.assign(WORDS.he, { yourName: 'השם הפרטי שלך', nameNeeded: 'כותבים שם פרטי, כדי שהמורה ידע מי צופה.', removedOut: 'המורה הוציא אותך מהכיתה.', staleOff: 'המורה לא משדר עכשיו. זה הלוח שנשמר {t}.', agoNow: 'לפני רגע', agoMin: 'לפני {n} דק׳', agoHour: 'לפני {n} שע׳', agoDay: 'לפני {n} ימים', tutorNote: 'ה־AI יכול לטעות. בודקים עם המורה. לא כותבים פרטים אישיים.', tutorLimit: 'שאלת הרבה היום. אפשר לשאול שוב מחר.', tutorBusy: 'המורה הממוחשב לא ענה. נסו שוב עוד רגע.', chipExplain: 'תסביר לי את הלוח', chipPractice: 'תן לי תרגיל דומה', chipHomework: 'תעזור לי להתחיל את שיעורי הבית', noNotebook: 'אין מחברת לשיעור הזה' });
+  Object.assign(WORDS.en, { yourName: 'Your first name', nameNeeded: 'Type your first name, so your teacher knows who is watching.', removedOut: 'Your teacher removed you from this class.', staleOff: 'The teacher is not sharing now. This is the board saved {t}.', agoNow: 'a moment ago', agoMin: '{n} min ago', agoHour: '{n} h ago', agoDay: '{n} days ago', tutorNote: 'The AI can be wrong. Check with your teacher. Do not type private details.', tutorLimit: 'You asked a lot today. You can ask again tomorrow.', tutorBusy: 'The tutor did not answer. Try again in a moment.', chipExplain: 'Explain the board to me', chipPractice: 'Give me a similar exercise', chipHomework: 'Help me start the homework', noNotebook: 'No notebook for this lesson', examBadge: 'Exam', examToday: 'Today! Good luck!', examTomorrow: 'Tomorrow — time to prepare!', examInDays: 'In {n} days — start preparing', examPrep: 'Time to prepare', examPractice: '📝 Practice for this exam', examAsk: '✨ Prepare with AI', examDismiss: 'Later', examAskPrompt: 'Help me prepare for this exam: {text}' });
+  Object.assign(WORDS.he, { yourName: 'השם הפרטי שלך', nameNeeded: 'כותבים שם פרטי, כדי שהמורה ידע מי צופה.', removedOut: 'המורה הוציא אותך מהכיתה.', staleOff: 'המורה לא משדר עכשיו. זה הלוח שנשמר {t}.', agoNow: 'לפני רגע', agoMin: 'לפני {n} דק׳', agoHour: 'לפני {n} שע׳', agoDay: 'לפני {n} ימים', tutorNote: 'ה־AI יכול לטעות. בודקים עם המורה. לא כותבים פרטים אישיים.', tutorLimit: 'שאלת הרבה היום. אפשר לשאול שוב מחר.', tutorBusy: 'המורה הממוחשב לא ענה. נסו שוב עוד רגע.', chipExplain: 'תסביר לי את הלוח', chipPractice: 'תן לי תרגיל דומה', chipHomework: 'תעזור לי להתחיל את שיעורי הבית', noNotebook: 'אין מחברת לשיעור הזה', examBadge: 'מבחן', examToday: 'היום! בהצלחה!', examTomorrow: 'מחר — זמן להתכונן!', examInDays: 'בעוד {n} ימים — זמן להתכונן', examPrep: 'זמן להתכונן', examPractice: '📝 תרגול למבחן', examAsk: '✨ התכוננות עם AI', examDismiss: 'אחר כך', examAskPrompt: 'עזור לי להתכונן למבחן הזה: {text}' });
   const make = (tag, text, props = {}) => {
     const el = document.createElement(tag);
     if (text != null) el.textContent = text;
@@ -493,19 +493,135 @@
       nbInlineOff();
       write(frozen.text || '', frozen.blocks || [], frozen.lines || []);
     }
-    const homework = data.homework || [];
+    const homework = mergeBoardExams(data);
     $('no-homework').hidden = homework.length > 0;
     $('hw-badge').hidden = !homework.length;
     $('hw-badge').textContent = String(homework.length);
     $('homework').replaceChildren(...homework.map((item) => {
-      const li = make('li');
+      const li = make('li', null, item.exam ? { className: 'exam' } : {});
+      if (item.exam) {
+        const cd = examCountdown(item.dueIso);
+        const pill = make('span', '📅 ' + t('examBadge') + (cd ? ' · ' + cd.label : ''), {
+          className: 'exam-pill' + (cd && cd.urgent ? ' urgent' : '')
+        });
+        li.append(pill);
+      }
       li.append(make('p', fixText(item.text), { dir: 'auto' }),
         make('small', [item.due, item.unchecked ? t('unchecked') : ''].filter(Boolean).join('. ')),
         ...kitPageButtons(item.text, kitSubjects(data)));
+      if (item.exam) {
+        const prep = make('button', t((data.lessons || []).length ? 'examPractice' : 'examAsk'), { type: 'button', className: 'exam-prep' });
+        prep.addEventListener('click', () => startExamPrep(item, data));
+        li.append(prep);
+      }
       return li;
     }));
+    drawExamBanner(homework, data);
     drawLessons();
     $('notes').disabled = !data.text && !(data.lessons || []).length;
+  }
+
+  /* ---------- exam date detection & countdown reminders ---------- */
+  const EXAM_WORDS = /(?:^|[^א-ת])(?:מבחן|מבחנים|בוחן|בחנים|מתכונת|בגרות|מבדק)(?![א-ת])|\b(?:exam|exams|test|quiz|midterm|final)\b/i;
+  const examKey = (s) => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  let dismissedExam = '';
+  function parseExamIso(text, now = new Date()) {
+    const s = String(text || '').toLowerCase().replace(/[\u200e\u200f]/g, '');
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s.trim())) return s.trim();
+    const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const after = (days) => iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() + days, 12));
+    const next = (w) => after(((w - now.getDay() + 6) % 7) + 1);
+    if (/(?:^|[^א-ת])(?:עד |ל)?-?מחר(?![א-ת])/.test(s) || /\btomorrow\b/.test(s)) return after(1);
+    const en = s.match(/\b(?:on|by|for|next|this)\s+(sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/);
+    if (en) return next(['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'].indexOf(en[1]));
+    const he = s.match(/(?:^|[^א-ת])(?:עד\s+(?:ל-?)?(יום\s+)?|[לב]-?(יום\s+))(ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת|[א-ו]['׳])(?![א-ת])/);
+    if (he && ((he[1] || he[2]) || !(he[3] === 'שני' || he[3].length === 2))) {
+      const name = he[3];
+      return next(name.length === 2 ? 'אבגדהו'.indexOf(name[0]) : ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'].indexOf(name));
+    }
+    const m = s.match(/(?:^|[^\d=+\-*/.,])(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?(?![./]?\d)/);
+    if (m) {
+      const day = Number(m[1]), month = Number(m[2]) - 1;
+      const rawY = m[3] ? Number(m[3]) : null;
+      const years = rawY ? [rawY < 100 ? 2000 + rawY : rawY] : [now.getFullYear(), now.getFullYear() + 1];
+      for (const y of years) {
+        const d = new Date(y, month, day, 12);
+        const ahead = (d - now) / 86400000;
+        if (d.getDate() === day && d.getMonth() === month && ahead > -1 && ahead <= 125) return iso(d);
+      }
+    }
+    return '';
+  }
+  function examCountdown(dueIso, now = new Date()) {
+    if (!dueIso || !/^\d{4}-\d{2}-\d{2}$/.test(dueIso)) return { days: null, label: t('examPrep'), urgent: false };
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
+    const target = new Date(dueIso + 'T12:00:00');
+    const days = Math.round((target - today) / 86400000);
+    if (days < 0) return null;
+    if (days === 0) return { days: 0, label: t('examToday'), urgent: true };
+    if (days === 1) return { days: 1, label: t('examTomorrow'), urgent: true };
+    return { days, label: t('examInDays').replace('{n}', String(days)), urgent: days <= 3 };
+  }
+  function mergeBoardExams(data) {
+    const base = (data.homework || []).map((item) => {
+      const exam = !!(item.exam || EXAM_WORDS.test(item.text || ''));
+      const dueIso = item.dueIso || (exam ? parseExamIso(item.text) : '');
+      return { ...item, exam, dueIso };
+    });
+    const keys = new Set(base.map((x) => examKey(x.text)));
+    for (const raw of String(data.text || '').split('\n')) {
+      const line = raw.replace(/^[\s•\-*–—]+/, '').trim();
+      if (!line || line.length > 160 || !EXAM_WORDS.test(line)) continue;
+      const k = examKey(line);
+      if (!k || keys.has(k)) continue;
+      keys.add(k);
+      const dueIso = parseExamIso(line);
+      base.unshift({ text: line, due: '', dueIso, exam: true, unchecked: false, fromBoard: true });
+    }
+    return base.sort((a, b) => Number(!!b.exam) - Number(!!a.exam));
+  }
+  function startExamPrep(item, data) {
+    const lessons = data.lessons || [];
+    if (lessons.length) {
+      const pick = lessons.filter((l) => item.text.toLowerCase().includes((l.subject || '').toLowerCase()) && l.subject);
+      practice(item.text, pick.length ? pick : lessons.slice(0, 6));
+      return;
+    }
+    const askTab = document.querySelector('[role="tab"][data-tab="ask"]');
+    if (askTab) askTab.click();
+    const prompt = t('examAskPrompt').replace('{text}', item.text);
+    const box = !$('ai-chat').hidden ? $('chat-input') : $('question');
+    if (box) { box.value = prompt; box.focus(); }
+  }
+  function drawExamBanner(homework, data) {
+    let card = $('exam-card');
+    if (!card) {
+      const after = $('page-card') || $('banner');
+      if (!after) return;
+      card = make('div', null, { id: 'exam-card', hidden: true });
+      card.setAttribute('role', 'status');
+      after.after(card);
+    }
+    const upcoming = homework.find((x) => {
+      if (!x.exam) return false;
+      const cd = examCountdown(x.dueIso);
+      if (!cd) return false;
+      return cd.days === null ? !!x.fromBoard : cd.days <= 21;
+    });
+    const key = upcoming ? examKey(upcoming.text) + '|' + (upcoming.dueIso || '') : '';
+    if (!upcoming || key === dismissedExam) { card.hidden = true; return; }
+    const cd = examCountdown(upcoming.dueIso);
+    const lead = make('p');
+    lead.append(make('span', '📅 ', { ariaHidden: 'true' }), make('strong', cd.label + ' — '), make('span', fixText(upcoming.text), { dir: 'auto' }));
+    const actions = make('div', null, { className: 'exam-actions' });
+    const go = make('button', t((data.lessons || []).length ? 'examPractice' : 'examAsk'), { type: 'button', className: 'exam-go' });
+    go.addEventListener('click', () => startExamPrep(upcoming, data));
+    const later = make('button', t('examDismiss'), { type: 'button', className: 'exam-later' });
+    later.addEventListener('click', () => { dismissedExam = key; card.hidden = true; });
+    actions.append(go, later);
+    card.className = cd.urgent ? 'urgent' : '';
+    card.replaceChildren(lead, actions);
+    card.hidden = false;
   }
 
   // Everything from today as a text file the student can keep.

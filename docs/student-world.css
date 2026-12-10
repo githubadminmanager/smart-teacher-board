@@ -55,7 +55,7 @@ body > header .lesson-bar h2:not(:empty) { padding: 6px 20px; background: #fbfcf
 body > header .lesson-bar p:has(:not(:empty)) { padding: 4px 12px; background: rgba(255, 255, 255, .85); border-radius: 999px; }
 body > header .lesson-bar { padding-block-end: 4px; align-items: center; }
 #shelf { padding: 8px 14px; background: rgba(255, 253, 246, .95); border: 3px solid var(--outline); border-radius: 18px; box-shadow: 0 4px 0 var(--outline); }
-#banner, #page-card { box-shadow: 0 5px 0 var(--outline); animation: sw-drop .5s cubic-bezier(.34, 1.56, .64, 1) backwards; }
+#banner, #page-card, #exam-card { box-shadow: 0 5px 0 var(--outline); animation: sw-drop .5s cubic-bezier(.34, 1.56, .64, 1) backwards; }
 @keyframes sw-drop { from { opacity: 0; transform: translateY(-18px) scale(.94); } }
 
 /* the board, in its wooden frame */
@@ -76,6 +76,8 @@ body > main .tabs button[aria-selected="true"] { background: var(--sun); border-
 #homework > li { position: relative; padding: 20px 16px 14px; background: #fff3b8; border: 2.5px solid var(--outline); border-radius: 6px 6px 18px 6px; box-shadow: 0 5px 0 var(--outline); rotate: -.8deg; animation: sw-note .55s cubic-bezier(.34, 1.56, .64, 1) backwards; }
 #homework > li:nth-child(3n+2) { background: #ffdfe9; rotate: .9deg; animation-delay: .08s; }
 #homework > li:nth-child(3n) { background: #dceeff; rotate: -.4deg; animation-delay: .16s; }
+#homework > li.exam { background: #ffe4d9; }
+#homework > li.exam::before { background: #d93b32; }
 #homework > li::before { content: ""; position: absolute; top: -9px; left: 50%; width: 15px; height: 15px; margin-left: -7px; background: #ef6f61; border: 2.5px solid var(--outline); border-radius: 50%; box-shadow: 0 2px 0 var(--outline); }
 @keyframes sw-note { from { opacity: 0; transform: translateY(-14px) scale(.9) rotate(-5deg); } }
 #earlier li, #earlier details { background: #fff; }

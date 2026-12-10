@@ -3,11 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Join your class and follow the board live: typed notes and homework, from school or home.">
-  <title>Board Helper</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://board-helper-class-relay.carefulwoodpecker8.chatgpt.site http://localhost:* http://127.0.0.1:*; frame-src https:; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#8fd6d8">
+  <meta name="description" content="מצטרפים לכיתה ועוקבים אחרי הלוח בשידור חי: סיכום מוקלד, שיעורי בית ומבחנים, מהכיתה או מהבית.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:title" content="עוזר הלוח - צפייה בלוח הכיתה">
+  <meta property="og:description" content="מצטרפים לכיתה ועוקבים אחרי הלוח בשידור חי: סיכום מוקלד, שיעורי בית ומבחנים, מהכיתה או מהבית.">
+  <title>עוזר הלוח - צפייה בלוח</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="watch.css?v=022e47e051">
-  <link rel="stylesheet" href="student-world.css?v=e6710c990a">
+  <link rel="stylesheet" href="watch.css?v=42597f6181">
+  <link rel="stylesheet" href="student-world.css?v=b271292d5b">
   <link rel="stylesheet" href="fx.css?v=107c6d03cb">
 </head>
 <body data-relay="true" data-relay-base="https://board-helper-class-relay.carefulwoodpecker8.chatgpt.site">
@@ -66,6 +72,7 @@
         <p><span aria-hidden="true">📖</span> <strong id="page-says"></strong></p>
         <div id="page-buttons"></div>
       </div>
+      <div id="exam-card" role="status" hidden></div>
       <div id="stage">
         <div id="paper"><div id="board" aria-live="polite"></div></div>
         <img id="ink" alt="">
@@ -185,12 +192,12 @@
   </dialog>
   <div id="print-sheet"></div>
   <script src="sketch.js?v=34fab0996a"></script>
-  <script src="watch.js?v=2b7dad1ad5"></script>
+  <script src="watch.js?v=43c5741140"></script>
   <script src="fx.js?v=966424f7a0"></script>
   <script src="engine.js?v=9b69379d0c"></script>
   <script src="grove.js?v=4d6f08e853"></script>
   <script src="student-world.js?v=c27f7d7579"></script>
   <script src="meadow3d.js?v=574a5131e2"></script>
-<p class="bh-version" dir="ltr" aria-label="Version v3.0">v3.0</p>
+<p class="bh-version" dir="ltr" aria-label="Version v3.1">v3.1</p>
 </body>
 </html>
