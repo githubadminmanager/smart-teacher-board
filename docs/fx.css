@@ -17,3 +17,24 @@
 @media (prefers-reduced-motion: reduce) { .shimmer::before { animation: none; opacity: 0; } }
 
 .magnet { will-change: transform; }
+
+/* The highlight that follows the mouse (fx.js follow). left/top stay 0; it moves with translate. */
+:where(.follows) { position: relative; isolation: isolate; }  /* :where, so a bar that is already positioned stays so */
+.follow-pill { position: absolute; z-index: -1; left: 0; top: 0; width: var(--w); height: var(--h); translate: var(--x) var(--y); box-sizing: border-box; border-radius: 999px; opacity: 0; pointer-events: none;
+  transition: translate .38s cubic-bezier(.34, 1.4, .5, 1), width .38s cubic-bezier(.34, 1.4, .5, 1), height .2s ease, opacity .18s ease; }
+.has-pill > .follow-pill { opacity: 1; }
+.follow-pill.jump { transition: opacity .18s ease; }
+.nav-links > .follow-pill { border: 2px solid var(--ink); background: var(--yellow); box-shadow: 0 2px 0 var(--ink); }
+.nav-links.follows a:hover, .nav-links.follows a[aria-current] { background: transparent; }
+.footer-links > .follow-pill { border: 2px solid rgb(255 255 255 / .55); background: rgb(255 255 255 / .18); }
+.footer-links.follows { gap: 4px; }
+.footer-links.follows a, .footer-links.follows .linklike { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 14px; }
+.footer-links.follows .lit { text-decoration-color: transparent; }
+.tabs > .follow-pill { background: rgb(255 210 77 / .5); }
+
+/* A soft light under the mouse on cards (fx.js glow). */
+:where(.glow) { position: relative; isolation: isolate; }
+.glow::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .25s ease;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgb(255 210 77 / .45), transparent 70%); }
+@media (hover: hover) and (pointer: fine) { .glow:hover::after { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .follow-pill { transition: opacity .1s linear; } }

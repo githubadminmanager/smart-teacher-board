@@ -17,8 +17,7 @@
       missed: 'החסרתם שיעור?', missedText: 'המורה יכולים לשמור את היום כקובץ אחד ולשלוח. הנה דוגמה.', getFile: 'הורדת קובץ לדוגמה', fileTitle: 'מה החסרתם בשיעור (דוגמה)',
       board: ['פונקציה ליניארית', 'y = mx + b', 'm הוא השיפוע', 'b הוא המקום שבו הישר חוצה את ציר y', 'דוגמה: y = 3x − 4  ←  (0, −4)', 'לפתוח את ספר המתמטיקה בעמוד 48'] }
   };
-  let lang = 'en';
-  try { lang = 'he'; // Hebrew only for now (9 December 2026) } catch (e) { /* storage blocked */ }
+  let lang = 'he'; // Hebrew only for now (9 December 2026)
   if (!WORDS[lang]) lang = 'en';
   const t = (key) => WORDS[lang][key];
   let timer = null, shown = 0;

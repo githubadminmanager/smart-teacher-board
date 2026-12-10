@@ -40,4 +40,104 @@
     });
   }
   if (mouse && !still) document.querySelectorAll('[data-magnetic]').forEach((el) => magnetic(el, Number(el.dataset.magnetic) || 0.6));
+
+  // A highlight that follows the mouse along a row or column of links, ported from the 21st.dev
+  // "Floating Navbar with Morphing Pill Indicator". It slides to the nearest item, leans a little
+  // toward the pointer, and goes back to `rest()` (or fades) when the mouse leaves the bar.
+  // It is the bar that is listened to, not the items: the gaps between items must not drop it.
+  function follow(bar, selector, { rest, skip } = {}) {
+    if (!bar || !window.ResizeObserver) return () => {};
+    const pill = document.createElement('span');
+    pill.className = 'follow-pill';
+    pill.setAttribute('aria-hidden', 'true');
+    bar.prepend(pill);
+    bar.classList.add('follows');
+    let hover = null, px = null, py = null;
+    const items = () => [...bar.querySelectorAll(selector)].filter((el) => el.offsetWidth);
+    const clamp = (v, max) => Math.max(-max, Math.min(max, v));
+    function place() {
+      let on = hover || (rest && rest());
+      if (on && (!on.offsetWidth || (skip && skip(on)))) on = null;
+      for (const el of items()) el.classList.toggle('lit', el === on);
+      const was = bar.classList.contains('has-pill');
+      bar.classList.toggle('has-pill', !!on);
+      if (!on) return;
+      let dx = 0, dy = 0;
+      if (on === hover && px !== null && !still) {
+        const r = on.getBoundingClientRect();
+        dx = clamp((px - r.left - r.width / 2) * 0.22, 12);
+        dy = clamp((py - r.top - r.height / 2) * 0.22, 4);
+      }
+      // appearing from nothing: show it in place instead of sliding in from the last spot
+      if (!was) pill.classList.add('jump');
+      for (const [k, v] of [['x', on.offsetLeft + dx], ['y', on.offsetTop + dy], ['w', on.offsetWidth], ['h', on.offsetHeight]]) pill.style.setProperty('--' + k, v + 'px');
+      if (!was) { void pill.offsetWidth; pill.classList.remove('jump'); }
+    }
+    const nearest = (x, y) => {
+      let best = null, d = Infinity;
+      for (const el of items()) {
+        const r = el.getBoundingClientRect();
+        const far = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+        if (far < d) { d = far; best = el; }
+      }
+      return best;
+    };
+    bar.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; px = e.clientX; py = e.clientY; hover = nearest(px, py); place(); });
+    bar.addEventListener('pointerleave', () => { hover = px = py = null; place(); });
+    bar.addEventListener('focusin', (e) => { if (e.target.matches(selector + ':focus-visible')) { hover = e.target; px = null; place(); } });
+    bar.addEventListener('focusout', () => { hover = null; place(); });
+    bar.addEventListener('click', () => requestAnimationFrame(place));
+    new ResizeObserver(place).observe(bar);
+    place();
+    return place;
+  }
+
+  // the website menu: it rests on the page you are on, or on the section you are reading
+  const nav = document.getElementById('nav-links');
+  if (nav) {
+    const links = [...nav.querySelectorAll('a')];
+    const current = links.find((a) => a.hasAttribute('aria-current')) || null;
+    let active = current;
+    const place = follow(nav, 'a', { rest: () => active });
+    const sections = links
+      .filter((a) => a.hash.length > 1 && a.pathname === location.pathname)
+      .map((a) => [a, document.getElementById(a.hash.slice(1))])
+      .filter(([, el]) => el);
+    if (sections.length && window.IntersectionObserver) {
+      const watch = new IntersectionObserver((entries) => {
+        const seen = entries.filter((e) => e.isIntersecting).sort((x, y) => y.intersectionRatio - x.intersectionRatio)[0];
+        if (seen) { active = sections.find(([, el]) => el === seen.target)[0]; place(); }
+      }, { rootMargin: '-35% 0px -55% 0px', threshold: [0, 0.25, 0.5, 1] });
+      sections.forEach(([, el]) => watch.observe(el));
+      // back at the top, no section is current
+      window.addEventListener('scroll', () => { if (window.scrollY < 40 && active !== current) { active = current; place(); } }, { passive: true });
+    }
+  }
+  follow(document.querySelector('.footer-links'), 'a, button');
+  // student page tabs: the chosen tab already has its own highlight (watch.js), so skip it
+  follow(document.querySelector('.side .tabs'), '[role="tab"]', { skip: (el) => el.getAttribute('aria-selected') === 'true' });
+
+  // A soft light that follows the mouse over a card (idea from Magic UI's "Magic Card") and, on cards
+  // with nothing to press, a small tilt toward it (idea from Motion Primitives' "Tilt").
+  function glow(card, tilt) {
+    card.classList.add('glow');
+    card.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      card.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+      card.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+      if (tilt && !still) card.style.transform = 'perspective(900px) rotateX(' + ((0.5 - y) * tilt).toFixed(2) + 'deg) rotateY(' + ((x - 0.5) * tilt).toFixed(2) + 'deg)';
+    });
+    card.addEventListener('pointerleave', () => {
+      const from = card.style.transform;
+      if (!from) return;
+      card.style.removeProperty('transform');
+      if (card.animate) card.animate([{ transform: from }, { transform: 'perspective(900px)' }], { duration: 400, easing: 'cubic-bezier(.23, 1, .32, 1)' });
+    });
+  }
+  if (mouse) {
+    document.querySelectorAll('.chapter.side .card, .ready-card').forEach((el) => glow(el, 8));
+    document.querySelectorAll('.join-grid .card, .endings .card, #join').forEach((el) => glow(el, 0));
+  }
 })();
