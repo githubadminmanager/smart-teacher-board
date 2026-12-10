@@ -1,0 +1,19 @@
+/* Small effects shared by the website pages (10 December 2026), ported from open-source UI libraries. */
+
+/* Shimmer, ported from Magic UI's Shimmer Button (magicuidesign/magicui, MIT; idea by @jh3yy):
+   a light travels round the inside of the button's edge. ::before is the spark, a quarter of a
+   conic gradient that slides across and turns; ::after is the button's own colour, inset by --cut,
+   so only a thin line of the spark shows. Off with reduced motion. */
+.shimmer { --spread: 90deg; --shimmer-color: #ffffff; --speed: 3s; --cut: 3px; --bg: var(--yellow, #ffd24d); position: relative; isolation: isolate; overflow: hidden; }
+.shimmer::before {
+  content: ""; position: absolute; z-index: -2; top: -100%; left: 0; height: 300%; aspect-ratio: 1; translate: -33.333% 0;
+  background: conic-gradient(from calc(270deg - (var(--spread) * .5)), transparent 0, var(--shimmer-color) var(--spread), transparent var(--spread));
+  filter: blur(2px); pointer-events: none;
+  animation: shimmer-slide var(--speed) ease-in-out infinite alternate, spin-around calc(var(--speed) * 2) infinite linear;
+}
+.shimmer::after { content: ""; position: absolute; z-index: -1; inset: var(--cut); border-radius: inherit; background: var(--bg); pointer-events: none; }
+@keyframes shimmer-slide { to { left: 100%; translate: -66.667% 0; } }
+@keyframes spin-around { 0% { rotate: 0deg; } 15%, 35% { rotate: 90deg; } 65%, 85% { rotate: 270deg; } 100% { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .shimmer::before { animation: none; opacity: 0; } }
+
+.magnet { will-change: transform; }

@@ -252,7 +252,7 @@ body:has(#screen:not([hidden])) #buddy { display: none; }
 
 /* pressed: the button sinks into its own shadow */
 body > header .controls > button:active:not(:disabled), body > header .more summary:active,
-#join #join-button:active:not(:disabled), #chat-form button:active:not(:disabled),
+#chat-form button:active:not(:disabled),
 #tutor-chips button:active, .saved-classes button:active { translate: 0 3px !important; box-shadow: 0 0 0 var(--outline) !important; transition-duration: .06s; }
 
 /* the sliding highlight (the bar gets .pill once script has measured the chosen tab) */
@@ -280,4 +280,25 @@ header .controls .switch.pill button { background: transparent; }
 @media (prefers-reduced-motion: reduce) {
   #join .code-cells .cell, #join .code-cells.shake, #chat-log li.typing .dots i { animation: none !important; transition: none !important; }
   .side .tabs.pill-ready::before, header .controls .switch.pill-ready::before { transition: none !important; }
+}
+
+/* the shimmer's backdrop takes the watch button's own colours (fx.css draws the light) */
+#join #join-button.shimmer { --bg: var(--sun); }
+#join #join-button.shimmer:hover:not(:disabled) { --bg: #ffdd75; }
+
+/* tutor answers, word by word (Aceternity UI's Text Generate Effect: from opacity 0 and blur 10px) */
+#chat-log .gen { opacity: 0; filter: blur(10px); animation: gen-in .5s ease-out var(--d, 0s) forwards; }
+@keyframes gen-in { to { opacity: 1; filter: blur(0); } }
+
+/* connecting: three balls pulse in the watch button (Uiverse.io "little-mouse-69" by Cornerstone-04, MIT) */
+#join #join-button[aria-busy="true"] { color: transparent; position: relative; }
+#join #join-button .balls { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 12px; }
+#join #join-button .balls i { width: 11px; height: 11px; border-radius: 50%; background: var(--outline); animation: ball-pulse 1s ease-in-out alternate infinite; }
+#join #join-button .balls i:nth-child(2) { animation-delay: .25s; }
+#join #join-button .balls i:nth-child(3) { animation-delay: .5s; }
+@keyframes ball-pulse { from { scale: 1.8; } to { scale: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  #chat-log .gen { animation: none; opacity: 1; filter: none; }
+  #join #join-button .balls i { animation: none; }
 }

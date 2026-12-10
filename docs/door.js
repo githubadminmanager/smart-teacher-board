@@ -402,3 +402,58 @@
     });
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
+// The navigation pill (10 December 2026), ported from the 21st.dev component "Floating Navbar
+// with Morphing Pill Indicator" (themeocean). Like the original: the pill slides to the link under
+// the mouse or keyboard focus, goes back to the current link when you leave, and on the homepage
+// the current link follows the section across the middle of the screen. Wide screens only; the
+// phone menu keeps its plain list. Reduced motion: it jumps instead of sliding (in world.css).
+(function navPill() {
+  if (typeof document === 'undefined') return;
+  const bar = document.getElementById('nav-links');
+  if (!bar || !window.ResizeObserver) return;
+  const links = [...bar.querySelectorAll('a')];
+  const pill = document.createElement('span');
+  pill.className = 'nav-pill';
+  pill.setAttribute('aria-hidden', 'true');
+  bar.prepend(pill);
+  bar.classList.add('pill-on');
+  const current = links.find((a) => a.hasAttribute('aria-current')) || null;
+  let hovered = null;
+  let active = current;
+  const wide = () => getComputedStyle(bar).flexDirection === 'row';
+
+  function place() {
+    const on = hovered || active;
+    const was = bar.classList.contains('has-pill');
+    bar.classList.toggle('has-pill', !!on && wide());
+    for (const a of links) a.classList.toggle('lit', a === on);
+    if (!on || !wide()) return;
+    for (const [k, v] of [['x', on.offsetLeft], ['y', on.offsetTop], ['w', on.offsetWidth], ['h', on.offsetHeight]]) pill.style.setProperty('--' + k, v + 'px');
+    // appearing from nothing: show it in place instead of sliding in from the last spot
+    if (!was) { pill.classList.add('jump'); requestAnimationFrame(() => requestAnimationFrame(() => pill.classList.remove('jump'))); }
+  }
+
+  for (const a of links) {
+    a.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hovered = a; place(); } });
+    a.addEventListener('pointerleave', () => { hovered = null; place(); });
+    a.addEventListener('focus', () => { hovered = a; place(); });
+    a.addEventListener('blur', () => { hovered = null; place(); });
+  }
+
+  const sections = links
+    .filter((a) => a.hash.length > 1 && a.pathname === location.pathname)
+    .map((a) => [a, document.getElementById(a.hash.slice(1))])
+    .filter(([, el]) => el);
+  if (sections.length && window.IntersectionObserver) {
+    const watch = new IntersectionObserver((entries) => {
+      const seen = entries.filter((e) => e.isIntersecting).sort((x, y) => y.intersectionRatio - x.intersectionRatio)[0];
+      if (seen) { active = sections.find(([, el]) => el === seen.target)[0]; place(); }
+    }, { rootMargin: '-35% 0px -55% 0px', threshold: [0, 0.25, 0.5, 1] });
+    sections.forEach(([, el]) => watch.observe(el));
+    // back at the top, no section is current
+    window.addEventListener('scroll', () => { if (window.scrollY < 40 && active !== current) { active = current; place(); } }, { passive: true });
+  }
+  new ResizeObserver(place).observe(bar);
+  place();
+})();

@@ -6,7 +6,8 @@
   <title>Board Helper</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="watch.css?v=022e47e051">
-  <link rel="stylesheet" href="student-world.css?v=93a45fc2d9">
+  <link rel="stylesheet" href="student-world.css?v=1fc66fea1a">
+  <link rel="stylesheet" href="fx.css?v=60518a8d29">
 </head>
 <body data-relay="true" data-relay-base="https://board-helper-class-relay.carefulwoodpecker8.chatgpt.site">
   <header>
@@ -23,7 +24,6 @@
       </div>
       <button id="smaller" type="button" data-t-label="smaller" dir="ltr">A−</button>
       <button id="bigger" type="button" data-t-label="bigger" dir="ltr">A+</button>
-      <button id="pause" type="button" aria-pressed="false"></button>
       <details id="more" class="more"><summary data-t="more"></summary><div class="more-menu">
       <button id="notebook-open" type="button" hidden><span aria-hidden="true">📓</span> <span data-t="nbOpen"></span></button>
       <button id="whole" type="button" aria-pressed="false" hidden></button>
@@ -47,7 +47,7 @@
       <input id="student-name" autocomplete="given-name" maxlength="30" dir="auto"></label>
     <label id="code-label" for="code" data-t="codeLabel"></label>
     <input id="code" inputmode="numeric" autocomplete="off" maxlength="6" dir="ltr" required>
-    <button id="join-button" type="submit" class="main" data-t="watch"></button>
+    <button id="join-button" type="submit" class="main shimmer" data-magnetic="0.3" data-t="watch"></button>
     <p id="join-error" role="alert"></p>
     <div id="saved-classes" class="saved-classes" hidden></div>
   </form>
@@ -182,11 +182,12 @@
   </dialog>
   <div id="print-sheet"></div>
   <script src="sketch.js?v=34fab0996a"></script>
-  <script src="watch.js?v=f062d7c99e"></script>
+  <script src="watch.js?v=2b7dad1ad5"></script>
+  <script src="fx.js?v=f3b0faaffe"></script>
   <script src="engine.js?v=9b69379d0c"></script>
   <script src="grove.js?v=4d6f08e853"></script>
   <script src="student-world.js?v=c27f7d7579"></script>
   <script src="meadow3d.js?v=574a5131e2"></script>
-<p class="bh-version" dir="ltr" aria-label="Version v2.7">v2.7</p>
+<p class="bh-version" dir="ltr" aria-label="Version v2.8">v2.8</p>
 </body>
 </html>

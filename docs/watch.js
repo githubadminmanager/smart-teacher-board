@@ -265,7 +265,8 @@
   document.addEventListener('click', (e) => { const m = $('more'); if (m && m.open && !m.contains(e.target)) m.open = false; });
   $('more').addEventListener('click', (e) => { if (e.target.closest('.more-menu button')) setTimeout(() => { $('more').open = false; }, 0); });
   document.addEventListener('keydown', (e) => { const m = $('more'); if (e.key === 'Escape' && m && m.open) { m.open = false; m.querySelector('summary').focus(); } });
-  $('pause').addEventListener('click', () => {
+  // The "Pause my screen" button was removed on 10 December 2026; the code stays harmless without it.
+  if ($('pause')) $('pause').addEventListener('click', () => {
     if (paused) { paused = null; shown = ''; } else { paused = { ...known }; }
     draw();
   });
@@ -290,8 +291,10 @@
   function drawControls() {
     const frozen = paused || known;
     $('view-list').hidden = noNotebook();
-    $('pause').textContent = t(paused ? 'resume' : 'pause');
-    $('pause').setAttribute('aria-pressed', String(!!paused));
+    if ($('pause')) {
+      $('pause').textContent = t(paused ? 'resume' : 'pause');
+      $('pause').setAttribute('aria-pressed', String(!!paused));
+    }
     $('copy-board').disabled = !frozen.text;
     $('notebook-open').disabled = !frozen.text && !(frozen.lines || []).length;
     $('view-board').setAttribute('aria-pressed', String(!listView()));
@@ -1283,7 +1286,7 @@
         try { localStorage.setItem('bh-student-name', typed); } catch (_) { /* storage blocked */ }
       }
       asked = true;
-      $('join-button').disabled = true;
+      joinBusy(true);
       try {
         const res = await fetch(roomUrl(code), { credentials: 'omit', signal: AbortSignal.timeout(10000) });
         if (res.status === 403 && (await res.clone().json().catch(() => ({}))).error === 'removed') { removedOut(); return; }
@@ -1314,13 +1317,13 @@
         }
       } finally {
         asked = false;
-        $('join-button').disabled = false;
+        joinBusy(false);
       }
       return;
     }
     const secret = raw;
     asked = true;
-    $('join-button').disabled = true;
+    joinBusy(true);
     try {
       const res = await fetch('/ask', { method: 'POST', headers: { 'X-Board-Helper': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ secret, name: 'Student' }) });
       if (!res.ok) { $('join-error').textContent = t(res.status === 429 ? 'wait' : 'homeEnded'); return; }
@@ -1341,8 +1344,23 @@
       $('join-error').textContent = t('noConnect');
     } finally {
       asked = false;
-      $('join-button').disabled = false;
+      joinBusy(false);
     }
+  }
+  // While the class is being reached, the watch button shows three pulsing balls (10 December 2026;
+  // the loader is "little-mouse-69" by Cornerstone-04 on Uiverse.io, MIT, redrawn in this style).
+  function joinBusy(on) {
+    const button = $('join-button');
+    button.disabled = on;
+    button.setAttribute('aria-busy', String(on));
+    let balls = button.querySelector('.balls');
+    if (on && !balls) {
+      balls = make('span', null, { className: 'balls' });
+      balls.setAttribute('aria-hidden', 'true');
+      balls.append(make('i'), make('i'), make('i'));
+      button.append(balls);
+    }
+    if (!on && balls) balls.remove();
   }
   function joinFromCode() {
     if (!fromCode || studentApp) return;
@@ -1500,9 +1518,35 @@
       for (const part of parts) if (part.text && part.text.trim()) li.append(...(m.role === 'assistant' ? richText(part.text) : [make('p', part.text.trim(), { dir: 'auto' })]));
       if (parts.some((part) => part.ops)) li.append(make('small', t('onBoard'), { className: 'on-board' }));
       if (m.role === 'assistant') li.append(make('small', t('aiLabel')));
+      if (m.fresh) { delete m.fresh; wordByWord(li); }
       return (m.li = li);
     }), ...(asking ? [typingDots()] : []));
     if ($('chat-log').lastElementChild) $('chat-log').lastElementChild.scrollIntoView({ block: 'nearest' });
+  }
+
+  // A new tutor answer fades in word by word, each word coming out of a blur (10 December 2026;
+  // ported from Aceternity UI's Text Generate Effect: opacity 0 and blur 10px to clear, 0.5 s a word,
+  // 0.2 s apart). Long answers are squeezed into about 2.5 s so nobody waits. Reduced motion: shown at once.
+  function wordByWord(li) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const walker = document.createTreeWalker(li, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.parentElement.closest('small, code, pre, svg') || !n.textContent.trim() ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    const total = nodes.reduce((sum, n) => sum + n.textContent.split(/\s+/).filter(Boolean).length, 0);
+    const gap = Math.min(0.2, 2.5 / Math.max(total, 1));
+    let i = 0;
+    for (const node of nodes) {
+      const parts = node.textContent.split(/(\s+)/);
+      const frag = document.createDocumentFragment();
+      for (const part of parts) {
+        if (!part) continue;
+        if (/^\s+$/.test(part)) { frag.append(part); continue; }
+        const word = make('span', part, { className: 'gen' });
+        word.style.setProperty('--d', (i++ * gap).toFixed(3) + 's');
+        frag.append(word);
+      }
+      node.replaceWith(frag);
+    }
   }
 
   // Three bouncing dots while the answer comes (10 December 2026, idea from 21st.dev); the words stay for screen readers.
@@ -1579,7 +1623,7 @@
       const { answer } = relayTutor ? await askRelay(messages, board) : await api('/api/chat', {
         model: $('ai-model').value, messages, ...(board ? { board: { text: board } } : {})
       });
-      history.push({ role: 'assistant', text: answer });
+      history.push({ role: 'assistant', text: answer, fresh: true });
       if (tutor) tutor.apply(Sketch.split(answer).flatMap((part) => part.ops || []));
     } catch (err) {
       history.pop();
