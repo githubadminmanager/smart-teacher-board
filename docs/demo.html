@@ -12,7 +12,7 @@
   <meta property="og:description" content="מנסים את עמוד התלמידים של עוזר הלוח עם שיעור לדוגמה.">
   <title>עוזר הלוח: הדגמה</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="demo.css?v=18d8c91080">
+  <link rel="stylesheet" href="demo.css?v=48f8dbceca">
 </head>
 <body>
   <header>
@@ -29,6 +29,10 @@
         <button id="bigger" type="button" aria-pressed="false" data-d="bigger">A+ Bigger writing</button>
         <button id="notebook" type="button" aria-pressed="false">📓</button>
       </div>
+      <div id="exam-banner" class="card exam-banner">
+        <strong data-d="examAlert">📅 מבחן במתמטיקה בעוד 4 ימים — זמן להתכונן!</strong>
+        <button id="jump-exam" type="button" class="main" data-d="jumpExam">📝 יצירת מבחן תרגול</button>
+      </div>
       <div id="card" class="card" hidden>
         <strong data-d="says">📖 The board says page 48.</strong>
         <button id="open-book" type="button" class="main" data-d="openBook">Open the maths book, page 48</button>
@@ -41,11 +45,46 @@
       </div>
     </section>
     <aside>
+      <div class="box study-box" id="study-box">
+        <div class="study-tabs" role="group">
+          <button id="tab-tutor" type="button" aria-pressed="true" data-d="tabTutor">💬 מורה פרטי</button>
+          <button id="tab-exam" type="button" aria-pressed="false" data-d="tabExam">📝 יצירת מבחן</button>
+        </div>
+        <div id="demo-tutor" class="study-panel">
+          <p class="small" data-d="tutorSub">שואלים שאלה על הלוח שלמעלה, או בוחרים שאלה מהירה:</p>
+          <ol id="demo-chat" class="demo-chat" aria-live="polite"></ol>
+          <div id="demo-chips" class="demo-chips"></div>
+          <form id="demo-ask" class="demo-ask">
+            <input id="demo-input" type="text" dir="auto" autocomplete="off" placeholder="למשל: מה זה השיפוע m?" required>
+            <button type="submit" class="main" data-d="send">שליחה</button>
+          </form>
+        </div>
+        <div id="demo-exam" class="study-panel" hidden>
+          <p class="small" data-d="examSub">בוחרים רמה ומספר שאלות ומתרגלים למבחן על פונקציה ליניארית:</p>
+          <div class="exam-opts">
+            <label><span data-d="examLevel">רמה</span>
+              <select id="demo-level">
+                <option value="easy" data-d="levelEasy">קל</option>
+                <option value="mid" selected data-d="levelMid">בינוני</option>
+                <option value="hard" data-d="levelHard">מאתגר</option>
+              </select>
+            </label>
+            <label><span data-d="examLen">שאלות</span>
+              <select id="demo-len">
+                <option value="3">3</option>
+                <option value="5" selected>5</option>
+              </select>
+            </label>
+          </div>
+          <button id="demo-make-exam" type="button" class="btn-yellow" data-d="makeExam">📝 יצירת מבחן חדש</button>
+          <div id="demo-exam-stage" class="exam-stage" hidden></div>
+        </div>
+      </div>
       <div class="box"><h3 data-d="homework">Homework</h3><p data-d="hwText">Page 48, questions 1 to 3. Due Thursday.</p></div>
       <div class="box"><h3 data-d="missed">Missed class?</h3><p data-d="missedText">The teacher can save the day as one file and send it. Here is a sample.</p><button id="file" type="button" class="main" data-d="getFile">Download the sample file</button></div>
     </aside>
   </main>
-  <script src="demo.js?v=812d82e541"></script>
-<p class="bh-version" dir="ltr" aria-label="Version v3.1">v3.1</p>
+  <script src="demo.js?v=feb2dd5c3e"></script>
+<p class="bh-version" dir="ltr" aria-label="Version v3.2">v3.2</p>
 </body>
 </html>

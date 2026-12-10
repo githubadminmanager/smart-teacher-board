@@ -211,6 +211,7 @@ body:has(#screen:not([hidden])) #buddy { display: none; }
 @media (min-width: 821px) {
   body > main:has(#tab-ask:not([hidden])) { grid-template-columns: minmax(0, 1.35fr) minmax(380px, 1fr); }
   #tab-ask:not([hidden]) { display: flex; flex-direction: column; min-height: 0; }
+  #tab-ask #tutor-panel:not([hidden]) { display: flex; flex-direction: column; min-height: 0; flex: 1; }
   #tab-ask #ai:not([hidden]), #tab-ask #ai-chat:not([hidden]) { display: flex; flex-direction: column; min-height: 0; flex: 1; }
   #tab-ask #chat-log { flex: 1; overflow-y: auto; min-height: 80px; padding-inline-end: 4px; }
   #tab-ask #chat-form { position: sticky; bottom: 0; background: #fffdf6; padding-top: 8px; }

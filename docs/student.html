@@ -12,8 +12,8 @@
   <meta property="og:description" content="מצטרפים לכיתה ועוקבים אחרי הלוח בשידור חי: סיכום מוקלד, שיעורי בית ומבחנים, מהכיתה או מהבית.">
   <title>עוזר הלוח - צפייה בלוח</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="watch.css?v=42597f6181">
-  <link rel="stylesheet" href="student-world.css?v=b271292d5b">
+  <link rel="stylesheet" href="watch.css?v=71f8a73105">
+  <link rel="stylesheet" href="student-world.css?v=86f54b6081">
   <link rel="stylesheet" href="fx.css?v=107c6d03cb">
 </head>
 <body data-relay="true" data-relay-base="https://board-helper-class-relay.carefulwoodpecker8.chatgpt.site">
@@ -106,6 +106,25 @@
       </section>
 
       <section id="tab-ask" role="tabpanel" hidden>
+        <div class="ask-modes" role="group">
+          <button id="mode-tutor" type="button" aria-pressed="true" data-t="modeTutor"></button>
+          <button id="mode-exam" type="button" aria-pressed="false" data-t="modeExam"></button>
+        </div>
+        <div id="exam-maker" hidden>
+          <p class="exam-intro" data-t="examMakerSub"></p>
+          <div class="exam-opts">
+            <label><span data-t="examScope"></span> <select id="exam-scope"></select></label>
+            <label><span data-t="examCount"></span> <select id="exam-count"><option value="4">4</option><option value="6" selected>6</option><option value="8">8</option></select></label>
+            <label><span data-t="examLevel"></span> <select id="exam-level"><option value="easy" data-t="levelEasy"></option><option value="mid" selected data-t="levelMid"></option><option value="hard" data-t="levelHard"></option></select></label>
+          </div>
+          <div class="exam-start-row">
+            <button id="exam-build" type="button" class="main" data-t="examBuild"></button>
+            <button id="exam-chatgpt" type="button" data-t="examOpenChat"></button>
+          </div>
+          <p id="exam-status" class="note" role="status"></p>
+          <div id="exam-stage" hidden></div>
+        </div>
+        <div id="tutor-panel">
         <div class="tutor-board"><svg id="tutor-svg" viewBox="0 0 100 60" role="img" aria-label=""></svg><button id="tutor-clear" type="button" data-t="boardClear"></button></div>
         <!-- Shown only in the student app, where the student signs in with their own account. -->
         <div id="ai" hidden>
@@ -132,6 +151,7 @@
         </div>
         <div id="copy-way">
         <p data-t="askHow"></p>
+        <div id="copy-chips" class="tutor-chips"></div>
         <form id="ask">
           <label for="question" data-t="questionLabel"></label>
           <textarea id="question" rows="3" dir="auto" data-t-ph="questionPh" required></textarea>
@@ -148,6 +168,7 @@
           <button type="submit" class="main" data-t="pasteDraw"></button>
         </form>
         <p class="note" data-t="askNote"></p>
+        </div>
         </div>
       </section>
     </div>
@@ -192,12 +213,12 @@
   </dialog>
   <div id="print-sheet"></div>
   <script src="sketch.js?v=34fab0996a"></script>
-  <script src="watch.js?v=43c5741140"></script>
+  <script src="watch.js?v=787f859660"></script>
   <script src="fx.js?v=966424f7a0"></script>
   <script src="engine.js?v=9b69379d0c"></script>
   <script src="grove.js?v=4d6f08e853"></script>
   <script src="student-world.js?v=c27f7d7579"></script>
   <script src="meadow3d.js?v=574a5131e2"></script>
-<p class="bh-version" dir="ltr" aria-label="Version v3.1">v3.1</p>
+<p class="bh-version" dir="ltr" aria-label="Version v3.2">v3.2</p>
 </body>
 </html>

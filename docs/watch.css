@@ -308,6 +308,34 @@ a.button { display: inline-block; padding: 7px 14px; text-decoration: none; }
 #homework .exam-pill { display: inline-flex; align-items: center; margin-bottom: 6px; padding: 2px 10px; background: #ffd24d; color: var(--ink); border: 2px solid var(--ink); border-radius: 999px; font-size: .82rem; font-weight: 800; }
 #homework .exam-pill.urgent { background: #ef6f61; color: #fff; }
 #homework .exam-prep { display: inline-block; margin-block-start: 8px; background: #fff; border: 2px solid var(--ink); color: var(--ink); font-weight: 800; font-size: .9rem; }
+/* Exam maker & tutor mode switcher inside Ask AI tab */
+.ask-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.ask-modes button { min-height: 40px; padding: 6px 12px; border: 2.5px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); font-weight: 800; box-shadow: 0 3px 0 var(--ink); }
+.ask-modes button[aria-pressed="true"] { background: #ffd24d; }
+#exam-maker { display: grid; gap: 12px; }
+#exam-maker[hidden], #tutor-panel[hidden] { display: none; }
+.exam-intro { margin: 0; font-weight: 700; color: var(--soft); }
+.exam-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+.exam-opts label { display: grid; gap: 4px; font-size: .88rem; font-weight: 800; }
+.exam-opts select { min-height: 40px; padding: 6px 10px; border: 2.5px solid var(--ink); border-radius: 12px; background: #fff; font: inherit; font-weight: 700; }
+.exam-start-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.exam-start-row button { flex: 1 1 140px; }
+.exam-start-row button.main { background: #ffd24d; color: var(--ink); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
+#exam-stage { display: grid; gap: 12px; padding: 14px; background: #fff; border: 2.5px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 var(--ink); }
+.exam-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .88rem; font-weight: 800; color: var(--soft); }
+.exam-bar { height: 8px; border-radius: 999px; background: #e7efeb; border: 2px solid var(--ink); overflow: hidden; }
+.exam-bar i { display: block; height: 100%; background: #ffd24d; transition: width .25s ease; }
+.exam-q { margin: 0; font-size: 1.08rem; font-weight: 800; line-height: 1.45; }
+.exam-choices { display: grid; gap: 8px; }
+.exam-choice { width: 100%; text-align: start; padding: 10px 14px; border: 2.5px solid var(--ink); border-radius: 14px; background: #fbfcfc; color: var(--ink); font-weight: 700; box-shadow: 0 3px 0 var(--ink); transition: transform .14s ease, background .15s ease; }
+.exam-choice:hover:not(:disabled) { background: #fff8d6; transform: translateY(-1px); }
+.exam-choice.ok { background: #d6f2cc; border-color: #166534; color: #14532d; }
+.exam-choice.no { background: #fdeceb; border-color: #b3232c; color: #7f1d1d; }
+.exam-hint { margin: 0; padding: 8px 12px; background: #fff8d6; border: 2px dashed var(--ink); border-radius: 12px; font-size: .92rem; font-weight: 700; }
+.exam-explain { margin: 0; padding: 10px 12px; background: #eef6ff; border: 2px solid var(--ink); border-radius: 12px; font-size: .94rem; font-weight: 700; line-height: 1.5; }
+.exam-foot { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
+.exam-score { display: grid; gap: 10px; text-align: center; padding: 8px 4px; }
+.exam-score strong { font-size: 1.45rem; }
 #homework .kit-go { display: inline-block; margin-block-start: 8px; margin-inline-end: 8px; background: #fff; border: 2px solid var(--blue); color: var(--blue); font-weight: 700; font-size: .92rem; }
 /* the book or tool sits on top of the page, and the board stays in view beside it */
 #reader { --reader: min(62vw, 1100px); position: fixed; inset-block: 0; inset-inline-end: 0; z-index: 5; width: var(--reader); display: flex; flex-direction: column; gap: 8px; padding: 10px; background: #fbfcfc; border-inline-start: 3px solid var(--ink); box-shadow: 0 0 40px -12px rgb(15 42 33 / .6); }
