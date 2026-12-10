@@ -171,7 +171,7 @@
   const HAIR = ['#2b1d16', '#4a2f1f', '#6b4226', '#a8652c', '#d9b05b', '#1a1a1a', '#7a3b1b'];
   const SHIRT = ['#1f4fbf', '#f08a6c', '#ffd24d', '#8fd6d8', '#6b6cb8', '#6cbf7c', '#e86f9a', '#fbfcfc'];
   const CAPS = ['#1f4fbf', '#f08a6c', '#173247', '#6cbf7c', '#e86f9a'];
-  const STYLES = ['short', 'short', 'ponytail', 'bun', 'curly', 'kippah', 'cap'];
+  const STYLES = ['short', 'short', 'ponytail', 'curly', 'kippah', 'cap'];
   const S = `stroke="${INK}" stroke-width="4" stroke-linejoin="round"`;
 
   // A student seen from behind: shoulders, neck, ears and hair.
@@ -185,7 +185,6 @@
         `<circle cx="70" cy="56" r="33" fill="${hair}"/>` + bumps.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="13" fill="${hair}"/>`).join('');
     }
     if (style === 'ponytail') top = `<path d="M62 80 Q56 110 70 136 Q84 110 78 80 Z" fill="${hair}" ${S}/><rect x="60" y="74" width="20" height="10" rx="5" fill="${extra}" stroke="${INK}" stroke-width="3"/>`;
-    if (style === 'bun') top = `<circle cx="70" cy="44" r="16" fill="${hair}" ${S}/>`;
     if (style === 'kippah') top = `<ellipse cx="70" cy="30" rx="22" ry="11" fill="${extra}" stroke="${INK}" stroke-width="3"/><path d="M53 30 Q70 23 87 30" stroke="#fff" stroke-width="2.5" fill="none" stroke-dasharray="4 4"/>`;
     if (style === 'cap') top = `<path d="M33 54 A37 37 0 0 1 107 54 Z" fill="${extra}" ${S}/><path d="M50 54 h40 v6 a20 11 0 0 1 -40 0 Z" fill="${extra}" ${S}/><path d="M62 54 a8 7 0 0 1 16 0" fill="${skin}" stroke="${INK}" stroke-width="3"/>`;
     return `<svg viewBox="0 0 140 170" overflow="visible" aria-hidden="true">
