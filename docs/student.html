@@ -11,6 +11,11 @@
 <body data-relay="true" data-relay-base="https://board-helper-class-relay.carefulwoodpecker8.chatgpt.site">
   <header>
     <h1 data-t="app"></h1>
+    <div class="lesson-bar">
+      <h2 id="title" dir="auto"></h2>
+      <button id="back-live" type="button" data-t="backLive" hidden></button>
+      <p><span id="lesson" dir="auto"></span> <span id="updated"></span></p>
+    </div>
     <div id="board-controls" class="controls" hidden>
       <div class="switch" role="group">
         <button id="view-board" type="button" aria-pressed="true" data-t="viewBoard"></button>
@@ -49,11 +54,6 @@
 
   <main id="screen" hidden>
     <div class="live">
-      <div class="lesson-bar">
-        <h2 id="title" dir="auto"></h2>
-        <button id="back-live" type="button" data-t="backLive" hidden></button>
-        <p><span id="lesson" dir="auto"></span> <span id="updated"></span></p>
-      </div>
       <div id="shelf" hidden>
         <span data-t="kitShelf"></span>
         <div id="shelf-items"></div>
@@ -187,6 +187,6 @@
   <script src="grove.js?v=4d6f08e853"></script>
   <script src="student-world.js?v=c27f7d7579"></script>
   <script src="meadow3d.js?v=574a5131e2"></script>
-<p class="bh-version" dir="ltr" aria-label="Version v2.3">v2.3</p>
+<p class="bh-version" dir="ltr" aria-label="Version v2.4">v2.4</p>
 </body>
 </html>
