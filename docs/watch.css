@@ -315,13 +315,35 @@ a.button { display: inline-block; padding: 7px 14px; text-decoration: none; }
 #exam-maker { display: grid; gap: 12px; }
 #exam-maker[hidden], #tutor-panel[hidden] { display: none; }
 .exam-intro { margin: 0; font-weight: 700; color: var(--soft); }
-.exam-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+.exam-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 8px; }
 .exam-opts label { display: grid; gap: 4px; font-size: .88rem; font-weight: 800; }
-.exam-opts select { min-height: 40px; padding: 6px 10px; border: 2.5px solid var(--ink); border-radius: 12px; background: #fff; font: inherit; font-weight: 700; }
+.exam-opts label.exam-wide { grid-column: 1 / -1; }
+.exam-opts select, .exam-opts input { min-height: 40px; padding: 6px 10px; border: 2.5px solid var(--ink); border-radius: 12px; background: #fff; font: inherit; font-weight: 700; width: 100%; }
+.exam-check { display: inline-flex; align-items: center; gap: 8px; font-size: .9rem; font-weight: 700; cursor: pointer; }
+.exam-check input { width: 18px; height: 18px; accent-color: var(--blue); }
 .exam-start-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.exam-start-row button { flex: 1 1 140px; }
+.exam-start-row button { flex: 1 1 130px; }
 .exam-start-row button.main { background: #ffd24d; color: var(--ink); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
 #exam-stage { display: grid; gap: 12px; padding: 14px; background: #fff; border: 2.5px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 var(--ink); }
+/* 3D Flashcards */
+.flash-wrap { perspective: 900px; }
+.flash-card { width: 100%; min-height: 170px; padding: 0; border: 0; background: none; box-shadow: none; cursor: pointer; position: relative; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.34, 1.4, .64, 1); text-align: center; }
+.flash-card.flipped { transform: rotateY(180deg); }
+.flash-face { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 8px; padding: 18px 16px; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 var(--ink); backface-visibility: hidden; -webkit-backface-visibility: hidden; background: linear-gradient(180deg, #fffef6, #fff4bd); color: var(--ink); }
+.flash-face.back { transform: rotateY(180deg); background: linear-gradient(180deg, #f3fbff, #dff1ff); }
+.flash-tag { font-size: .78rem; font-weight: 800; padding: 2px 10px; border-radius: 999px; border: 2px solid var(--ink); background: #fff; }
+.flash-text { margin: 0; font-size: 1.06rem; font-weight: 800; line-height: 1.45; white-space: pre-line; }
+.flash-tap { font-size: .8rem; color: var(--soft); font-weight: 700; }
+.flash-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.flash-actions .ok { background: #d6f2cc; border: 2.5px solid #166534; color: #14532d; font-weight: 800; }
+.flash-actions .again { background: #ffe8df; border: 2.5px solid var(--ink); color: var(--ink); font-weight: 800; }
+.pdf-preview { display: grid; gap: 10px; }
+.pdf-preview ol { margin: 0; padding-inline-start: 22px; display: grid; gap: 8px; max-height: 240px; overflow-y: auto; font-size: .94rem; }
+@media (prefers-reduced-motion: reduce) {
+  .flash-card { transition: none; }
+  .flash-card.flipped .flash-face.front { display: none; }
+  .flash-card.flipped .flash-face.back { transform: none; }
+}
 .exam-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .88rem; font-weight: 800; color: var(--soft); }
 .exam-bar { height: 8px; border-radius: 999px; background: #e7efeb; border: 2px solid var(--ink); overflow: hidden; }
 .exam-bar i { display: block; height: 100%; background: #ffd24d; transition: width .25s ease; }
@@ -374,6 +396,10 @@ body.reading .side, body.reading #shelf > span { display: none; }
   body.printing > #print-sheet { display: block !important; padding: 0 8px; color: #000; }
   #print-sheet h2 { margin: 18px 0 6px; border-bottom: 1px solid #999; break-after: avoid; }
   #print-sheet p { white-space: pre-wrap; margin: 0 0 8px; }
+  #print-sheet .pdf-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding-bottom: 10px; margin-bottom: 16px; border-bottom: 2px solid #000; }
+  #print-sheet .pdf-q { margin: 0 0 14px; padding: 10px 12px; border: 1px solid #bbb; border-radius: 8px; break-inside: avoid; }
+  #print-sheet .pdf-opts { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 4px; }
+  #print-sheet .pdf-key { break-before: page; page-break-before: always; }
 }
 
 /* on a phone the written-over board shows its whole width, and is as tall as it needs */

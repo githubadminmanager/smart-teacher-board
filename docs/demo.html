@@ -12,7 +12,7 @@
   <meta property="og:description" content="מנסים את עמוד התלמידים של עוזר הלוח עם שיעור לדוגמה.">
   <title>עוזר הלוח: הדגמה</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="demo.css?v=48f8dbceca">
+  <link rel="stylesheet" href="demo.css?v=4ff6e36249">
 </head>
 <body>
   <header>
@@ -60,8 +60,36 @@
           </form>
         </div>
         <div id="demo-exam" class="study-panel" hidden>
-          <p class="small" data-d="examSub">בוחרים רמה ומספר שאלות ומתרגלים למבחן על פונקציה ליניארית:</p>
+          <p class="small" data-d="examSub">בוחרים שיעור או מקלידים נושא שניתן בכיתה — המערכת סורקת את הלוחות ויוצרת מבחן, כרטיסיות או PDF:</p>
           <div class="exam-opts">
+            <label class="exam-wide"><span data-d="examLesson">מקצוע / שיעור מהכיתה</span>
+              <select id="demo-lesson">
+                <option value="math">מתמטיקה: פונקציה ליניארית (הלוח הנוכחי)</option>
+                <option value="history">היסטוריה: המהפכה התעשייתית</option>
+                <option value="english">אנגלית: Present &amp; Past Simple</option>
+                <option value="all">כל השיעורים בכיתה</option>
+              </select>
+            </label>
+            <label class="exam-wide"><span data-d="examTopic">סריקת לוחות הכיתה לפי נושא (אופציונלי)</span>
+              <input id="demo-topic" type="search" dir="auto" autocomplete="off" placeholder="למשל: שיפוע, מנוע קיטור, פעלים…">
+            </label>
+            <label class="exam-wide"><span data-d="examFormat">סוג תוצר</span>
+              <select id="demo-format">
+                <option value="quiz" selected>📝 מבחן אינטראקטיבי</option>
+                <option value="cards">🃏 כרטיסיות לימוד</option>
+                <option value="pdf">📄 מבחן מלא (PDF)</option>
+              </select>
+            </label>
+            <label><span data-d="examLen">כמות</span>
+              <select id="demo-len">
+                <option value="4">4</option>
+                <option value="6" selected>6</option>
+                <option value="8">8</option>
+                <option value="10">10</option>
+                <option value="15">15</option>
+                <option value="20">20</option>
+              </select>
+            </label>
             <label><span data-d="examLevel">רמה</span>
               <select id="demo-level">
                 <option value="easy" data-d="levelEasy">קל</option>
@@ -69,14 +97,10 @@
                 <option value="hard" data-d="levelHard">מאתגר</option>
               </select>
             </label>
-            <label><span data-d="examLen">שאלות</span>
-              <select id="demo-len">
-                <option value="3">3</option>
-                <option value="5" selected>5</option>
-              </select>
-            </label>
           </div>
-          <button id="demo-make-exam" type="button" class="btn-yellow" data-d="makeExam">📝 יצירת מבחן חדש</button>
+          <label class="exam-check"><input id="demo-with-key" type="checkbox" checked> <span>לכלול דף תשובות והסברים ב־PDF</span></label>
+          <button id="demo-make-exam" type="button" class="btn-yellow" data-d="makeExam">✨ יצירה מהלוח</button>
+          <p id="demo-exam-status" class="small" role="status"></p>
           <div id="demo-exam-stage" class="exam-stage" hidden></div>
         </div>
       </div>
@@ -84,7 +108,8 @@
       <div class="box"><h3 data-d="missed">Missed class?</h3><p data-d="missedText">The teacher can save the day as one file and send it. Here is a sample.</p><button id="file" type="button" class="main" data-d="getFile">Download the sample file</button></div>
     </aside>
   </main>
-  <script src="demo.js?v=feb2dd5c3e"></script>
-<p class="bh-version" dir="ltr" aria-label="Version v3.2">v3.2</p>
+  <div id="demo-print-sheet"></div>
+  <script src="demo.js?v=bc5199c2cb"></script>
+<p class="bh-version" dir="ltr" aria-label="Version v3.3">v3.3</p>
 </body>
 </html>

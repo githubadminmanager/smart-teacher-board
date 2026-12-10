@@ -12,7 +12,7 @@
   <meta property="og:description" content="מצטרפים לכיתה ועוקבים אחרי הלוח בשידור חי: סיכום מוקלד, שיעורי בית ומבחנים, מהכיתה או מהבית.">
   <title>עוזר הלוח - צפייה בלוח</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="watch.css?v=71f8a73105">
+  <link rel="stylesheet" href="watch.css?v=d1e776dd56">
   <link rel="stylesheet" href="student-world.css?v=86f54b6081">
   <link rel="stylesheet" href="fx.css?v=107c6d03cb">
 </head>
@@ -113,10 +113,13 @@
         <div id="exam-maker" hidden>
           <p class="exam-intro" data-t="examMakerSub"></p>
           <div class="exam-opts">
-            <label><span data-t="examScope"></span> <select id="exam-scope"></select></label>
-            <label><span data-t="examCount"></span> <select id="exam-count"><option value="4">4</option><option value="6" selected>6</option><option value="8">8</option></select></label>
+            <label class="exam-wide"><span data-t="examScope"></span> <select id="exam-scope"></select></label>
+            <label class="exam-wide"><span data-t="examTopic"></span> <input id="exam-topic" type="search" dir="auto" data-t-ph="examTopicPh" autocomplete="off"></label>
+            <label class="exam-wide"><span data-t="examFormat"></span> <select id="exam-format"><option value="quiz" selected data-t="fmtQuiz"></option><option value="cards" data-t="fmtCards"></option><option value="pdf" data-t="fmtPdf"></option></select></label>
+            <label><span data-t="examCount"></span> <select id="exam-count"><option value="4">4</option><option value="6" selected>6</option><option value="8">8</option><option value="10">10</option><option value="15">15</option><option value="20">20</option></select></label>
             <label><span data-t="examLevel"></span> <select id="exam-level"><option value="easy" data-t="levelEasy"></option><option value="mid" selected data-t="levelMid"></option><option value="hard" data-t="levelHard"></option></select></label>
           </div>
+          <label class="exam-check"><input id="exam-with-key" type="checkbox" checked> <span data-t="examWithKey"></span></label>
           <div class="exam-start-row">
             <button id="exam-build" type="button" class="main" data-t="examBuild"></button>
             <button id="exam-chatgpt" type="button" data-t="examOpenChat"></button>
@@ -213,12 +216,12 @@
   </dialog>
   <div id="print-sheet"></div>
   <script src="sketch.js?v=34fab0996a"></script>
-  <script src="watch.js?v=787f859660"></script>
+  <script src="watch.js?v=9a46e539a2"></script>
   <script src="fx.js?v=966424f7a0"></script>
   <script src="engine.js?v=9b69379d0c"></script>
   <script src="grove.js?v=4d6f08e853"></script>
   <script src="student-world.js?v=c27f7d7579"></script>
   <script src="meadow3d.js?v=574a5131e2"></script>
-<p class="bh-version" dir="ltr" aria-label="Version v3.2">v3.2</p>
+<p class="bh-version" dir="ltr" aria-label="Version v3.3">v3.3</p>
 </body>
 </html>
