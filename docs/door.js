@@ -293,15 +293,49 @@
   } catch (e) { /* storage blocked */ }
   if (!TEXT[lang]) lang = 'en';
 
+  const cloudMode = document.body?.dataset?.cloud === 'true';
+  const CLOUD_TEXT = {
+    en: {
+      setupSub: 'Board Helper runs right in your browser — no download and no localhost needed. Students join from any device with the class code.',
+      openAdminShort: 'Open Teacher App in browser',
+      setupOpenNote: 'Runs directly in your browser — no install needed.',
+      ready1Title: 'A browser',
+      ready1Body: 'Open /teacher on any laptop, tablet or phone in class.',
+      ready3Title: 'Built-in cloud AI',
+      ready3Body: 'Reads the board and powers the student tutor automatically.',
+      tryLocalTitle: 'Ready to start class?',
+      tryLocalBody: 'Open the Teacher App right in this browser, turn on your camera, and share a live code with your class.'
+    },
+    he: {
+      setupSub: 'עוזר הלוח רץ ישירות בדפדפן — בלי התקנה ובלי localhost. התלמידים מצטרפים מכל מכשיר עם קוד הכיתה.',
+      openAdminShort: 'פתיחת אפליקציית המורה בדפדפן',
+      setupOpenNote: 'פועל ישירות בדפדפן — בלי הורדה ובלי localhost.',
+      ready1Title: 'דפדפן במחשב או בטלפון',
+      ready1Body: 'פותחים את אפליקציית המורה ישירות מהדפדפן בכיתה — בלי להתקין כלום.',
+      ready3Title: 'בינה מלאכותית מובנית בענן',
+      ready3Body: 'קוראת את הלוח ומפעילה מורה פרטי ויוצר מבחנים אוטומטית.',
+      tryLocalTitle: 'מוכנים להתחיל שיעור?',
+      tryLocalBody: 'פותחים את אפליקציית המורה ישירות בדפדפן, מכוונים מצלמה ללוח ומשתפים קוד חי לכיתה.'
+    }
+  };
+
   function applyLang() {
     // A language supplied in the URL also follows visitors to the other pages.
     try { localStorage.setItem('bh-door-lang', lang); } catch (e) { /* storage blocked */ }
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
-    const dict = TEXT[lang];
+    const dict = cloudMode ? { ...TEXT[lang], ...(CLOUD_TEXT[lang] || {}) } : TEXT[lang];
     for (const el of document.querySelectorAll('[data-t]')) {
       const val = dict[el.dataset.t];
       if (val !== undefined) el.textContent = val;
+    }
+    if (cloudMode) {
+      for (const a of document.querySelectorAll('a[href^="http://localhost:8770"]')) {
+        a.href = '/teacher';
+        a.removeAttribute('target');
+        a.removeAttribute('rel');
+      }
+      for (const soon of document.querySelectorAll('.btn.soon[data-t="dlZip"]')) soon.hidden = true;
     }
     showFilm();
     for (const el of document.querySelectorAll('[data-t-label]')) {
@@ -390,7 +424,7 @@
         watchForm.before(savedBtn);
       }
       const codeLabel = 'BH-' + code.slice(0, 4) + '-' + code.slice(4);
-      savedBtn.href = 'student.html#' + code;
+      savedBtn.href = (cloudMode ? '/student#' : 'student.html#') + code;
       savedBtn.textContent = (lang === 'he' ? 'פתיחת הכיתה שלי: ' : 'Open my class: ') + (name || codeLabel);
       savedBtn.hidden = false;
     }
@@ -402,7 +436,11 @@
     renderSavedClassLink();
     watchForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const url = joinTarget(input.value);
+      let url = joinTarget(input.value);
+      if (cloudMode && url) {
+        const relayMatch = /^https:\/\/githubadminmanager\.github\.io\/smart-teacher-board\/student\.html#([0-9A-HJKMNP-TV-Z]{8})$/.exec(url);
+        if (relayMatch) url = '/student#' + relayMatch[1];
+      }
       if (url) window.location.assign(url);
       else document.getElementById('error').textContent = TEXT[lang].badAddr;
     });

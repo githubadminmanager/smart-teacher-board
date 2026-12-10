@@ -1638,7 +1638,8 @@
   // One internet invite admits students directly from any network.
   // On this computer only, a test relay can stand in: localStorage 'bh-relay-dev' = 'http://localhost:5173'.
   const devRelay = (() => { try { const dev = localStorage.getItem('bh-relay-dev') || ''; return window.location.hostname === 'localhost' && /^http:\/\/localhost:\d+$/.test(dev) ? dev : ''; } catch (_) { return ''; } })();
-  const relayBase = (devRelay || document.body.dataset.relayBase || '').replace(/\/+$/, '');
+  const cloudMode = document.body.dataset.cloud === 'true';
+  const relayBase = cloudMode ? window.location.origin : (devRelay || document.body.dataset.relayBase || '').replace(/\/+$/, '');
   const hosted = document.body.dataset.relay === 'true' || !!relayBase;
   const atHome = hosted || window.location.hostname.endsWith('.trycloudflare.com');
   // A random id for this browser and the first name the student typed: the teacher sees who watches.
