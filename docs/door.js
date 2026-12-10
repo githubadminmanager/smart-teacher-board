@@ -159,6 +159,8 @@
       "footSetup": "Set up for your class",
       "footJoin": "Join a class",
       "footHome": "Home",
+      "footPrivacy": "Privacy",
+      "footTerms": "Terms",
       "setupTitle": "Set up Board Helper for your class",
       "setupSub": "Board Helper runs on the teacher’s laptop in class, and students join from anywhere with the class link. Get these ready, and the app guides you through the rest.",
       "readyHead": "Have these ready",
@@ -261,6 +263,8 @@
       "footSetup": "התקנה לכיתה",
       "footJoin": "הצטרפות לכיתה",
       "footHome": "דף הבית",
+      "footPrivacy": "מדיניות פרטיות",
+      "footTerms": "תנאי שימוש",
       "setupTitle": "התקנת עוזר הלוח לכיתה",
       "setupSub": "עוזר הלוח רץ על המחשב הנייד של המורה בכיתה, והתלמידים מצטרפים מכל מקום עם קישור הכיתה. מכינים את אלה, והאפליקציה מדריכה בכל השאר.",
       "readyHead": "מה צריך להכין",
@@ -450,4 +454,32 @@
       else document.getElementById('error').textContent = TEXT[lang].badAddr;
     });
   }
+
+  // Essential-storage & legal notice banner (shown once until dismissed).
+  try {
+    if (!localStorage.getItem('bh-consent-v1') && !document.body.classList.contains('legal')) {
+      const box = document.createElement('aside');
+      box.className = 'bh-consent';
+      box.setAttribute('role', 'region');
+      box.setAttribute('aria-label', 'הודעת פרטיות ואחסון מקומי');
+      const p = document.createElement('p');
+      p.append(
+        'האתר משתמש באחסון מקומי חיוני בלבד לשמירת הכיתה וההעדפות שלך (ללא עוגיות פרסום או מעקב). המשך השימוש מהווה הסכמה ל',
+        Object.assign(document.createElement('a'), { href: cloudMode ? '/terms' : 'terms.html', textContent: 'תנאי השימוש' }),
+        ' ול',
+        Object.assign(document.createElement('a'), { href: cloudMode ? '/privacy' : 'privacy.html', textContent: 'מדיניות הפרטיות' }),
+        '.'
+      );
+      const ok = document.createElement('button');
+      ok.type = 'button';
+      ok.className = 'btn btn-yellow';
+      ok.textContent = 'הבנתי ✓';
+      ok.addEventListener('click', () => {
+        try { localStorage.setItem('bh-consent-v1', '1'); } catch (_) {}
+        box.remove();
+      });
+      box.append(p, ok);
+      document.body.append(box);
+    }
+  } catch (_) { /* storage blocked */ }
 })(typeof window !== 'undefined' ? window : globalThis);
