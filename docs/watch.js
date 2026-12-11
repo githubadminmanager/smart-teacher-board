@@ -2843,6 +2843,51 @@
     language();
   });
 
+  function showStudentLoginGate() {
+    if (document.getElementById('bh-student-gate')) return;
+    const gate = make('div', null, { id: 'bh-student-gate', className: 'cloud-auth-gate' });
+    gate.setAttribute('role', 'dialog');
+    gate.setAttribute('aria-modal', 'true');
+    const card = make('div', null, { className: 'cloud-auth-card' });
+    card.append(
+      make('h2', 'יש להתחבר כדי להצטרף לכיתה'),
+      make('p', 'כדי לצפות בלוח החי ולהצטרף לכיתה, התחברו תחילה עם חשבון Google בית ספרי מאומת.')
+    );
+    const actions = make('div', null, { className: 'cloud-auth-actions' });
+    const nextPath = window.location.pathname + window.location.search + window.location.hash;
+    actions.append(
+      make('a', 'התחברות עם Google', {
+        className: 'primary',
+        href: '/account?role=student&next=' + encodeURIComponent(nextPath)
+      }),
+      make('a', 'חזרה לדף הבית', { className: 'secondary', href: '/' })
+    );
+    card.append(actions);
+    gate.append(card);
+    document.body.append(gate);
+  }
+
+  async function requireCloudAccount() {
+    if (document.body?.dataset?.cloud !== 'true') return true;
+    try {
+      const r = await fetch('/api/auth/me', { credentials: 'same-origin' });
+      const data = r.ok ? await r.json() : null;
+      if (!data || !data.user) {
+        showStudentLoginGate();
+        return false;
+      }
+      if (data.user.name && $('home-name') && !$('home-name').value) {
+        $('home-name').value = data.user.name;
+      }
+      return true;
+    } catch (_) {
+      showStudentLoginGate();
+      return false;
+    }
+  }
+
   language();
-  startStudentApp().then(check);
+  requireCloudAccount().then((ok) => {
+    if (ok) startStudentApp().then(check);
+  });
 })();

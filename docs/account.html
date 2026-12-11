@@ -39,9 +39,25 @@
   <main class="saas-wrap">
     <div id="account-banner" class="saas-banner ok" hidden></div>
 
-    <!-- Signed-out view: Google School Account SSO + Login / Register -->
+    <!-- Signed-out view: Google School Account ONLY + Teacher/Student Role Picker -->
     <section id="auth-view" class="auth-shell" hidden>
-      <button type="button" id="btn-google-sso" class="google-sso-btn" aria-label="התחברות עם Google (חשבון בית ספר)">
+      <div class="auth-intro">
+        <h1>כניסה עם חשבון בית ספר</h1>
+        <p>כדי לוודא שכל משתמש הוא תלמיד או מורה אמיתי, ההתחברות מתבצעת אך ורק באמצעות חשבון Google בית ספרי.</p>
+      </div>
+
+      <div class="role-picker" role="radiogroup" aria-label="בחירת סוג חשבון">
+        <button type="button" class="role-opt" id="pick-student" data-role="student" aria-pressed="true">
+          <strong>🎒 אני תלמיד/ה</strong>
+          <small>הצטרפות לכיתה, סיכומים ומורה פרטי</small>
+        </button>
+        <button type="button" class="role-opt" id="pick-teacher" data-role="teacher" aria-pressed="false">
+          <strong>👩‍🏫 אני מורה</strong>
+          <small>יצירת כיתה, שיתוף לוח והצטרפות לכיתות</small>
+        </button>
+      </div>
+
+      <button type="button" id="btn-google-sso" class="google-sso-btn shimmer" data-magnetic="0.3" aria-label="התחברות עם Google (חשבון בית ספר)">
         <svg class="google-icon" viewBox="0 0 24 24" aria-hidden="true">
           <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.54 5.54 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87Z"/>
           <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.86l-3.88-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.96H1.28v3.09A12 12 0 0 0 12 24Z"/>
@@ -50,65 +66,14 @@
         </svg>
         <span class="google-sso-text">
           <strong>התחברות עם Google</strong>
-          <small>חשבון בית ספר מאומת</small>
+          <small>חשבון בית ספר מאומת בלבד</small>
         </span>
       </button>
       <p id="sso-msg" class="edu-note" role="status" hidden></p>
 
-      <div class="auth-divider" aria-hidden="true"><span>או עם דוא״ל וסיסמה</span></div>
-
-      <div class="auth-tabs" role="tablist">
-        <button type="button" role="tab" id="tab-login" aria-selected="true">התחברות</button>
-        <button type="button" role="tab" id="tab-register" aria-selected="false">יצירת חשבון</button>
-      </div>
-
-      <form id="login-form">
-        <div class="field">
-          <label for="l-email">דוא״ל</label>
-          <input id="l-email" type="email" dir="ltr" autocomplete="email" required placeholder="teacher@school.org.il">
-        </div>
-        <div class="field">
-          <label for="l-pass">סיסמה</label>
-          <input id="l-pass" type="password" dir="ltr" autocomplete="current-password" required minlength="8">
-        </div>
-        <div class="hp-field" aria-hidden="true">
-          <label for="l-website">Website</label>
-          <input id="l-website" name="website" type="text" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit" class="btn btn-blue wide shimmer" id="login-btn" data-magnetic="0.3">התחברות לחשבון</button>
-        <p id="login-err" class="form-msg" role="alert"></p>
-      </form>
-
-      <form id="register-form" hidden>
-        <div class="field">
-          <label for="r-name">שם מלא</label>
-          <input id="r-name" required maxlength="60" autocomplete="name">
-        </div>
-        <div class="field">
-          <label for="r-email">דוא״ל</label>
-          <input id="r-email" type="email" dir="ltr" autocomplete="email" required placeholder="teacher@school.org.il">
-        </div>
-        <div class="field">
-          <label for="r-pass">סיסמה (לפחות 8 תווים)</label>
-          <input id="r-pass" type="password" dir="ltr" autocomplete="new-password" required minlength="8" maxlength="128">
-        </div>
-        <div class="field">
-          <label for="r-role">סוג חשבון</label>
-          <select id="r-role">
-            <option value="teacher">מורה</option>
-            <option value="student">תלמיד/ה</option>
-          </select>
-        </div>
-        <div class="hp-field" aria-hidden="true">
-          <label for="r-website">Website</label>
-          <input id="r-website" name="website" type="text" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit" class="btn btn-yellow wide shimmer" id="register-btn" data-magnetic="0.3">יצירת חשבון והתחלה</button>
-        <p id="register-err" class="form-msg" role="alert"></p>
-        <p class="legal-foot-note">
-          פתיחת חשבון מהווה הסכמה ל<a href="terms.html">תנאי השימוש</a> ול<a href="privacy.html">מדיניות הפרטיות</a>.
-        </p>
-      </form>
+      <p class="legal-foot-note">
+        ההתחברות מהווה הסכמה ל<a href="terms.html">תנאי השימוש</a> ול<a href="privacy.html">מדיניות הפרטיות</a>.
+      </p>
     </section>
 
     <!-- Signed-in view: Account Dashboard -->
@@ -176,6 +141,6 @@
   <script src="engine.js"></script>
   <script src="meadow3d.js"></script>
   <script src="saas.js"></script>
-<p class="bh-version" dir="ltr" aria-label="Version v5.1">v5.1</p>
+<p class="bh-version" dir="ltr" aria-label="Version v5.2">v5.2</p>
 </body>
 </html>

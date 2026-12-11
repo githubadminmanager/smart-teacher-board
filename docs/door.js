@@ -447,12 +447,20 @@
     if (langBtn) langBtn.addEventListener('click', renderSavedClassLink);
     fill();
     renderSavedClassLink();
-    watchForm.addEventListener('submit', (e) => {
+    watchForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       let url = joinTarget(input.value);
       if (cloudMode && url) {
         const relayMatch = /^https:\/\/githubadminmanager\.github\.io\/smart-teacher-board\/student\.html#([0-9A-HJKMNP-TV-Z]{8})$/.exec(url);
         if (relayMatch) url = '/student#' + relayMatch[1];
+        try {
+          const r = await fetch('/api/auth/me', { credentials: 'same-origin' });
+          const data = r.ok ? await r.json() : null;
+          if (!data || !data.user) {
+            window.location.assign('/account?role=student&next=' + encodeURIComponent(url));
+            return;
+          }
+        } catch (_) {}
       }
       if (url) window.location.assign(url);
       else document.getElementById('error').textContent = TEXT[lang].badAddr;

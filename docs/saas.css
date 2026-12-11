@@ -496,6 +496,52 @@ dialog.saas-dialog h2 { margin: 0 0 10px; font-size: 1.45rem; font-weight: 900; 
   border-color: #c93327;
   color: #7c1c14;
 }
+.auth-intro {
+  text-align: center;
+  margin-bottom: 18px;
+}
+.auth-intro h1 {
+  margin: 0 0 8px;
+  font-size: 1.55rem;
+  font-weight: 900;
+  color: var(--ink);
+}
+.auth-intro p {
+  margin: 0;
+  font-size: .92rem;
+  font-weight: 700;
+  color: #3d5568;
+  line-height: 1.5;
+}
+.role-picker {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.role-opt {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 12px;
+  background: #f5f9fc;
+  color: var(--ink);
+  border: 2.5px solid #c6d7e2;
+  border-radius: 16px;
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+  transition: transform .15s ease, border-color .15s ease, background .15s ease, box-shadow .15s ease;
+}
+.role-opt strong { font-size: .98rem; font-weight: 900; }
+.role-opt small { font-size: .78rem; font-weight: 700; color: #4a6378; line-height: 1.35; }
+.role-opt[aria-pressed="true"] {
+  background: #fff6cf;
+  border-color: var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
+  transform: translateY(-1px);
+}
+@media (max-width: 460px) { .role-picker { grid-template-columns: 1fr; } }
 .edu-note {
   margin: 10px 0 0;
   padding: 10px 13px;

@@ -194,17 +194,16 @@
     })();
 
     let googleSsoConfigured = false;
+    let selectedRole = q.get('role') === 'teacher' ? 'teacher' : 'student';
 
-    function setTab(mode) {
-      const isReg = mode === 'register';
-      $('tab-login').setAttribute('aria-selected', String(!isReg));
-      $('tab-register').setAttribute('aria-selected', String(isReg));
-      $('login-form').hidden = isReg;
-      $('register-form').hidden = !isReg;
+    function setRole(role) {
+      selectedRole = role === 'teacher' ? 'teacher' : 'student';
+      $('pick-student')?.setAttribute('aria-pressed', String(selectedRole === 'student'));
+      $('pick-teacher')?.setAttribute('aria-pressed', String(selectedRole === 'teacher'));
     }
-    $('tab-login')?.addEventListener('click', () => setTab('login'));
-    $('tab-register')?.addEventListener('click', () => setTab('register'));
-    if (q.get('mode') === 'register') setTab('register');
+    $('pick-student')?.addEventListener('click', () => setRole('student'));
+    $('pick-teacher')?.addEventListener('click', () => setRole('teacher'));
+    setRole(selectedRole);
 
     function showSsoNotice(text, isError = false) {
       const el = $('sso-msg');
@@ -220,12 +219,13 @@
         return;
       }
       if (googleSsoConfigured) {
-        const dest = '/api/auth/google-start' + (nextUrl ? '?next=' + encodeURIComponent(nextUrl) : '');
-        window.location.assign(dest);
+        const params = new URLSearchParams({ role: selectedRole });
+        if (nextUrl) params.set('next', nextUrl);
+        window.location.assign('/api/auth/google-start?' + params.toString());
         return;
       }
       showSsoNotice(
-        'התחברות עם חשבון Google בית ספרי מוכנה במערכת וממתינה להזנת מפתחות Google OAuth בהגדרות האתר. בינתיים אפשר להתחבר בדוא״ל וסיסמה למטה.'
+        'התחברות עם חשבון Google בית ספרי ממתינה להגדרת מפתחות Google OAuth בהגדרות האתר.'
       );
     });
 
@@ -237,30 +237,23 @@
       $('dash-email').textContent = user.email;
       $('p-name').value = user.name || '';
 
-      const isGoogle = user.authProvider === 'google';
-      const isEdu = user.authProvider === 'edu_il';
+      const roleLabel = user.role === 'teacher' ? 'מורה' : 'תלמיד/ה';
       const pill = $('dash-pill');
-      if (isGoogle && user.verifiedSchool) {
-        pill.textContent = `✓ חשבון בית ספר מאומת (${user.schoolDomain})`;
-      } else if (isGoogle) {
-        pill.textContent = '✓ מחובר/ת עם Google';
-      } else if (isEdu) {
-        pill.textContent = '✓ מחובר/ת דרך הזדהות משרד החינוך';
+      if (user.verifiedSchool) {
+        pill.textContent = `✓ ${roleLabel} מאומת/ת (${user.schoolDomain})`;
       } else {
-        pill.textContent = user.role === 'student' ? '✓ חשבון תלמיד/ה פעיל' : '✓ חשבון מורה פעיל';
+        pill.textContent = `✓ חשבון ${roleLabel} פעיל`;
       }
       pill.className = 'plan-pill active';
 
       if (user.role === 'student') {
-        $('dash-plan-desc').textContent = user.verifiedSchool
-          ? 'אומתת כחשבון בית ספר אמיתי! אפשר להצטרף ללוח הכיתה עם קוד הכיתה מהמורה.'
-          : 'החשבון שלך פעיל ופתוח לגמרי בחינם! אפשר להצטרף ללוח הכיתה עם קוד הכיתה מהמורה.';
+        $('dash-plan-desc').textContent = 'מחובר/ת כתלמיד/ה — ניתן להצטרף לכיתות, לצפות בלוח החי, להשתמש במורה הפרטי וביוצר המבחנים. יצירת כיתה חדשה זמינה למורים בלבד.';
         if ($('btn-open-teacher')) $('btn-open-teacher').hidden = true;
       } else {
-        $('dash-plan-desc').textContent = 'החשבון שלך פעיל ופתוח בחינם — כולל קריאת לוח חיה ב־AI, שיתוף לתלמידים, מורה פרטי ויוצר מבחנים.';
+        $('dash-plan-desc').textContent = 'מחובר/ת כמורה — ניתן ליצור ולנהל כיתות, לשתף לוח חי ב־AI וגם להצטרף לכיתות אחרות.';
         if ($('btn-open-teacher')) $('btn-open-teacher').hidden = false;
       }
-      if ($('p-pass-fields')) $('p-pass-fields').hidden = (isGoogle || isEdu) && !user.hasPassword;
+      if ($('p-pass-fields')) $('p-pass-fields').hidden = true;
     }
 
     async function bootAccount() {
@@ -280,7 +273,7 @@
         showSsoNotice('כתובת הדוא״ל בחשבון Google לא מאומתת.', true);
         window.history.replaceState(null, '', '/account');
       } else if (gParam === 'pending') {
-        showSsoNotice('התחברות עם Google מוכנה במערכת וממתינה להזנת מפתחות Google OAuth בהגדרות האתר.');
+        showSsoNotice('התחברות עם Google ממתינה להזנת מפתחות Google OAuth בהגדרות האתר.');
         window.history.replaceState(null, '', '/account');
       } else if (gParam === 'canceled') {
         showBanner($('account-banner'), 'ההתחברות עם Google בוטלה — אפשר לנסות שוב בכל רגע.', 'warn');
@@ -293,52 +286,16 @@
       try {
         const data = await api('/api/auth/me');
         googleSsoConfigured = Boolean(data.googleSsoConfigured);
+        if (data.user && nextUrl) {
+          window.location.assign(nextUrl);
+          return;
+        }
         renderAccount(data.user);
       } catch (_) {
         renderAccount(null);
       }
     }
     bootAccount();
-
-    $('login-form')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      $('login-btn').disabled = true;
-      $('login-err').textContent = '';
-      try {
-        const res = await api('/api/auth/login', {
-          email: $('l-email').value,
-          password: $('l-pass').value,
-          website: $('l-website')?.value || ''
-        });
-        if (nextUrl) { window.location.assign(nextUrl); return; }
-        renderAccount(res.user);
-      } catch (err) {
-        $('login-err').textContent = ERRORS[err.code] || 'לא הצלחנו להתחבר. נסו שוב.';
-      }
-      $('login-btn').disabled = false;
-    });
-
-    $('register-form')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      $('register-btn').disabled = true;
-      $('register-err').textContent = '';
-      try {
-        const res = await api('/api/auth/register', {
-          name: $('r-name').value,
-          email: $('r-email').value,
-          password: $('r-pass').value,
-          role: $('r-role').value,
-          website: $('r-website')?.value || '',
-          _loadedAt: pageLoadedAt
-        });
-        if (nextUrl) { window.location.assign(nextUrl); return; }
-        showBanner($('account-banner'), '🎉 החשבון נוצר בהצלחה! אפשר להתחיל לעבוד מיד.', 'ok');
-        renderAccount(res.user);
-      } catch (err) {
-        $('register-err').textContent = ERRORS[err.code] || 'לא הצלחנו ליצור חשבון. נסו שוב.';
-      }
-      $('register-btn').disabled = false;
-    });
 
     $('profile-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
