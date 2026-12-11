@@ -114,22 +114,28 @@
   // Add a clean 1/12 navigator and tap hint inside the active tree card so all 12 boxes are easy to discover.
   const nav = document.createElement('div');
   nav.className = 'why-nav';
+  const stepper = document.createElement('span');
+  stepper.dir = 'ltr';
+  stepper.style.display = 'inline-flex';
+  stepper.style.alignItems = 'center';
+  stepper.style.gap = '10px';
   const prevBtn = document.createElement('button');
   prevBtn.type = 'button';
   prevBtn.className = 'why-step';
+  prevBtn.textContent = '←';
   const counter = document.createElement('span');
   counter.className = 'why-count';
   counter.dir = 'ltr';
   const nextBtn = document.createElement('button');
   nextBtn.type = 'button';
   nextBtn.className = 'why-step';
+  nextBtn.textContent = '→';
   const hint = document.createElement('span');
   hint.className = 'why-tip';
-  nav.append(prevBtn, counter, nextBtn, hint);
+  stepper.append(prevBtn, counter, nextBtn);
+  nav.append(stepper, hint);
   const syncNavText = () => {
     const he = document.documentElement.lang === 'he';
-    prevBtn.textContent = he ? '→' : '←';
-    nextBtn.textContent = he ? '←' : '→';
     prevBtn.setAttribute('aria-label', he ? 'הקודם' : 'Previous');
     nextBtn.setAttribute('aria-label', he ? 'הבא' : 'Next');
     hint.textContent = he ? 'לוחצים על קובייה בעץ' : 'Tap any box on the tree';
