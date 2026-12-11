@@ -462,6 +462,14 @@ header .more-menu button[hidden] { display: none; }
 
 /* Hebrew only for now (9 December 2026): no language button */
 #lang-toggle[hidden], #language[hidden] { display: none !important; }
+body[data-auth-gate="pending"],
+body[data-auth-gate="blocked"] {
+  background: #8fd6d8 !important;
+}
+body[data-auth-gate="pending"] > *:not(#bh-student-gate),
+body[data-auth-gate="blocked"] > *:not(#bh-student-gate) {
+  display: none !important;
+}
 .cloud-auth-gate {
   position: fixed;
   inset: 0;

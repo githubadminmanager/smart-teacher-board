@@ -348,6 +348,21 @@
         a.removeAttribute('target');
         a.removeAttribute('rel');
       }
+      for (const a of document.querySelectorAll('a[href="/teacher"]')) {
+        a.addEventListener('click', async (e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+          e.preventDefault();
+          try {
+            const r = await fetch('/api/auth/me', { credentials: 'same-origin' });
+            const data = r.ok ? await r.json() : null;
+            if (!data || !data.user) {
+              window.location.assign('/account?role=teacher&next=' + encodeURIComponent('/teacher'));
+              return;
+            }
+          } catch (_) {}
+          window.location.assign('/teacher');
+        });
+      }
       for (const soon of document.querySelectorAll('.btn.soon[data-t="dlZip"]')) soon.hidden = true;
     }
     showFilm();

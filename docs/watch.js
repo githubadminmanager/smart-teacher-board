@@ -2869,18 +2869,22 @@
 
   async function requireCloudAccount() {
     if (document.body?.dataset?.cloud !== 'true') return true;
+    const nextPath = window.location.pathname + window.location.search + window.location.hash;
     try {
       const r = await fetch('/api/auth/me', { credentials: 'same-origin' });
       const data = r.ok ? await r.json() : null;
       if (!data || !data.user) {
-        showStudentLoginGate();
+        document.body.dataset.authGate = 'blocked';
+        window.location.replace('/account?role=student&next=' + encodeURIComponent(nextPath));
         return false;
       }
       if (data.user.name && $('home-name') && !$('home-name').value) {
         $('home-name').value = data.user.name;
       }
+      delete document.body.dataset.authGate;
       return true;
     } catch (_) {
+      document.body.dataset.authGate = 'blocked';
       showStudentLoginGate();
       return false;
     }
