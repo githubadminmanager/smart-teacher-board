@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="theme-color" content="#8fd6d8">
-  <meta name="description" content="התחברות, הזדהות משרד החינוך ויצירת חשבון מורה או תלמיד בעוזר הלוח.">
+  <meta name="description" content="התחברות עם חשבון Google בית ספרי או דוא״ל וסיסמה בעוזר הלוח.">
   <title>החשבון שלי - עוזר הלוח</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="world.css">
@@ -39,26 +39,21 @@
   <main class="saas-wrap">
     <div id="account-banner" class="saas-banner ok" hidden></div>
 
-    <!-- Signed-out view: Ministry of Education SSO + Login / Register -->
+    <!-- Signed-out view: Google School Account SSO + Login / Register -->
     <section id="auth-view" class="auth-shell" hidden>
-      <button type="button" id="btn-edu-sso" class="edu-sso-btn" aria-label="הזדהות משרד החינוך">
-        <svg class="edu-owl" viewBox="0 0 48 48" aria-hidden="true">
-          <ellipse cx="24" cy="29" rx="14" ry="15" fill="#d9dddc" stroke="#2d3b36" stroke-width="2.2"/>
-          <ellipse cx="24" cy="33" rx="8.5" ry="9" fill="#f7f9f8"/>
-          <path d="M12 18c0-7 5-12 12-12s12 5 12 12c0 5-3 9-12 9s-12-4-12-9Z" fill="#bfc6c4" stroke="#2d3b36" stroke-width="2.2"/>
-          <path d="M13 11l-4-5 7 3M35 11l4-5-7 3" fill="#9ea7a4" stroke="#2d3b36" stroke-width="2" stroke-linejoin="round"/>
-          <circle cx="18.5" cy="17.5" r="5" fill="#ffffff" stroke="#2d3b36" stroke-width="2"/>
-          <circle cx="29.5" cy="17.5" r="5" fill="#ffffff" stroke="#2d3b36" stroke-width="2"/>
-          <circle cx="19" cy="17.5" r="2.4" fill="#1b2622"/>
-          <circle cx="29" cy="17.5" r="2.4" fill="#1b2622"/>
-          <circle cx="19.8" cy="16.5" r=".9" fill="#ffffff"/>
-          <circle cx="29.8" cy="16.5" r=".9" fill="#ffffff"/>
-          <polygon points="24,20.5 21.4,24.5 26.6,24.5" fill="#e69128" stroke="#2d3b36" stroke-width="1.5" stroke-linejoin="round"/>
-          <path d="M18 42.5v3M21 43v2.5M27 43v2.5M30 42.5v3" stroke="#d48120" stroke-width="2.2" stroke-linecap="round"/>
+      <button type="button" id="btn-google-sso" class="google-sso-btn" aria-label="התחברות עם Google (חשבון בית ספר)">
+        <svg class="google-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.54 5.54 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87Z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.86l-3.88-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.96H1.28v3.09A12 12 0 0 0 12 24Z"/>
+          <path fill="#FBBC05" d="M5.28 14.33A7.2 7.2 0 0 1 4.9 12c0-.81.14-1.6.38-2.33V6.58H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.42l4-3.09Z"/>
+          <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.94 1.19 15.23 0 12 0A12 12 0 0 0 1.28 6.58l4 3.09C6.23 6.86 8.88 4.75 12 4.75Z"/>
         </svg>
-        <span>הזדהות משרד החינוך</span>
+        <span class="google-sso-text">
+          <strong>התחברות עם Google</strong>
+          <small>חשבון בית ספר מאומת</small>
+        </span>
       </button>
-      <p id="edu-msg" class="edu-note" role="status" hidden></p>
+      <p id="sso-msg" class="edu-note" role="status" hidden></p>
 
       <div class="auth-divider" aria-hidden="true"><span>או עם דוא״ל וסיסמה</span></div>
 
@@ -181,6 +176,6 @@
   <script src="engine.js"></script>
   <script src="meadow3d.js"></script>
   <script src="saas.js"></script>
-<p class="bh-version" dir="ltr" aria-label="Version v5.0">v5.0</p>
+<p class="bh-version" dir="ltr" aria-label="Version v5.1">v5.1</p>
 </body>
 </html>

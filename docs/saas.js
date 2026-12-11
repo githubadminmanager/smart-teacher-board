@@ -193,7 +193,7 @@
       } catch (e) { return ''; }
     })();
 
-    let eduSsoConfigured = false;
+    let googleSsoConfigured = false;
 
     function setTab(mode) {
       const isReg = mode === 'register';
@@ -206,25 +206,26 @@
     $('tab-register')?.addEventListener('click', () => setTab('register'));
     if (q.get('mode') === 'register') setTab('register');
 
-    function showEduNotice(text) {
-      const el = $('edu-msg');
+    function showSsoNotice(text, isError = false) {
+      const el = $('sso-msg');
       if (!el) return;
+      el.className = 'edu-note' + (isError ? ' err' : '');
       el.textContent = text;
       el.hidden = !text;
     }
 
-    $('btn-edu-sso')?.addEventListener('click', () => {
+    $('btn-google-sso')?.addEventListener('click', () => {
       if (!cloud) {
         window.location.assign('https://boardhelper-il.vercel.app/account');
         return;
       }
-      if (eduSsoConfigured) {
-        const dest = '/api/auth/edu-start' + (nextUrl ? '?next=' + encodeURIComponent(nextUrl) : '');
+      if (googleSsoConfigured) {
+        const dest = '/api/auth/google-start' + (nextUrl ? '?next=' + encodeURIComponent(nextUrl) : '');
         window.location.assign(dest);
         return;
       }
-      showEduNotice(
-        'החיבור להזדהות האחידה של משרד החינוך (OIDC) מוכן במערכת, וממתין לאישור ספק מול מינהל תקשוב במשרד החינוך לקבלת מפתחות החיבור הרשמיים. בינתיים אפשר להתחבר או לפתוח חשבון בחינם עם דוא״ל וסיסמה למטה.'
+      showSsoNotice(
+        'התחברות עם חשבון Google בית ספרי מוכנה במערכת וממתינה להזנת מפתחות Google OAuth בהגדרות האתר. בינתיים אפשר להתחבר בדוא״ל וסיסמה למטה.'
       );
     });
 
@@ -236,23 +237,30 @@
       $('dash-email').textContent = user.email;
       $('p-name').value = user.name || '';
 
+      const isGoogle = user.authProvider === 'google';
       const isEdu = user.authProvider === 'edu_il';
       const pill = $('dash-pill');
-      pill.textContent = isEdu
-        ? '✓ מחובר/ת דרך הזדהות משרד החינוך'
-        : user.role === 'student'
-          ? '✓ חשבון תלמיד/ה פעיל'
-          : '✓ חשבון מורה פעיל';
+      if (isGoogle && user.verifiedSchool) {
+        pill.textContent = `✓ חשבון בית ספר מאומת (${user.schoolDomain})`;
+      } else if (isGoogle) {
+        pill.textContent = '✓ מחובר/ת עם Google';
+      } else if (isEdu) {
+        pill.textContent = '✓ מחובר/ת דרך הזדהות משרד החינוך';
+      } else {
+        pill.textContent = user.role === 'student' ? '✓ חשבון תלמיד/ה פעיל' : '✓ חשבון מורה פעיל';
+      }
       pill.className = 'plan-pill active';
 
       if (user.role === 'student') {
-        $('dash-plan-desc').textContent = 'החשבון שלך פעיל ופתוח לגמרי בחינם! אפשר להצטרף ללוח הכיתה עם קוד הכיתה מהמורה.';
+        $('dash-plan-desc').textContent = user.verifiedSchool
+          ? 'אומתת כחשבון בית ספר אמיתי! אפשר להצטרף ללוח הכיתה עם קוד הכיתה מהמורה.'
+          : 'החשבון שלך פעיל ופתוח לגמרי בחינם! אפשר להצטרף ללוח הכיתה עם קוד הכיתה מהמורה.';
         if ($('btn-open-teacher')) $('btn-open-teacher').hidden = true;
       } else {
         $('dash-plan-desc').textContent = 'החשבון שלך פעיל ופתוח בחינם — כולל קריאת לוח חיה ב־AI, שיתוף לתלמידים, מורה פרטי ויוצר מבחנים.';
         if ($('btn-open-teacher')) $('btn-open-teacher').hidden = false;
       }
-      if ($('p-pass-fields')) $('p-pass-fields').hidden = isEdu && !user.hasPassword;
+      if ($('p-pass-fields')) $('p-pass-fields').hidden = (isGoogle || isEdu) && !user.hasPassword;
     }
 
     async function bootAccount() {
@@ -261,26 +269,30 @@
         $('auth-view').hidden = false;
         return;
       }
-      const eduParam = q.get('edu');
-      if (eduParam === 'ok') {
-        showBanner($('account-banner'), '✓ התחברת בהצלחה באמצעות הזדהות משרד החינוך!', 'ok');
+      const gParam = q.get('google');
+      if (gParam === 'ok') {
+        showBanner($('account-banner'), '✓ התחברת בהצלחה עם חשבון Google בית ספרי מאומת!', 'ok');
         window.history.replaceState(null, '', '/account');
-      } else if (eduParam === 'pending') {
-        showEduNotice(
-          'החיבור להזדהות האחידה של משרד החינוך (OIDC) מוכן במערכת, וממתין לאישור ספק מול מינהל תקשוב. בינתיים ניתן להתחבר עם דוא״ל וסיסמה.'
-        );
+      } else if (gParam === 'domain_blocked') {
+        showSsoNotice('הכניסה מותרת אך ורק עם חשבון Google בית ספרי מאושר (לא כתובת Gmail אישית). נסו לבחור את חשבון בית הספר.', true);
         window.history.replaceState(null, '', '/account');
-      } else if (eduParam === 'canceled') {
-        showBanner($('account-banner'), 'הזדהות משרד החינוך בוטלה — אפשר לנסות שוב או להתחבר בדוא״ל וסיסמה.', 'warn');
+      } else if (gParam === 'unverified') {
+        showSsoNotice('כתובת הדוא״ל בחשבון Google לא מאומתת.', true);
         window.history.replaceState(null, '', '/account');
-      } else if (eduParam === 'error' || eduParam === 'invalid_state') {
-        showBanner($('account-banner'), 'לא הצלחנו להשלים את ההזדהות מול משרד החינוך. נסו שוב.', 'err');
+      } else if (gParam === 'pending') {
+        showSsoNotice('התחברות עם Google מוכנה במערכת וממתינה להזנת מפתחות Google OAuth בהגדרות האתר.');
+        window.history.replaceState(null, '', '/account');
+      } else if (gParam === 'canceled') {
+        showBanner($('account-banner'), 'ההתחברות עם Google בוטלה — אפשר לנסות שוב בכל רגע.', 'warn');
+        window.history.replaceState(null, '', '/account');
+      } else if (gParam === 'error' || gParam === 'invalid_state') {
+        showBanner($('account-banner'), 'לא הצלחנו להשלים את ההתחברות מול Google. נסו שוב.', 'err');
         window.history.replaceState(null, '', '/account');
       }
 
       try {
         const data = await api('/api/auth/me');
-        eduSsoConfigured = Boolean(data.eduSsoConfigured);
+        googleSsoConfigured = Boolean(data.googleSsoConfigured);
         renderAccount(data.user);
       } catch (_) {
         renderAccount(null);
