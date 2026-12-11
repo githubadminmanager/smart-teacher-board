@@ -5,6 +5,7 @@
   const $ = (id) => document.getElementById(id);
   const page = document.body?.dataset?.page || '';
   const cloud = document.body?.dataset?.cloud === 'true' || !window.location.hostname.endsWith('github.io');
+  const pageLoadedAt = Date.now();
 
   const ERRORS = {
     invalid_email: 'כתובת הדוא״ל לא תקינה.',
@@ -157,7 +158,9 @@
           school: $('q-school').value,
           contact: $('q-contact').value,
           email: $('q-email').value,
-          teachers: Number($('q-teachers').value || 20)
+          teachers: Number($('q-teachers').value || 20),
+          website: $('q-website')?.value || '',
+          _loadedAt: pageLoadedAt
         });
         $('quote-msg').className = 'form-msg ok';
         $('quote-msg').textContent = `✓ הבקשה התקבלה! מספר פנייה: ${res.ticketId}. נחזור אליכם בהקדם.`;
@@ -174,7 +177,11 @@
     const q = new URLSearchParams(window.location.search);
     const nextUrl = (() => {
       const n = q.get('next') || '';
-      return n.startsWith('/') && !n.startsWith('//') ? n : '';
+      // Browsers read "/\evil.com" as "//evil.com", so check the real origin.
+      try {
+        const u = new URL(n, window.location.href);
+        return n.startsWith('/') && u.origin === window.location.origin ? u.pathname + u.search + u.hash : '';
+      } catch (e) { return ''; }
     })();
 
     function setTab(mode) {
@@ -265,7 +272,11 @@
       $('login-btn').disabled = true;
       $('login-err').textContent = '';
       try {
-        const res = await api('/api/auth/login', { email: $('l-email').value, password: $('l-pass').value });
+        const res = await api('/api/auth/login', {
+          email: $('l-email').value,
+          password: $('l-pass').value,
+          website: $('l-website')?.value || ''
+        });
         if (nextUrl) { window.location.assign(nextUrl); return; }
         renderAccount(res.user, res.stripeConfigured);
       } catch (err) {
@@ -283,7 +294,9 @@
           name: $('r-name').value,
           email: $('r-email').value,
           password: $('r-pass').value,
-          role: $('r-role').value
+          role: $('r-role').value,
+          website: $('r-website')?.value || '',
+          _loadedAt: pageLoadedAt
         });
         if (nextUrl) { window.location.assign(nextUrl); return; }
         showBanner($('account-banner'), '🎉 החשבון נוצר בהצלחה! קיבלתם 14 ימי ניסיון מלאים.', 'ok');

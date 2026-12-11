@@ -444,3 +444,13 @@ dialog.saas-dialog h2 { margin: 0 0 10px; font-size: 1.45rem; font-weight: 900; 
 .dash-meter-label { font-weight: 800; color: #3d5568; }
 .legal-foot-note { font-size: .82rem; color: #4a6378; font-weight: 700; margin-top: 12px; }
 .legal-foot-note a { color: var(--blue); text-decoration: underline; }
+/* Off-screen honeypot trap field: invisible to humans & screen readers, visible to naive bots */
+.hp-field {
+  position: absolute !important;
+  inset-inline-start: -9999px !important;
+  width: 1px !important;
+  height: 1px !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+}

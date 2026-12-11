@@ -56,6 +56,10 @@
           <label for="l-pass">סיסמה</label>
           <input id="l-pass" type="password" dir="ltr" autocomplete="current-password" required minlength="8">
         </div>
+        <div class="hp-field" aria-hidden="true">
+          <label for="l-website">Website</label>
+          <input id="l-website" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
         <button type="submit" class="btn btn-blue wide shimmer" id="login-btn" data-magnetic="0.3">התחברות לחשבון</button>
         <p id="login-err" class="form-msg" role="alert"></p>
       </form>
@@ -79,6 +83,10 @@
             <option value="teacher">מורה (14 ימי ניסיון מלאים בחינם)</option>
             <option value="student">תלמיד/ה (חינם תמיד)</option>
           </select>
+        </div>
+        <div class="hp-field" aria-hidden="true">
+          <label for="r-website">Website</label>
+          <input id="r-website" name="website" type="text" tabindex="-1" autocomplete="off">
         </div>
         <button type="submit" class="btn btn-yellow wide shimmer" id="register-btn" data-magnetic="0.3">יצירת חשבון והתחלה</button>
         <p id="register-err" class="form-msg" role="alert"></p>
@@ -161,6 +169,6 @@
   <script src="engine.js"></script>
   <script src="meadow3d.js"></script>
   <script src="saas.js"></script>
-<p class="bh-version" dir="ltr" aria-label="Version v4.4">v4.4</p>
+<p class="bh-version" dir="ltr" aria-label="Version v4.5">v4.5</p>
 </body>
 </html>
