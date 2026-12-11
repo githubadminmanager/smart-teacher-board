@@ -309,7 +309,7 @@
   const cloudMode = document.body?.dataset?.cloud === 'true';
   const CLOUD_TEXT = {
     en: {
-      setupSub: 'Board Helper runs right in your browser — no download and no localhost needed. Students join from any device with the class code.',
+      setupSub: 'Board Helper runs right in your browser — no download or installation needed. Students join from any device with the class code.',
       openAdminShort: 'Open Teacher App in browser',
       setupOpenNote: 'Runs directly in your browser — no install needed.',
       ready1Title: 'A browser',
@@ -320,9 +320,9 @@
       tryLocalBody: 'Open the Teacher App right in this browser, turn on your camera, and share a live code with your class.'
     },
     he: {
-      setupSub: 'עוזר הלוח רץ ישירות בדפדפן — בלי התקנה ובלי localhost. התלמידים מצטרפים מכל מכשיר עם קוד הכיתה.',
+      setupSub: 'עוזר הלוח רץ ישירות בדפדפן — בלי הורדה ובלי התקנה. התלמידים מצטרפים מכל מכשיר עם קוד הכיתה.',
       openAdminShort: 'פתיחת אפליקציית המורה בדפדפן',
-      setupOpenNote: 'פועל ישירות בדפדפן — בלי הורדה ובלי localhost.',
+      setupOpenNote: 'פועל ישירות בדפדפן — בלי הורדה ובלי התקנה.',
       ready1Title: 'דפדפן במחשב או בטלפון',
       ready1Body: 'פותחים את אפליקציית המורה ישירות מהדפדפן בכיתה — בלי להתקין כלום.',
       ready3Title: 'בינה מלאכותית מובנית בענן',
