@@ -444,6 +444,69 @@ dialog.saas-dialog h2 { margin: 0 0 10px; font-size: 1.45rem; font-weight: 900; 
 .dash-meter-label { font-weight: 800; color: #3d5568; }
 .legal-foot-note { font-size: .82rem; color: #4a6378; font-weight: 700; margin-top: 12px; }
 .legal-foot-note a { color: var(--blue); text-decoration: underline; }
+/* Israeli Ministry of Education Unified SSO button */
+.edu-sso-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 54px;
+  padding: 8px 18px;
+  background: linear-gradient(180deg, #eff2f1 0%, #dde3e0 100%);
+  color: #111c16;
+  border: 2.8px solid #0a5425;
+  border-radius: 16px;
+  font: inherit;
+  font-size: 1.08rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #0a5425;
+  transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+}
+.edu-sso-btn:hover {
+  background: linear-gradient(180deg, #f8faf9 0%, #e4ece7 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 #0a5425;
+}
+.edu-sso-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #0a5425;
+}
+.edu-owl {
+  width: 34px;
+  height: 34px;
+  flex: none;
+}
+.edu-note {
+  margin: 10px 0 0;
+  padding: 10px 13px;
+  background: #edf7f1;
+  border: 2px solid #0a5425;
+  border-radius: 12px;
+  color: #123823;
+  font-size: .86rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: start;
+}
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 16px;
+  color: #5b7285;
+  font-size: .84rem;
+  font-weight: 800;
+}
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: #d8e3ea;
+  border-radius: 2px;
+}
 /* Off-screen honeypot trap field: invisible to humans & screen readers, visible to naive bots */
 .hp-field {
   position: absolute !important;

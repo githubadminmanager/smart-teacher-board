@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="theme-color" content="#8fd6d8">
-  <meta name="description" content="התחברות, יצירת חשבון מורה וניהול מנוי וחיובים בעוזר הלוח.">
+  <meta name="description" content="התחברות, הזדהות משרד החינוך ויצירת חשבון מורה או תלמיד בעוזר הלוח.">
   <title>החשבון שלי - עוזר הלוח</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="world.css">
@@ -22,7 +22,6 @@
         <a href="index.html#features" data-t="probTitle">למה בניתי את זה</a>
         <a href="index.html#video" data-t="navVideo">סרטון</a>
         <a href="setup.html" data-t="navSetup">התקנה לכיתה</a>
-        <a href="pricing.html" data-t="navPricing">מחירים</a>
         <a href="account.html" aria-current="page" data-t="navAccount">החשבון שלי</a>
       </div>
       <div class="nav-actions">
@@ -40,8 +39,29 @@
   <main class="saas-wrap">
     <div id="account-banner" class="saas-banner ok" hidden></div>
 
-    <!-- Signed-out view: Login / Register -->
+    <!-- Signed-out view: Ministry of Education SSO + Login / Register -->
     <section id="auth-view" class="auth-shell" hidden>
+      <button type="button" id="btn-edu-sso" class="edu-sso-btn" aria-label="הזדהות משרד החינוך">
+        <svg class="edu-owl" viewBox="0 0 48 48" aria-hidden="true">
+          <ellipse cx="24" cy="29" rx="14" ry="15" fill="#d9dddc" stroke="#2d3b36" stroke-width="2.2"/>
+          <ellipse cx="24" cy="33" rx="8.5" ry="9" fill="#f7f9f8"/>
+          <path d="M12 18c0-7 5-12 12-12s12 5 12 12c0 5-3 9-12 9s-12-4-12-9Z" fill="#bfc6c4" stroke="#2d3b36" stroke-width="2.2"/>
+          <path d="M13 11l-4-5 7 3M35 11l4-5-7 3" fill="#9ea7a4" stroke="#2d3b36" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="18.5" cy="17.5" r="5" fill="#ffffff" stroke="#2d3b36" stroke-width="2"/>
+          <circle cx="29.5" cy="17.5" r="5" fill="#ffffff" stroke="#2d3b36" stroke-width="2"/>
+          <circle cx="19" cy="17.5" r="2.4" fill="#1b2622"/>
+          <circle cx="29" cy="17.5" r="2.4" fill="#1b2622"/>
+          <circle cx="19.8" cy="16.5" r=".9" fill="#ffffff"/>
+          <circle cx="29.8" cy="16.5" r=".9" fill="#ffffff"/>
+          <polygon points="24,20.5 21.4,24.5 26.6,24.5" fill="#e69128" stroke="#2d3b36" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M18 42.5v3M21 43v2.5M27 43v2.5M30 42.5v3" stroke="#d48120" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <span>הזדהות משרד החינוך</span>
+      </button>
+      <p id="edu-msg" class="edu-note" role="status" hidden></p>
+
+      <div class="auth-divider" aria-hidden="true"><span>או עם דוא״ל וסיסמה</span></div>
+
       <div class="auth-tabs" role="tablist">
         <button type="button" role="tab" id="tab-login" aria-selected="true">התחברות</button>
         <button type="button" role="tab" id="tab-register" aria-selected="false">יצירת חשבון</button>
@@ -80,8 +100,8 @@
         <div class="field">
           <label for="r-role">סוג חשבון</label>
           <select id="r-role">
-            <option value="teacher">מורה (14 ימי ניסיון מלאים בחינם)</option>
-            <option value="student">תלמיד/ה (חינם תמיד)</option>
+            <option value="teacher">מורה</option>
+            <option value="student">תלמיד/ה</option>
           </select>
         </div>
         <div class="hp-field" aria-hidden="true">
@@ -96,7 +116,7 @@
       </form>
     </section>
 
-    <!-- Signed-in view: Account & Billing Dashboard -->
+    <!-- Signed-in view: Account Dashboard -->
     <section id="dash-view" hidden>
       <div class="saas-hero dash-hero">
         <h1 id="dash-hello">שלום!</h1>
@@ -105,21 +125,12 @@
 
       <div class="dash-grid">
         <article class="dash-card">
-          <h2>המסלול והמנוי שלך</h2>
-          <span id="dash-pill" class="plan-pill active">טוען…</span>
+          <h2>סטטוס החשבון</h2>
+          <span id="dash-pill" class="plan-pill active">חשבון פעיל</span>
           <p id="dash-plan-desc" class="dash-desc"></p>
-          <div id="dash-meter-wrap" hidden>
-            <div class="meter-bar"><div id="dash-meter-fill" class="meter-fill"></div></div>
-            <small id="dash-meter-label" class="dash-meter-label"></small>
-          </div>
           <div class="dash-actions">
             <a class="btn btn-blue" href="/teacher" id="btn-open-teacher">פתיחת אפליקציית המורה</a>
-            <a class="btn btn-yellow" href="pricing.html" id="btn-upgrade">שדרוג / שינוי מסלול</a>
-            <button type="button" class="btn" id="btn-portal" hidden>ניהול חיובים וחשבוניות</button>
-          </div>
-          <div id="sandbox-tools" class="sandbox-box" hidden>
-            <p><strong>בדיקת נעילה ושחרור מיידי (מצב הדגמה):</strong> אפשר לדמות סיום מכסה כדי לראות איך המערכת נועלת את קריאת הלוח — ואז לשלם ב־/pricing ולראות שהיא נפתחת באותה שנייה.</p>
-            <button type="button" class="btn" id="btn-sim-lock">🔒 הדמיית חשבון נעול</button>
+            <a class="btn btn-yellow" href="/student" id="btn-open-student">כניסה לכיתה כתלמיד/ה</a>
           </div>
         </article>
 
@@ -130,13 +141,15 @@
               <label for="p-name">שם תצוגה</label>
               <input id="p-name" maxlength="60" required>
             </div>
-            <div class="field">
-              <label for="p-cur">סיסמה נוכחית (רק לשינוי סיסמה)</label>
-              <input id="p-cur" type="password" dir="ltr" autocomplete="current-password">
-            </div>
-            <div class="field">
-              <label for="p-new">סיסמה חדשה (לפחות 8 תווים)</label>
-              <input id="p-new" type="password" dir="ltr" autocomplete="new-password" minlength="8">
+            <div id="p-pass-fields">
+              <div class="field">
+                <label for="p-cur">סיסמה נוכחית (רק לשינוי סיסמה)</label>
+                <input id="p-cur" type="password" dir="ltr" autocomplete="current-password">
+              </div>
+              <div class="field">
+                <label for="p-new">סיסמה חדשה (לפחות 8 תווים)</label>
+                <input id="p-new" type="password" dir="ltr" autocomplete="new-password" minlength="8">
+              </div>
             </div>
             <p id="profile-msg" class="form-msg" role="status"></p>
             <div class="dash-actions">
@@ -156,7 +169,6 @@
       <div class="footer-links">
         <a href="index.html">דף הבית</a>
         <a href="setup.html">התקנה לכיתה</a>
-        <a href="pricing.html">מחירים</a>
         <a href="privacy.html">מדיניות פרטיות</a>
         <a href="terms.html">תנאי שימוש</a>
       </div>
@@ -169,6 +181,6 @@
   <script src="engine.js"></script>
   <script src="meadow3d.js"></script>
   <script src="saas.js"></script>
-<p class="bh-version" dir="ltr" aria-label="Version v4.9">v4.9</p>
+<p class="bh-version" dir="ltr" aria-label="Version v5.0">v5.0</p>
 </body>
 </html>

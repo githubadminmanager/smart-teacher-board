@@ -193,6 +193,8 @@
       } catch (e) { return ''; }
     })();
 
+    let eduSsoConfigured = false;
+
     function setTab(mode) {
       const isReg = mode === 'register';
       $('tab-login').setAttribute('aria-selected', String(!isReg));
@@ -204,7 +206,29 @@
     $('tab-register')?.addEventListener('click', () => setTab('register'));
     if (q.get('mode') === 'register') setTab('register');
 
-    function renderAccount(user, stripeConfigured) {
+    function showEduNotice(text) {
+      const el = $('edu-msg');
+      if (!el) return;
+      el.textContent = text;
+      el.hidden = !text;
+    }
+
+    $('btn-edu-sso')?.addEventListener('click', () => {
+      if (!cloud) {
+        window.location.assign('https://boardhelper-il.vercel.app/account');
+        return;
+      }
+      if (eduSsoConfigured) {
+        const dest = '/api/auth/edu-start' + (nextUrl ? '?next=' + encodeURIComponent(nextUrl) : '');
+        window.location.assign(dest);
+        return;
+      }
+      showEduNotice(
+        'החיבור להזדהות האחידה של משרד החינוך (OIDC) מוכן במערכת, וממתין לאישור ספק מול מינהל תקשוב במשרד החינוך לקבלת מפתחות החיבור הרשמיים. בינתיים אפשר להתחבר או לפתוח חשבון בחינם עם דוא״ל וסיסמה למטה.'
+      );
+    });
+
+    function renderAccount(user) {
       $('auth-view').hidden = !!user;
       $('dash-view').hidden = !user;
       if (!user) return;
@@ -212,66 +236,54 @@
       $('dash-email').textContent = user.email;
       $('p-name').value = user.name || '';
 
+      const isEdu = user.authProvider === 'edu_il';
       const pill = $('dash-pill');
-      pill.textContent = user.locked ? '🔒 ' + user.planLabel : '✓ ' + user.planLabel;
-      pill.className = 'plan-pill ' + (user.locked ? 'locked' : user.plan === 'trial' ? 'trial' : 'active');
+      pill.textContent = isEdu
+        ? '✓ מחובר/ת דרך הזדהות משרד החינוך'
+        : user.role === 'student'
+          ? '✓ חשבון תלמיד/ה פעיל'
+          : '✓ חשבון מורה פעיל';
+      pill.className = 'plan-pill active';
 
-      if (user.locked) {
-        $('dash-plan-desc').textContent = 'מכסת קריאות הלוח החינמית הסתיימה (או שהתשלום ממתין לעדכון). שדרגו ל־מורה Pro והנעילה תוסר מיד באותה שנייה!';
-        $('btn-upgrade').textContent = '🔓 שחרור נעילה ושדרוג עכשיו';
-      } else if (user.plan === 'pro' || user.plan === 'school') {
-        $('dash-plan-desc').textContent = `המנוי שלך פעיל וכולל קריאת לוח ללא הגבלה ב־AI, מורה פרטי ויוצר מבחנים.${user.until ? ' תוקף המנוי: ' + user.until + '.' : ''}`;
-        $('btn-upgrade').textContent = 'צפייה במסלולים';
-      } else if (user.plan === 'trial') {
-        $('dash-plan-desc').textContent = `נותרו לך ${user.trialDaysLeft} ימים בניסיון החינם המלא (עד ${user.until}). כל יכולות ה־Pro פתוחות!`;
-      } else if (user.plan === 'student') {
-        $('dash-plan-desc').textContent = 'חשבון תלמיד הוא בחינם תמיד! הצטרפו לכיתה עם קוד הכיתה מהמורה.';
-        $('btn-open-teacher').href = '/student';
-        $('btn-open-teacher').textContent = 'לדף התלמיד';
+      if (user.role === 'student') {
+        $('dash-plan-desc').textContent = 'החשבון שלך פעיל ופתוח לגמרי בחינם! אפשר להצטרף ללוח הכיתה עם קוד הכיתה מהמורה.';
+        if ($('btn-open-teacher')) $('btn-open-teacher').hidden = true;
       } else {
-        $('dash-plan-desc').textContent = `אתם במסלול החינמי (עד ${user.readsLimit} קריאות לוח AI בחודש).`;
+        $('dash-plan-desc').textContent = 'החשבון שלך פעיל ופתוח בחינם — כולל קריאת לוח חיה ב־AI, שיתוף לתלמידים, מורה פרטי ויוצר מבחנים.';
+        if ($('btn-open-teacher')) $('btn-open-teacher').hidden = false;
       }
-
-      const showMeter = user.readsLimit && user.role !== 'student';
-      $('dash-meter-wrap').hidden = !showMeter;
-      if (showMeter) {
-        const pct = Math.min(100, Math.round((user.readsUsed / user.readsLimit) * 100));
-        $('dash-meter-fill').style.width = pct + '%';
-        $('dash-meter-fill').classList.toggle('full', user.locked);
-        $('dash-meter-label').textContent = `קריאות לוח החודש: ${user.readsUsed} מתוך ${user.readsLimit}`;
-      }
-
-      $('btn-portal').hidden = !(stripeConfigured && user.hasStripeCustomer);
-      $('sandbox-tools').hidden = stripeConfigured || user.role === 'student';
+      if ($('p-pass-fields')) $('p-pass-fields').hidden = isEdu && !user.hasPassword;
     }
 
     async function bootAccount() {
       if (!cloud) {
-        showBanner($('account-banner'), 'ניהול חשבונות ותשלומים פועל באתר הענן שלנו (boardhelper-il.vercel.app).', 'warn');
+        showBanner($('account-banner'), 'ניהול חשבונות פועל באתר הענן שלנו (boardhelper-il.vercel.app).', 'warn');
         $('auth-view').hidden = false;
         return;
       }
-      // Verify Stripe return immediately if arriving from Stripe Checkout!
-      if (q.get('paid') === '1' && q.get('session_id')) {
-        try {
-          const verified = await api('/api/billing/verify', { sessionId: q.get('session_id') });
-          if (verified.unlocked) {
-            showBanner($('account-banner'), '🎉 התשלום אושר בהצלחה! מנוי Pro שלך נפתח מיד ומוכן לשימוש.', 'ok');
-            window.history.replaceState(null, '', '/account');
-          }
-        } catch (_) {
-          showBanner($('account-banner'), 'מאמת את התשלום מול Stripe… רעננו בעוד רגע אם הסטטוס טרם התעדכן.', 'warn');
-        }
-      } else if (q.get('unlocked') === '1') {
-        showBanner($('account-banner'), '🎉 המנוי שלך פעיל ונפתח מיד! אפשר לחזור לאפליקציית המורה.', 'ok');
+      const eduParam = q.get('edu');
+      if (eduParam === 'ok') {
+        showBanner($('account-banner'), '✓ התחברת בהצלחה באמצעות הזדהות משרד החינוך!', 'ok');
+        window.history.replaceState(null, '', '/account');
+      } else if (eduParam === 'pending') {
+        showEduNotice(
+          'החיבור להזדהות האחידה של משרד החינוך (OIDC) מוכן במערכת, וממתין לאישור ספק מול מינהל תקשוב. בינתיים ניתן להתחבר עם דוא״ל וסיסמה.'
+        );
+        window.history.replaceState(null, '', '/account');
+      } else if (eduParam === 'canceled') {
+        showBanner($('account-banner'), 'הזדהות משרד החינוך בוטלה — אפשר לנסות שוב או להתחבר בדוא״ל וסיסמה.', 'warn');
+        window.history.replaceState(null, '', '/account');
+      } else if (eduParam === 'error' || eduParam === 'invalid_state') {
+        showBanner($('account-banner'), 'לא הצלחנו להשלים את ההזדהות מול משרד החינוך. נסו שוב.', 'err');
         window.history.replaceState(null, '', '/account');
       }
 
       try {
         const data = await api('/api/auth/me');
-        renderAccount(data.user, data.stripeConfigured);
+        eduSsoConfigured = Boolean(data.eduSsoConfigured);
+        renderAccount(data.user);
       } catch (_) {
-        renderAccount(null, false);
+        renderAccount(null);
       }
     }
     bootAccount();
@@ -287,7 +299,7 @@
           website: $('l-website')?.value || ''
         });
         if (nextUrl) { window.location.assign(nextUrl); return; }
-        renderAccount(res.user, res.stripeConfigured);
+        renderAccount(res.user);
       } catch (err) {
         $('login-err').textContent = ERRORS[err.code] || 'לא הצלחנו להתחבר. נסו שוב.';
       }
@@ -308,8 +320,8 @@
           _loadedAt: pageLoadedAt
         });
         if (nextUrl) { window.location.assign(nextUrl); return; }
-        showBanner($('account-banner'), '🎉 החשבון נוצר בהצלחה! קיבלתם 14 ימי ניסיון מלאים.', 'ok');
-        renderAccount(res.user, res.stripeConfigured);
+        showBanner($('account-banner'), '🎉 החשבון נוצר בהצלחה! אפשר להתחיל לעבוד מיד.', 'ok');
+        renderAccount(res.user);
       } catch (err) {
         $('register-err').textContent = ERRORS[err.code] || 'לא הצלחנו ליצור חשבון. נסו שוב.';
       }
