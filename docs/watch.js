@@ -796,7 +796,7 @@
     const keyHtml = withKey ? '<div class="key"><h2>' + safe(t('pdfKeyHead')) + '</h2>' + questions.map((item, idx) =>
       '<p><strong>' + (idx + 1) + ')</strong> ' + safe((letters[item.answer] || '') + '. ' + fixText(item.options[item.answer]) + (item.explain ? ' — ' + fixText(item.explain) : '')) + '</p>'
     ).join('') + '</div>' : '';
-    const doc = '<!doctype html><html lang="' + lang + '" dir="' + (lang === 'he' ? 'rtl' : 'ltr') + '"><head><meta charset="utf-8"><title>' + safe(title) + '</title><style>' +
+    const doc = '<!doctype html><html lang="' + lang + '" dir="' + (lang === 'he' ? 'rtl' : 'ltr') + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'"><title>' + safe(title) + '</title><style>' +
       'body{font:16px/1.6 system-ui,sans-serif;max-width:780px;margin:24px auto;padding:0 18px;color:#111}h1{margin:0 0 8px}.meta{border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:18px;font-weight:700}' +
       '.q{border:1px solid #bbb;border-radius:10px;padding:12px 14px;margin-bottom:14px;break-inside:avoid}ul{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:5px}' +
       '.key{page-break-before:always;break-before:page;border-top:2px solid #111;padding-top:16px;margin-top:24px}</style></head><body><h1>' +
@@ -2106,7 +2106,10 @@
   }
 
   $('ai-signin').addEventListener('click', async () => {
-    try { window.location.assign((await api('/api/signin', {})).url); } catch (e) { $('ai-error').textContent = aiError(e); }
+    try {
+      const target = String((await api('/api/signin', {})).url || '');
+      if (/^https:\/\//i.test(target)) window.location.assign(target);
+    } catch (e) { $('ai-error').textContent = aiError(e); }
   });
   $('ai-signout').addEventListener('click', async () => {
     try { await api('/api/signout', {}); } catch (e) { /* signed out on this computer either way */ }
@@ -2329,14 +2332,19 @@
   function kitRead(item, page) {
     reading = { item, page };
     const address = kitAddress(item, page);
+    const embed = kitInside(address);
+    let parsed = null;
+    try { parsed = new URL(embed || address); } catch (_) {}
+    const isPdf = Boolean(parsed && parsed.pathname.toLowerCase().endsWith('.pdf'));
+    const isYouTube = Boolean(parsed && /^(?:(?:www|m)\.)?youtube(?:-nocookie)?\.com$|^youtu\.be$/i.test(parsed.hostname));
     const frame = make('iframe', null, { title: item.name });
     // Chrome's PDF viewer does not run in a sandboxed frame.
-    if (!/\.pdf($|[?#])/i.test(address)) frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-forms');
-    frame.setAttribute('referrerpolicy', address.includes('youtube') ? 'strict-origin-when-cross-origin' : 'no-referrer');
+    if (!isPdf) frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-forms');
+    frame.setAttribute('referrerpolicy', isYouTube ? 'strict-origin-when-cross-origin' : 'no-referrer');
     frame.setAttribute('allow', 'fullscreen');
-    frame.src = kitInside(address) || 'about:blank';
+    frame.src = embed || 'about:blank';
     $('reader-frame').replaceChildren(frame);
-    $('reader-newtab').href = address;
+    $('reader-newtab').href = /^https?:\/\//i.test(address) ? address : '#';
     kitReaderWords();
     $('reader').hidden = false;
     document.body.classList.add('reading');

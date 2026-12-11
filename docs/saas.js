@@ -30,6 +30,15 @@
     return data;
   }
 
+  function safeBillingUrl(url) {
+    try {
+      const u = new URL(String(url || ''), window.location.href);
+      if (u.origin === window.location.origin) return u.href;
+      if (u.protocol === 'https:' && (u.hostname === 'checkout.stripe.com' || u.hostname === 'billing.stripe.com')) return u.href;
+    } catch (_) {}
+    return '';
+  }
+
   function showBanner(el, text, tone = 'ok') {
     if (!el) return;
     el.className = 'saas-banner ' + tone;
@@ -105,8 +114,8 @@
       try {
         const res = await api('/api/billing/checkout', { planId });
         if (res.mode === 'stripe' && res.url) {
-          window.location.assign(res.url);
-          return;
+          const safe = safeBillingUrl(res.url);
+          if (safe) { window.location.assign(safe); return; }
         }
         if (res.mode === 'sandbox') {
           pendingSandboxPlan = res.plan || { id: planId, nameHe: 'מורה Pro', priceIls: 29 };
@@ -340,7 +349,8 @@
       $('btn-portal').disabled = true;
       try {
         const res = await api('/api/billing/portal', {});
-        if (res.url) window.location.assign(res.url);
+        const safe = safeBillingUrl(res.url);
+        if (safe) window.location.assign(safe);
       } catch (_) {
         showBanner($('account-banner'), 'לא ניתן לפתוח את פורטל החיובים כרגע.', 'err');
       }
