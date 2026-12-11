@@ -80,6 +80,12 @@
           } else if (me.plan === 'pro' || me.plan === 'school') {
             showBanner($('pricing-banner'), `✓ המנוי הפעיל שלך: ${me.planLabel}${me.until ? ' (בתוקף עד ' + me.until + ')' : ''}`, 'ok');
           }
+          const auto = q.get('autocheckout');
+          if (auto && ['pro_monthly', 'pro_yearly', 'school_monthly'].includes(auto)) {
+            window.history.replaceState(null, '', '/pricing');
+            if (auto === 'pro_yearly') { yearly = true; drawPrices(); }
+            startCheckout(auto === 'school_monthly' ? 'school_monthly' : 'pro');
+          }
         }
       } catch (_) { /* guest */ }
     }
