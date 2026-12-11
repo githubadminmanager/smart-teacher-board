@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#8fd6d8">
+  <meta name="description" content="אודות עוזר הלוח מבית Chalkline Technologies — מי בנה, למה, ויצירת קשר לפיילוט בבתי ספר בישראל.">
+  <title>אודות ויצירת קשר - עוזר הלוח</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="world.css">
+  <link rel="stylesheet" href="legal.css">
+</head>
+<body class="legal" data-page="about">
+  <header class="nav-wrap">
+    <nav class="nav" aria-label="ניווט ראשי">
+      <a class="brand" href="index.html" aria-label="עוזר הלוח"><span class="mark" aria-hidden="true"></span><span>עוזר הלוח</span></a>
+      <div id="nav-links" class="nav-links">
+        <a href="index.html">דף הבית</a>
+        <a href="setup.html">התקנה לכיתה</a>
+        <a href="about.html" aria-current="page">אודות</a>
+        <a href="security.html">אבטחה לבתי ספר</a>
+        <a href="account.html">החשבון שלי</a>
+      </div>
+      <div class="nav-actions">
+        <a class="btn btn-blue small nav-join" href="index.html#join-class">הצטרפות לכיתה</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="legal-wrap">
+    <article class="legal-card">
+      <span class="legal-badge">Chalkline Technologies · ישראל</span>
+      <h1>אודות עוזר הלוח</h1>
+      <p class="legal-updated">חינם כעת למורים ולתלמידים · מסלולים לבתי ספר ורשויות בהמשך</p>
+
+      <div class="legal-callout">
+        עוזר הלוח נולד מתוך בעיה יומיומית אמיתית בכיתה הישראלית: לשבת בשורה האחרונה, לא להצליח לקרוא את הלוח לפני שהוא נמחק, או לחזור מיום מחלה בלי להבין מה היו שיעורי הבית ומתי המבחן.
+      </div>
+
+      <h2>מי אנחנו</h2>
+      <p><strong>עוזר הלוח (Board Helper)</strong> מפותח בישראל על ידי <strong>Chalkline Technologies</strong> — מיזם טכנולוגי חינוכי שנבנה על ידי תלמיד תיכון במטרה להפוך כל לוח כיתה לנגיש, מסודר וחי לכל תלמיד בכיתה ומהבית.</p>
+      <p>המערכת רצה היום ישירות בדפדפן בעזרת מצלמת מחשב ומודל AI לקריאת כתב יד בעברית, אנגלית ומתמטיקה — כשהחזון לטווח הארוך הוא שילוב עט חכם ללוח שייתר גם את המצלמה.</p>
+
+      <h2>מה כלול כיום</h2>
+      <ul>
+        <li><strong>שידור לוח מוקלד בזמן אמת:</strong> תמלול חי של הלוח, נוסחאות, שיעורי בית ותאריכי מבחנים עם תזכורות אוטומטיות.</li>
+        <li><strong>מורה פרטי ויוצר מבחנים ב־AI:</strong> הסברים פשוטים על החומר שנכתב היום בלוח, כרטיסיות תרגול ומבחנים להדפסה ב־PDF.</li>
+        <li><strong>גישה מאומתת לבתי ספר:</strong> כניסה עם חשבון Google בית ספרי בלבד (ללא פרסומות וללא מכירת מידע).</li>
+      </ul>
+
+      <h2 id="contact">יצירת קשר ופיילוט לבתי ספר</h2>
+      <p>רוצים לפתוח את דומיין בית הספר שלכם, לתאם הדגמה להנהלה או לשאול שאלה טכנית? השאירו פרטים ונחזור אליכם במהירות:</p>
+
+      <form id="contact-form" class="contact-form">
+        <div class="contact-grid">
+          <div class="c-field">
+            <label for="c-name">שם מלא *</label>
+            <input id="c-name" required maxlength="80" autocomplete="name">
+          </div>
+          <div class="c-field">
+            <label for="c-school">בית ספר / ארגון *</label>
+            <input id="c-school" required maxlength="100">
+          </div>
+        </div>
+        <div class="c-field">
+          <label for="c-email">דוא״ל לחזרה *</label>
+          <input id="c-email" type="email" dir="ltr" required maxlength="140" autocomplete="email" placeholder="name@school.org.il">
+        </div>
+        <div class="c-field">
+          <label for="c-msg">הודעה (אופציונלי — למשל דומיין בית הספר או מספר כיתות לפיילוט)</label>
+          <textarea id="c-msg" rows="3" maxlength="600"></textarea>
+        </div>
+        <div class="hp-field" aria-hidden="true">
+          <label for="c-website">Website</label>
+          <input id="c-website" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+        <p id="contact-status" class="contact-status" role="status"></p>
+        <div class="legal-actions">
+          <button type="submit" class="btn btn-blue" id="contact-submit">שליחת פנייה</button>
+          <a class="btn btn-yellow" href="security.html">דף אבטחה ואישור לבתי ספר</a>
+        </div>
+      </form>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-row">
+      <span class="brand"><span class="mark" aria-hidden="true"></span><span>עוזר הלוח</span></span>
+      <span class="rights">© 2026 Chalkline Technologies · עוזר הלוח. כל הזכויות שמורות.</span>
+      <div class="footer-links">
+        <a href="index.html">דף הבית</a>
+        <a href="setup.html">התקנה לכיתה</a>
+        <a href="security.html">אבטחה לבתי ספר</a>
+        <a href="privacy.html">מדיניות פרטיות</a>
+        <a href="terms.html">תנאי שימוש</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="saas.js"></script>
+<p class="bh-version" dir="ltr" aria-label="Version v5.6">v5.6</p>
+</body>
+</html>

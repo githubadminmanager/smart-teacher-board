@@ -67,3 +67,70 @@ body.legal {
   gap: 12px;
   margin-top: 28px;
 }
+
+/* About contact form & Security one-pager cards */
+.contact-form {
+  margin-top: 16px;
+  display: grid;
+  gap: 14px;
+}
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+@media (max-width: 600px) { .contact-grid { grid-template-columns: 1fr; } }
+.c-field { display: grid; gap: 6px; }
+.c-field label { font-weight: 800; font-size: .92rem; color: var(--ink); }
+.c-field input, .c-field textarea {
+  width: 100%;
+  padding: 11px 14px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  background: #f9fcfd;
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  box-sizing: border-box;
+}
+.c-field textarea { resize: vertical; min-height: 86px; }
+.contact-status { margin: 0; font-weight: 800; font-size: .92rem; color: #b92b27; min-height: 20px; }
+.contact-status.ok { color: #1d6f42; }
+.hp-field {
+  position: absolute !important;
+  inset-inline-start: -9999px !important;
+  width: 1px !important;
+  height: 1px !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+}
+
+.sec-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 20px 0 8px;
+}
+@media (max-width: 680px) { .sec-grid { grid-template-columns: 1fr; } }
+.sec-box {
+  padding: 16px 18px;
+  background: #f5fafc;
+  border: 2.5px solid var(--ink);
+  border-radius: 18px;
+}
+.sec-box h3 { margin: 0 0 8px; font-size: 1.05rem; font-weight: 900; color: var(--ink); }
+.sec-box ul { margin: 0; padding-inline-start: 18px; gap: 5px; font-size: .92rem; }
+.sec-steps {
+  margin: 10px 0 18px;
+  padding-inline-start: 22px;
+  display: grid;
+  gap: 10px;
+}
+.sec-steps a { color: var(--blue); text-decoration: underline; }
+@media print {
+  .nav-wrap, .footer, .no-print, .bh-version { display: none !important; }
+  body.legal { background: #fff !important; }
+  .legal-wrap { padding: 0 !important; max-width: none !important; }
+  .legal-card { border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+}

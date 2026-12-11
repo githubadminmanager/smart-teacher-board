@@ -348,4 +348,38 @@
       }
     });
   }
+
+  /* ================== ABOUT CONTACT FORM ================== */
+  if (page === 'about') {
+    $('contact-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const status = $('contact-status');
+      const btn = $('contact-submit');
+      if (btn) btn.disabled = true;
+      if (status) { status.className = 'contact-status'; status.textContent = 'שולח פנייה…'; }
+      try {
+        const res = await api('/api/billing/school-quote', {
+          contact: $('c-name')?.value || '',
+          school: $('c-school')?.value || '',
+          email: $('c-email')?.value || '',
+          message: $('c-msg')?.value || '',
+          website: $('c-website')?.value || '',
+          _loadedAt: pageLoadedAt
+        });
+        if (status) {
+          status.className = 'contact-status ok';
+          status.textContent = `✓ הפנייה התקבלה ונשמרה! מספר פנייה: ${res.ticketId}. נחזור אליכם בהקדם.`;
+        }
+        $('contact-form')?.reset();
+      } catch (err) {
+        if (status) status.textContent = ERRORS[err.code] || 'לא הצלחנו לשלוח את הפנייה. בדקו את הפרטים ונסו שוב.';
+      }
+      if (btn) btn.disabled = false;
+    });
+  }
+
+  /* ================== SECURITY PRINT BUTTON ================== */
+  if (page === 'security') {
+    $('btn-print-security')?.addEventListener('click', () => window.print());
+  }
 })();

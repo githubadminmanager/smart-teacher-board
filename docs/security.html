@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#8fd6d8">
+  <meta name="description" content="מסמך אבטחת מידע, פרטיות קטינים ותהליך אישור לבתי ספר — עוזר הלוח מבית Chalkline Technologies.">
+  <title>אבטחת מידע ואישור לבתי ספר - עוזר הלוח</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="world.css">
+  <link rel="stylesheet" href="legal.css">
+</head>
+<body class="legal" data-page="security">
+  <header class="nav-wrap">
+    <nav class="nav" aria-label="ניווט ראשי">
+      <a class="brand" href="index.html" aria-label="עוזר הלוח"><span class="mark" aria-hidden="true"></span><span>עוזר הלוח</span></a>
+      <div id="nav-links" class="nav-links">
+        <a href="index.html">דף הבית</a>
+        <a href="setup.html">התקנה לכיתה</a>
+        <a href="about.html">אודות</a>
+        <a href="security.html" aria-current="page">אבטחה לבתי ספר</a>
+        <a href="account.html">החשבון שלי</a>
+      </div>
+      <div class="nav-actions">
+        <a class="btn btn-blue small nav-join" href="index.html#join-class">הצטרפות לכיתה</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="legal-wrap">
+    <article class="legal-card">
+      <span class="legal-badge">מסמך להנהלות ולרכזי תקשוב</span>
+      <h1>אבטחת מידע, פרטיות ואישור לבתי ספר</h1>
+      <p class="legal-updated">Chalkline Technologies · עוזר הלוח · עודכן דצמבר 2026</p>
+
+      <div class="legal-callout">
+        עוזר הלוח תוכנן מראש לשימוש בטוח בבתי ספר עם קטינים: המצלמה לעולם אינה משדרת וידאו של תלמידים, אין פרסומות או עוגיות מעקב, והגישה מוגבלת לחשבונות Google בית ספריים מאומתים בלבד.
+      </div>
+
+      <div class="sec-grid">
+        <section class="sec-box">
+          <h3>📷 פרטיות מצלמה בכיתה</h3>
+          <ul>
+            <li>שידור הווידאו מהמצלמה פועל מקומית בדפדפן המורה בלבד ו<strong>לעולם לא נשלח לתלמידים</strong>.</li>
+            <li>רק אזור הלוח החתוך נשלח לתמלול טקסט ונוסחאות — אין שמירת תמונות פנים או תלמידים.</li>
+            <li>המורה רואה תצוגה מקדימה ומכוון את מסגרת החיתוך ללוח בלבד לפני תחילת השיעור.</li>
+          </ul>
+        </section>
+
+        <section class="sec-box">
+          <h3>🔐 אימות תלמידים ומורים</h3>
+          <ul>
+            <li>הכניסה מתבצעת ב־<strong>Google OAuth 2.0 + PKCE (S256)</strong> בלבד — ללא סיסמאות לא מאומתות.</li>
+            <li>סינון דומיין צד־שרת מאשר רק כתובות בית ספר מאושרות וחוסם חשבונות Gmail אישיים.</li>
+            <li>תלמידים יכולים להצטרף לכיתה בלבד; פתיחת כיתות וניהולן מוגבלים למורים בלבד.</li>
+          </ul>
+        </section>
+
+        <section class="sec-box">
+          <h3>🛡️ הגנת תשתית ונתונים</h3>
+          <ul>
+            <li>הצפנת תעבורה מלאה (HTTPS / HSTS), עוגיות <code>HttpOnly; SameSite=Lax; Secure</code> והגנת CSRF.</li>
+            <li>כותרות <code>Content-Security-Policy</code> מחמירות (ללא <code>unsafe-inline</code>, עם <code>frame-ancestors 'none'</code>).</li>
+            <li>חומת אש (Vercel Edge WAF) + הגבלת קצב בקשות + מלכודות סורקים (Honeypot) חוסמות בוטים.</li>
+          </ul>
+        </section>
+
+        <section class="sec-box">
+          <h3>👩‍🏫 שליטה מלאה למורה</h3>
+          <ul>
+            <li>כל כיתה מוגנת בקוד בן 8 תווים ומפתח כתיבה חתום (HMAC-SHA256).</li>
+            <li>המורה רואה בזמן אמת מי מחובר לכיתה, יכול להסיר צופה או להחליף קוד כיתה בלחיצה אחת.</li>
+            <li>ללא פרסומות, ללא כלי מעקב צד שלישי, וללא מכירת נתוני תלמידים.</li>
+          </ul>
+        </section>
+      </div>
+
+      <h2>תהליך אישור והטמעה בבית הספר (3 צעדים)</h2>
+      <ol class="sec-steps">
+        <li><strong>בדיקה ואישור הנהלה / רכז תקשוב:</strong> אפשר להדפיס או לשמור דף זה כ־PDF ולהעבירו לאישור בית הספר יחד עם <a href="privacy.html">מדיניות הפרטיות</a> ו<a href="terms.html">תנאי השימוש</a>.</li>
+        <li><strong>אישור דומיין בית הספר:</strong> שולחים לנו את סיומת דומיין ה־Google הבית ספרי דרך <a href="about.html#contact">טופס יצירת הקשר</a> — ואנו מוסיפים אותו לרשימה המורשית תוך דקות. <em>(תשתית OIDC להזדהות האחידה של משרד החינוך כבר מוכנה במערכת להטמעה לאחר אישור קטלוגי.)</em></li>
+        <li><strong>פיילוט בכיתה ראשונה — ללא עלות:</strong> המורה מתחבר בדפדפן, מכוון מצלמה ללוח ומתחיל שיעור בלי להתקין תוכנה על מחשבי בית הספר.</li>
+      </ol>
+
+      <div class="legal-actions no-print">
+        <button type="button" class="btn btn-blue" id="btn-print-security">🖨️ הדפסה / שמירה כ־PDF להנהלה</button>
+        <a class="btn btn-yellow" href="about.html#contact">תיאום פיילוט לבית הספר</a>
+        <a class="btn" href="privacy.html">מדיניות פרטיות</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-row">
+      <span class="brand"><span class="mark" aria-hidden="true"></span><span>עוזר הלוח</span></span>
+      <span class="rights">© 2026 Chalkline Technologies · עוזר הלוח. כל הזכויות שמורות.</span>
+      <div class="footer-links">
+        <a href="index.html">דף הבית</a>
+        <a href="setup.html">התקנה לכיתה</a>
+        <a href="about.html">אודות</a>
+        <a href="privacy.html">מדיניות פרטיות</a>
+        <a href="terms.html">תנאי שימוש</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="saas.js"></script>
+<p class="bh-version" dir="ltr" aria-label="Version v5.6">v5.6</p>
+</body>
+</html>
